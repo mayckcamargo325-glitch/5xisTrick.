@@ -1,325 +1,611 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Charrado Auxílio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>5Xis</title>
 <style>
-  :root{
-    --bg:#0e0f13; --panel:#161821; --panel2:#1d2030; --line:#2a2f42;
-    --txt:#e6e8f0; --dim:#8b90a6; --acc:#5b8cff; --acc2:#38d39f;
-    --warn:#ff5c7a;
+  :root {
+    --bg: #0a0a0c;
+    --coke-red: #f40009; 
+    --coke-red-dark: #9c0006;
+    --coke-red-glow: rgba(244, 0, 9, 0.25);
+    --panel: #141418;
+    --panel-active: #1f1112;
+    --border: #2a1516;
+    --text: #f5f5f5;
+    --dim: #a3a3a3;
+    --silver: #d4d4d4;
+    --green: #3ddc84;
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:'Segoe UI',system-ui,sans-serif;
-    background:radial-gradient(circle at 20% 0%,#1a1d2b,#0e0f13 60%);
-    color:var(--txt); min-height:100vh; display:flex;
-    align-items:center; justify-content:center; padding:24px;
-  }
-  .app{
-    width:100%; max-width:920px; background:var(--panel);
-    border:1px solid var(--line); border-radius:18px; overflow:hidden;
-    box-shadow:0 30px 80px rgba(0,0,0,.6);
-  }
-  header{
-    padding:20px 26px; border-bottom:1px solid var(--line);
-    display:flex; align-items:center; gap:14px;
-    background:linear-gradient(90deg,#1a1e2c,#161821);
-  }
-  .logo{
-    width:38px;height:38px;border-radius:10px;
-    background:linear-gradient(135deg,var(--acc),var(--acc2));
-    display:grid;place-items:center;font-weight:800;color:#0b0d12;font-size:18px;
-  }
-  header h1{font-size:18px;font-weight:700;letter-spacing:.3px}
-  header .sub{font-size:12px;color:var(--dim);margin-top:2px}
-
-  nav{display:flex;gap:4px;padding:12px 20px 0;border-bottom:1px solid var(--line);background:var(--panel)}
-  nav button{
-    background:none;border:none;color:var(--dim);font:inherit;font-size:13px;
-    padding:11px 16px;border-radius:10px 10px 0 0;cursor:pointer;
-    border-bottom:2px solid transparent;transition:.15s;
-  }
-  nav button:hover{color:var(--txt);background:var(--panel2)}
-  nav button.active{color:var(--txt);border-bottom-color:var(--acc);background:var(--panel2)}
-
-  main{padding:26px;min-height:340px}
-  .tab{display:none;animation:fade .2s ease}
-  .tab.active{display:block}
-  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-
-  .tab h2{font-size:15px;font-weight:600;margin-bottom:18px;color:var(--txt)}
-  .tab h2 span{color:var(--dim);font-weight:400;font-size:12px}
-
-  .row{
-    display:flex;align-items:center;gap:16px;
-    padding:14px 16px;background:var(--panel2);
-    border:1px solid var(--line);border-radius:12px;margin-bottom:10px;
-  }
-  .row .label{flex:1;font-size:13.5px}
-  .row .label small{display:block;color:var(--dim);font-size:11.5px;margin-top:2px}
-
-  /* switch */
-  .switch{position:relative;width:46px;height:26px;flex-shrink:0}
-  .switch input{opacity:0;width:0;height:0}
-  .slider{
-    position:absolute;inset:0;background:#2a2f42;border-radius:26px;
-    cursor:pointer;transition:.2s;
-  }
-  .slider::before{
-    content:"";position:absolute;width:20px;height:20px;border-radius:50%;
-    left:3px;top:3px;background:#8b90a6;transition:.2s;
-  }
-  .switch input:checked + .slider{background:var(--acc)}
-  .switch input:checked + .slider::before{transform:translateX(20px);background:#fff}
-
-  /* range */
-  .range-wrap{flex:1;display:flex;align-items:center;gap:12px}
-  input[type=range]{
-    flex:1; -webkit-appearance:none; height:6px; border-radius:6px;
-    background:linear-gradient(90deg,var(--acc),var(--acc2)); outline:none;
-  }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none; width:18px;height:18px;border-radius:50%;
-    background:#fff;border:3px solid var(--acc);cursor:pointer;
-    box-shadow:0 2px 8px rgba(0,0,0,.5);
-  }
-  .val{
-    min-width:44px;text-align:center;font-variant-numeric:tabular-nums;
-    font-size:13px;color:var(--acc2);font-weight:600;
-    background:#0e0f13;padding:5px 8px;border-radius:8px;border:1px solid var(--line);
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 50% -20%, #2c0002 0%, transparent 60%), var(--bg);
+    color: var(--text);
+    padding-bottom: 80px;
+    min-height: 100vh;
+    overflow-x: hidden;
   }
 
-  /* select cards */
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
-  .card{
-    padding:18px;border:1.5px solid var(--line);border-radius:14px;
-    background:var(--panel2);cursor:pointer;transition:.15s;text-align:left;
-    color:var(--txt);font:inherit;
+  /* Header */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.2rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, rgba(10,10,12,0.9), rgba(20,0,2,0.9));
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 10;
   }
-  .card:hover{border-color:var(--acc);transform:translateY(-1px)}
-  .card.sel{border-color:var(--acc);background:linear-gradient(135deg,#1d2540,#1d2030)}
-  .card .nm{font-size:14px;font-weight:600}
-  .card .ds{font-size:11.5px;color:var(--dim);margin-top:4px}
+  .logo { font-size: 1.4rem; font-weight: 800; font-style: italic; display: flex; align-items: center; gap: 0.5rem; color: var(--silver); }
+  .logo span { color: var(--coke-red); font-size: 1.8rem; font-style: normal; text-shadow: 0 0 10px var(--coke-red-glow); }
+  .status-badge { font-size: 0.7rem; font-weight: 700; color: var(--green); display: flex; align-items: center; gap: 0.4rem; text-transform: uppercase; }
+  .status-badge::before { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
-  .btn{
-    width:100%;padding:14px;border:none;border-radius:12px;font:inherit;
-    font-size:14px;font-weight:700;cursor:pointer;transition:.15s;
-    background:linear-gradient(90deg,var(--acc),#7a5cff);color:#fff;
-    letter-spacing:.3px;
+  /* Navegação de Páginas */
+  .page {
+    display: none;
+    animation: slideIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    padding: 1.2rem;
   }
-  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
-  .btn:active{transform:none}
-  .btn.alt{background:linear-gradient(90deg,var(--acc2),#2fa87c)}
+  .page.active { display: block; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
 
-  .status{
-    margin-top:14px;font-size:12px;color:var(--dim);
-    padding:10px 14px;background:#0e0f13;border:1px solid var(--line);
-    border-radius:10px;min-height:38px;display:flex;align-items:center;gap:8px;
+  /* Voltar */
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    color: var(--dim); font-size: 0.85rem; font-weight: 600;
+    text-decoration: none; margin-bottom: 1rem; cursor: pointer;
+    background: none; border: none; padding: 0; transition: color 0.2s;
   }
-  .status.ok{color:var(--acc2);border-color:#1d4a3a}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex-shrink:0}
-  .status.ok .dot{background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
+  .back-btn:hover { color: var(--text); }
+
+  /* Hero */
+  .hero { padding: 1rem 0 2rem; text-align: center; }
+  .hero h1 { margin: 0.4rem 0; font-size: 2.2rem; line-height: 1.2; font-weight: 800; color: var(--silver); text-transform: uppercase; letter-spacing: 0.02em; }
+  .hero h1 span { color: var(--coke-red); }
+
+  /* Lista de recursos (Home) */
+  .feature-list { display: flex; flex-direction: column; gap: 0.8rem; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1rem; display: flex; align-items: center; gap: 1rem;
+    cursor: pointer; transition: all 0.2s ease; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+    background: var(--coke-red); opacity: 0; transition: opacity 0.2s;
+  }
+  .card:active { background: var(--panel-active); }
+  .card:hover { border-color: rgba(244, 0, 9, 0.4); }
+  .card:hover::before { opacity: 1; }
+
+  .card-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(244, 0, 9, 0.1); color: var(--coke-red);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; border: 1px solid rgba(244, 0, 9, 0.2);
+  }
+  .card-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .card-content { flex: 1; }
+  .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; color: var(--text); }
+  .card-desc { font-size: 0.8rem; color: var(--dim); }
+  .card-arrow { color: var(--dim); font-size: 1.2rem; }
+
+  /* Detalhes da Página (Boneco Lento / 5xisTrick) */
+  .detail-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.2rem; margin-bottom: 1rem;
+  }
+  .detail-header {
+    display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem;
+  }
+  .detail-header .card-icon { width: 56px; height: 56px; }
+  .detail-header h2 { margin: 0; font-size: 1.3rem; font-weight: 800; color: var(--text); }
+  .detail-header p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--dim); }
+  
+  .detail-section {
+    border-top: 1px solid rgba(244,0,9,0.15); padding-top: 1.2rem; margin-top: 1.2rem;
+  }
+  .detail-section h3 { margin: 0 0 0.5rem; font-size: 0.9rem; font-weight: 700; color: var(--coke-red); text-transform: uppercase; letter-spacing: 0.05em; }
+  .detail-section p { margin: 0; font-size: 0.85rem; color: var(--dim); line-height: 1.5; }
+
+  .warning-box {
+    background: rgba(255, 184, 77, 0.1); border: 1px solid rgba(255, 184, 77, 0.3);
+    border-radius: 10px; padding: 1rem; margin-top: 1.5rem;
+  }
+  .warning-box h4 { margin: 0 0 0.4rem; font-size: 0.9rem; color: #ffc857; display: flex; align-items: center; gap: 0.4rem; }
+  .warning-box p { margin: 0; font-size: 0.8rem; color: #cca352; line-height: 1.4; }
+
+  /* Toggles */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 0; border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-row .label { font-size: 1rem; font-weight: 600; }
+  .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; border-radius: 28px; background: #333; transition: 0.3s; border: 1px solid #444; }
+  .thumb { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--silver); transition: 0.3s; }
+  .switch input:checked + .track { background: var(--coke-red-dark); border-color: var(--coke-red); }
+  .switch input:checked + .track + .thumb { left: 25px; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.6); }
+
+  /* Controles 5xisTrick */
+  .slider-container { padding: 1rem 0; }
+  .slider-header { display: flex; justify-content: space-between; margin-bottom: 0.8rem; font-size: 0.9rem; font-weight: 600; }
+  .slider-header span:last-child { color: var(--coke-red); }
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; background: transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    width: 100%; height: 6px; cursor: pointer; background: #333; border-radius: 3px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    height: 20px; width: 20px; border-radius: 50%; background: var(--coke-red);
+    cursor: pointer; -webkit-appearance: none; margin-top: -7px;
+    box-shadow: 0 0 10px var(--coke-red-glow);
+  }
+
+  /* FPS / Hz Grid */
+  .fps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 1rem; }
+  .fps-btn {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.2rem; text-align: center; cursor: pointer; transition: all 0.2s;
+  }
+  .fps-btn .val { font-size: 1.4rem; font-weight: 800; color: var(--silver); display: block; margin-bottom: 0.2rem; }
+  .fps-btn .lbl { font-size: 0.75rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; }
+  .fps-btn:hover { border-color: rgba(244,0,9,0.4); }
+  .fps-btn.active {
+    background: linear-gradient(180deg, rgba(244,0,9,0.15), rgba(244,0,9,0.05));
+    border-color: var(--coke-red); box-shadow: 0 0 15px rgba(244,0,9,0.15) inset;
+  }
+  .fps-btn.active .val { color: var(--coke-red); }
+
+  /* Botão Injetar */
+  .inject-btn {
+    width: 100%; padding: 1.2rem; border-radius: 12px; border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--panel), #0d0d10);
+    color: var(--text); font-size: 1rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin-top: 1rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .inject-btn:active { transform: translateY(1px); }
+  .inject-btn.max { 
+    border-color: rgba(244, 0, 9, 0.3); 
+    background: linear-gradient(180deg, rgba(244, 0, 9, 0.1), transparent);
+    margin-top: 2rem;
+  }
+  .inject-btn svg { width: 24px; height: 24px; stroke: var(--coke-red); stroke-width: 2; fill: none; }
+
+  /* Menu inferior */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(10,10,12,0.95); backdrop-filter: blur(15px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 0.8rem 0;
+    z-index: 10;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+    color: var(--dim); font-size: 0.7rem; font-weight: 600; text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-item.active { color: var(--coke-red); }
+
+  /* Overlay */
+  #overlay {
+    position: fixed; inset: 0; background: rgba(5,0,0,0.9); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+  }
+  #overlay.show { display: flex; }
+  .spinner-box { text-align: center; width: 85%; max-width: 320px; }
+  .spinner {
+    width: 70px; height: 70px; border-radius: 50%;
+    border: 4px solid rgba(244, 0, 9, 0.1); border-top-color: var(--coke-red);
+    animation: spin 1s linear infinite; margin: 0 auto 1.5rem;
+    box-shadow: 0 0 20px rgba(244,0,9,0.2) inset;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner-text { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; color: #fff; letter-spacing: 0.05em; }
+  .spinner-sub { font-size: 0.85rem; color: var(--dim); margin-bottom: 1.5rem; }
+  .bar-bg { height: 6px; background: #222; border-radius: 4px; overflow: hidden; border: 1px solid #333; }
+  .bar-fill { height: 100%; width: 0; background: var(--coke-red); transition: width 0.3s ease; box-shadow: 0 0 10px var(--coke-red); }
 </style>
 </head>
 <body>
-<div class="app">
+
   <header>
-    <div class="logo">C</div>
-    <div>
-      <h1>Charrado Auxílio</h1>
-      <div class="sub">Painel de configuração</div>
-    </div>
+    <div class="logo"><span>X</span> LOCAL</div>
+    <div class="status-badge">ONLINE</div>
   </header>
 
-  <nav id="tabs">
-    <button class="active" data-tab="fov">Charrado FOV</button>
-    <button data-tab="roubo">Roubadão</button>
-    <button data-tab="sens">Gerar Sensibilidade</button>
-    <button data-tab="inject">Injetar</button>
+  <!-- PÁGINA 1: HOME -->
+  <div id="page-home" class="page active">
+    <div class="hero">
+      <h1>5XISTRICK <span>O AMBIENTE PERFEITO.</span></h1>
+    </div>
+
+    <div class="feature-list">
+      <!-- Boneco Lento -->
+      <div class="card" onclick="navTo('page-slowmo')">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 6v6l4 2"></path></svg>
+        </div>
+        <div class="card-content">
+          <div class="card-title">Boneco Lento</div>
+          <div class="card-desc">Controle de movimentação.</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+
+      <!-- 5xisTrick -->
+      <div class="card" onclick="navTo('page-trick')">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2"></path></svg>
+        </div>
+        <div class="card-content">
+          <div class="card-title">5xisTrick</div>
+          <div class="card-desc">Ajustes de precisão, redes e FPS.</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+
+      <!-- Resfriar CPU -->
+      <div class="card" onclick="navTo('page-coolcpu')">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3"></path></svg>
+        </div>
+        <div class="card-content">
+          <div class="card-title">Resfriar CPU</div>
+          <div class="card-desc">Reduz temperatura e melhora desempenho.</div>
+        </div>
+        <div class="card-arrow">›</div>
+      </div>
+      
+      <!-- Injeção -->
+      <button class="inject-btn max" data-app="com.dts.freefiremax">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+        Apply to Free Fire MAX
+      </button>
+      <button class="inject-btn" data-app="com.dts.freefireth">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+        Apply to Free Fire
+      </button>
+    </div>
+  </div>
+
+  <!-- PÁGINA 2: BONECO LENTO -->
+  <div id="page-slowmo" class="page">
+    <button class="back-btn" onclick="navTo('page-home')">‹ Voltar ao início</button>
+    
+    <div class="detail-box">
+      <div class="detail-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 6v6l4 2"></path></svg>
+        </div>
+        <div>
+          <h2>Boneco Lento</h2>
+          <p>Controle de movimentação</p>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Como funciona</h3>
+        <p>O Boneco Lento altera o multiplicador de tempo (timeScale) do processo alvo local. Isso faz com que a simulação de tick e a movimentação dos oponentes sejam processadas em câmera lenta, permitindo que você ajuste sua mira com precisão.</p>
+      </div>
+
+      <div class="toggle-row" style="margin-top: 1rem;">
+        <div class="label">Inativo / Ativo</div>
+        <label class="switch"><input type="checkbox" id="slowmoToggle"><span class="track"></span><span class="thumb"></span></label>
+      </div>
+
+      <div class="slider-container" id="slowmoControls" style="opacity: 0.5; pointer-events: none;">
+        <div class="slider-header">
+          <span>Velocidade</span>
+          <span id="slowmoValTxt">100%</span>
+        </div>
+        <input type="range" id="slowmoRange" min="10" max="100" value="100" step="5">
+      </div>
+
+      <div class="warning-box">
+        <h4>⚠ Para desativar 100% é obrigatório reiniciar</h4>
+        <p>Feche o processo alvo por completo (remova da lista de apps recentes) e abra de novo. O controle salva apenas uma preferência neste app local e altera o funcionamento do alvo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA 3: 5XISTRICK -->
+  <div id="page-trick" class="page">
+    <button class="back-btn" onclick="navTo('page-home')">‹ Voltar ao início</button>
+    
+    <div class="detail-box">
+      <div class="detail-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2"></path></svg>
+        </div>
+        <div>
+          <h2>5xisTrick</h2>
+          <p>Ajustes de precisão, redes e FPS.</p>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Ajustes de Mira e Rede</h3>
+      </div>
+
+      <div class="toggle-row">
+        <div class="label">Aumentar precisão</div>
+        <label class="switch"><input type="checkbox" data-flag="accuracy"><span class="track"></span><span class="thumb"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="label">Remover lag</div>
+        <label class="switch"><input type="checkbox" data-flag="lag"><span class="track"></span><span class="thumb"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="label">Remover recuo</div>
+        <label class="switch"><input type="checkbox" data-flag="recoil"><span class="track"></span><span class="thumb"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="label">Calibrar sensibilidade</div>
+        <label class="switch"><input type="checkbox" data-flag="sens"><span class="track"></span><span class="thumb"></span></label>
+      </div>
+
+      <div class="detail-section" style="margin-top: 1.5rem;">
+        <h3>FPS / Hz Boost</h3>
+        <p>Selecione a taxa de atualização desejada para o loop de renderização.</p>
+      </div>
+      
+      <div class="fps-grid">
+        <div class="fps-btn" data-hz="60"><span class="val">60</span><span class="lbl">Hz / FPS</span></div>
+        <div class="fps-btn" data-hz="90"><span class="val">90</span><span class="lbl">Hz / FPS</span></div>
+        <div class="fps-btn" data-hz="120"><span class="val">120</span><span class="lbl">Hz / FPS</span></div>
+        <div class="fps-btn" data-hz="144"><span class="val">144</span><span class="lbl">Hz / FPS</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA 4: RESFRIAR CPU -->
+  <div id="page-coolcpu" class="page">
+    <button class="back-btn" onclick="navTo('page-home')">‹ Voltar ao início</button>
+    
+    <div class="detail-box">
+      <div class="detail-header">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3"></path></svg>
+        </div>
+        <div>
+          <h2>Resfriar CPU</h2>
+          <p>Reduz temperatura e melhora desempenho</p>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Como funciona</h3>
+        <p>O Resfriar CPU aplica ajustes no gerenciamento de energia e na prioridade dos processos, reduzindo o estresse do processador em segundo plano. Isso ajuda a manter a temperatura estável e evita throttling durante as partidas.</p>
+      </div>
+
+      <div class="toggle-row" style="margin-top: 1rem;">
+        <div class="label">Resfriar CPU</div>
+        <label class="switch"><input type="checkbox" id="coolCpuToggle"><span class="track"></span><span class="thumb"></span></label>
+      </div>
+
+      <div class="slider-container" id="coolCpuControls" style="opacity: 0.5; pointer-events: none;">
+        <div class="slider-header">
+          <span>Intensidade do resfriamento</span>
+          <span id="coolCpuValTxt">50%</span>
+        </div>
+        <input type="range" id="coolCpuRange" min="10" max="100" value="50" step="5">
+      </div>
+
+      <div class="warning-box">
+        <h4>⚠ Para desativar 100% é recomendado reiniciar</h4>
+        <p>Ao desativar, feche o jogo e o app local completamente para que os ajustes de energia voltem ao padrão. Os efeitos são aplicados em tempo real enquanto o alvo estiver em execução.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Inferior -->
+  <nav class="bottom-nav">
+    <a href="#" class="nav-item active" onclick="navTo('page-home'); return false;">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      Início
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+      Ranking
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8m-4-4h8"></path></svg>
+      Premium
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+      Sensi
+    </a>
   </nav>
 
-  <main>
-    <!-- FOV -->
-    <section class="tab active" id="tab-fov">
-      <h2>Charrado FOV <span>· ajustes de mira</span></h2>
+  <!-- Overlay de Injeção -->
+  <div id="overlay">
+    <div class="spinner-box">
+      <div class="spinner"></div>
+      <div class="spinner-text" id="ovTitle">INJETANDO…</div>
+      <div class="spinner-sub" id="ovSub">Preparando alvo</div>
+      <div class="bar-bg"><div class="bar-fill" id="ovBar"></div></div>
+    </div>
+  </div>
 
-      <div class="row">
-        <div class="label">Aumentar precisão<small>Reduz dispersão do disparo</small></div>
-        <label class="switch"><input type="checkbox" id="prec"><span class="slider"></span></label>
-      </div>
+  <script>
+    const WS_URL = "ws://127.0.0.1:8765";
+    let ws = null;
+    
+    // Estado global
+    const settings = {
+      slowmo: 1.0,
+      accuracy: false,
+      lag: false,
+      recoil: false,
+      sens: false,
+      hz: 0,
+      coolcpu: false,
+      coolcpuIntensity: 50
+    };
 
-      <div class="row">
-        <div class="label">Melhorar sensibilidade<small>Ajuste fino do controle</small></div>
-        <label class="switch"><input type="checkbox" id="sensfov"><span class="slider"></span></label>
-      </div>
+    // Lógica de Navegação SPA
+    function navTo(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      window.scrollTo(0, 0);
+    }
 
-      <div class="row">
-        <div class="label">Aumentar taxa de headshot<small>Prioriza mira na cabeça</small></div>
-        <div class="range-wrap">
-          <input type="range" id="hs" min="0" max="100" value="50">
-          <span class="val" id="hsVal">50</span>
-        </div>
-      </div>
+    // Slowmo Logic
+    const slowToggle = document.getElementById('slowmoToggle');
+    const slowControls = document.getElementById('slowmoControls');
+    const slowRange = document.getElementById('slowmoRange');
+    const slowTxt = document.getElementById('slowmoValTxt');
 
-      <div class="status" id="st-fov"><span class="dot"></span><span>Pronto</span></div>
-    </section>
+    slowToggle.addEventListener('change', (e) => {
+      const isActive = e.target.checked;
+      slowControls.style.opacity = isActive ? '1' : '0.5';
+      slowControls.style.pointerEvents = isActive ? 'auto' : 'none';
+      settings.slowmo = isActive ? (parseInt(slowRange.value) / 100) : 1.0;
+      pushSettings();
+    });
 
-    <!-- ROUBADÃO -->
-    <section class="tab" id="tab-roubo">
-      <h2>Roubadão <span>· controle de inimigos</span></h2>
+    slowRange.addEventListener('input', (e) => {
+      slowTxt.textContent = e.target.value + '%';
+      if (slowToggle.checked) {
+        settings.slowmo = parseInt(e.target.value) / 100;
+      }
+    });
 
-      <div class="row">
-        <div class="label">Boneco lento<small>Deixa os inimigos mais lentos</small></div>
-        <label class="switch"><input type="checkbox" id="slow"><span class="slider"></span></label>
-      </div>
+    slowRange.addEventListener('change', () => {
+      if (slowToggle.checked) pushSettings();
+    });
 
-      <div class="row">
-        <div class="label">Intensidade<small>Quanto mais alto, mais lento</small></div>
-        <div class="range-wrap">
-          <input type="range" id="slowI" min="0" max="100" value="30">
-          <span class="val" id="slowVal">30</span>
-        </div>
-      </div>
+    // 5xisTrick Logic
+    document.querySelectorAll('input[data-flag]').forEach(cb => {
+      cb.addEventListener('change', (e) => {
+        settings[e.target.dataset.flag] = e.target.checked;
+        pushSettings();
+      });
+    });
 
-      <div class="status" id="st-roubo"><span class="dot"></span><span>Pronto</span></div>
-    </section>
+    document.querySelectorAll('.fps-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fps-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        settings.hz = parseInt(btn.dataset.hz);
+        pushSettings();
+      });
+    });
 
-    <!-- SENSIBILIDADE -->
-    <section class="tab" id="tab-sens">
-      <h2>Gerar Sensibilidade <span>· faixas</span></h2>
+    // Resfriar CPU Logic
+    const coolCpuToggle = document.getElementById('coolCpuToggle');
+    const coolCpuControls = document.getElementById('coolCpuControls');
+    const coolCpuRange = document.getElementById('coolCpuRange');
+    const coolCpuTxt = document.getElementById('coolCpuValTxt');
 
-      <div class="cards">
-        <button class="card" data-sens="alta">
-          <div class="nm">Alta</div><div class="ds">150 – 200</div>
-        </button>
-        <button class="card" data-sens="media">
-          <div class="nm">Média</div><div class="ds">100 – 149</div>
-        </button>
-        <button class="card" data-sens="baixa">
-          <div class="nm">Baixa</div><div class="ds">10 – 99</div>
-        </button>
-      </div>
+    coolCpuToggle.addEventListener('change', (e) => {
+      const isActive = e.target.checked;
+      coolCpuControls.style.opacity = isActive ? '1' : '0.5';
+      coolCpuControls.style.pointerEvents = isActive ? 'auto' : 'none';
+      settings.coolcpu = isActive;
+      settings.coolcpuIntensity = parseInt(coolCpuRange.value);
+      pushSettings();
+    });
 
-      <div class="row">
-        <div class="label">Valor gerado<small>Clique em gerar para sortear</small></div>
-        <span class="val" id="sensOut" style="min-width:60px;color:var(--acc)">—</span>
-      </div>
+    coolCpuRange.addEventListener('input', (e) => {
+      coolCpuTxt.textContent = e.target.value + '%';
+      settings.coolcpuIntensity = parseInt(e.target.value);
+    });
 
-      <button class="btn alt" id="genSens">Gerar sensibilidade</button>
-      <div class="status" id="st-sens"><span class="dot"></span><span>Nenhuma faixa selecionada</span></div>
-    </section>
+    coolCpuRange.addEventListener('change', () => {
+      if (coolCpuToggle.checked) pushSettings();
+    });
 
-    <!-- INJETAR -->
-    <section class="tab" id="tab-inject">
-      <h2>Injetar <span>· selecione a build</span></h2>
+    // WebSocket
+    function connectWS() {
+      if (ws && ws.readyState === WebSocket.OPEN) return;
+      ws = new WebSocket(WS_URL);
+      ws.onopen = () => console.log("[+] Conectado à bridge");
+      ws.onclose = () => console.log("[-] Bridge fechada");
+      ws.onerror = () => console.warn("[!] Erro na bridge (server.py rodando?)");
+    }
 
-      <div class="cards">
-        <button class="card" data-build="ffmax">
-          <div class="nm">Free Fire Max</div><div class="ds">Build MAX</div>
-        </button>
-        <button class="card" data-build="ff">
-          <div class="nm">Free Fire</div><div class="ds">Build normal</div>
-        </button>
-      </div>
+    function pushSettings() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        connectWS();
+        return;
+      }
+      ws.send(JSON.stringify({ cmd: "settings", settings }));
+    }
 
-      <button class="btn" id="injectBtn">Injetar e abrir jogo</button>
-      <div class="status" id="st-inject"><span class="dot"></span><span>Aguardando seleção</span></div>
-    </section>
-  </main>
-</div>
+    // Injeção + Abertura do Jogo
+    const overlay = document.getElementById('overlay');
+    const ovTitle = document.getElementById('ovTitle');
+    const ovSub = document.getElementById('ovSub');
+    const ovBar = document.getElementById('ovBar');
 
-<script>
-const tabs = document.querySelectorAll('#tabs button');
-const panels = document.querySelectorAll('.tab');
-tabs.forEach(t => t.addEventListener('click', () => {
-  tabs.forEach(x => x.classList.remove('active'));
-  panels.forEach(p => p.classList.remove('active'));
-  t.classList.add('active');
-  document.getElementById('tab-' + t.dataset.tab).classList.add('active');
-}));
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-function bindRange(id, outId, tabStatusId, msg){
-  const r = document.getElementById(id), o = document.getElementById(outId);
-  const st = document.getElementById(tabStatusId);
-  r.addEventListener('input', () => {
-    o.textContent = r.value;
-    st.classList.add('ok');
-    st.querySelector('span:last-child').textContent = msg + ' = ' + r.value;
-  });
-}
-bindRange('hs','hsVal','st-fov','Headshot');
-bindRange('slowI','slowVal','st-roubo','Boneco lento');
+    document.querySelectorAll('.inject-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const pkg = btn.dataset.app;
+        const name = pkg.includes('max') ? 'Free Fire MAX' : 'Free Fire';
+        
+        overlay.classList.add('show');
+        ovTitle.textContent = `INJETANDO EM ${name.toUpperCase()}`;
+        ovBar.style.width = '0%';
 
-// toggles
-document.getElementById('prec').addEventListener('change', e => {
-  const st = document.getElementById('st-fov');
-  st.classList.add('ok');
-  st.querySelector('span:last-child').textContent = 'Precisão ' + (e.target.checked ? 'ativada' : 'desativada');
-});
-document.getElementById('sensfov').addEventListener('change', e => {
-  const st = document.getElementById('st-fov');
-  st.classList.add('ok');
-  st.querySelector('span:last-child').textContent = 'Sensibilidade ' + (e.target.checked ? 'ativada' : 'desativada');
-});
-document.getElementById('slow').addEventListener('change', e => {
-  const st = document.getElementById('st-roubo');
-  st.classList.add('ok');
-  st.querySelector('span:last-child').textContent = 'Boneco lento ' + (e.target.checked ? 'ativado' : 'desativado');
-});
+        ovSub.textContent = "Estabelecendo ponte local…";
+        ovBar.style.width = '15%';
+        connectWS();
+        await sleep(600);
 
-// sensibilidade
-let faixaSel = null;
-document.querySelectorAll('#tab-sens .card').forEach(c => {
-  c.addEventListener('click', () => {
-    document.querySelectorAll('#tab-sens .card').forEach(x => x.classList.remove('sel'));
-    c.classList.add('sel');
-    faixaSel = c.dataset.sens;
-    const st = document.getElementById('st-sens');
-    st.classList.add('ok');
-    st.querySelector('span:last-child').textContent = 'Faixa selecionada: ' + c.querySelector('.nm').textContent;
-  });
-});
-document.getElementById('genSens').addEventListener('click', () => {
-  if (!faixaSel) {
-    const st = document.getElementById('st-sens');
-    st.classList.remove('ok');
-    st.querySelector('span:last-child').textContent = 'Selecione uma faixa primeiro';
-    return;
-  }
-  const ranges = { alta:[150,200], media:[100,149], baixa:[10,99] };
-  const [lo, hi] = ranges[faixaSel];
-  const v = lo + Math.floor(Math.random() * (hi - lo + 1));
-  document.getElementById('sensOut').textContent = v;
-  const st = document.getElementById('st-sens');
-  st.classList.add('ok');
-  st.querySelector('span:last-child').textContent = 'Sensibilidade gerada: ' + v;
-});
+        // Garante que o WS está aberto antes de enviar comandos
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+          ovSub.textContent = "Bridge offline — não foi possível abrir o jogo.";
+          ovBar.style.width = '100%';
+          await sleep(1500);
+          overlay.classList.remove('show');
+          ovBar.style.width = '0%';
+          return;
+        }
 
-// injetar
-let buildSel = null;
-document.querySelectorAll('#tab-inject .card').forEach(c => {
-  c.addEventListener('click', () => {
-    document.querySelectorAll('#tab-inject .card').forEach(x => x.classList.remove('sel'));
-    c.classList.add('sel');
-    buildSel = c.dataset.build;
-    const st = document.getElementById('st-inject');
-    st.classList.add('ok');
-    st.querySelector('span:last-child').textContent = 'Build: ' + c.querySelector('.nm').textContent;
-  });
-});
-document.getElementById('injectBtn').addEventListener('click', () => {
-  const st = document.getElementById('st-inject');
-  if (!buildSel) {
-    st.classList.remove('ok');
-    st.querySelector('span:last-child').textContent = 'Selecione uma build primeiro';
-    return;
-  }
-  st.classList.add('ok');
-  st.querySelector('span:last-child').textContent =
-    'Build ' + (buildSel === 'ffmax' ? 'Free Fire Max' : 'Free Fire') + ' selecionada (sem injeção real)';
-});
-</script>
+        // 1) ABRIR O JOGO
+        ovSub.textContent = `Abrindo ${name}…`;
+        ovBar.style.width = '40%';
+        ws.send(JSON.stringify({ cmd: "launch", package: pkg }));
+        await sleep(1800); // espera o jogo subir
+
+        // 2) INJETAR no processo já aberto
+        ovSub.textContent = `Injetando em ${name}…`;
+        ovBar.style.width = '65%';
+        ws.send(JSON.stringify({ 
+          cmd: "attach", 
+          target: pkg, 
+          mode: "attach", 
+          settings 
+        }));
+        await sleep(800);
+
+        // 3) Aplicar configurações
+        ovSub.textContent = "Aplicando configurações…";
+        ovBar.style.width = '85%';
+        pushSettings();
+        await sleep(600);
+
+        ovSub.textContent = `Pronto. ${name} aberto e injetado.`;
+        ovBar.style.width = '100%';
+        await sleep(900);
+        
+        overlay.classList.remove('show');
+        ovBar.style.width = '0%';
+      });
+    });
+  </script>
 </body>
 </html>
