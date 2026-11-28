@@ -130,24 +130,42 @@
             </div>
         </div>
 
-        <!-- ═══════════ 5XISTRICK ═══════════ -->
+        <!-- ═══════════ 5XISTRICK (FUNÇÕES RESTAURADAS) ═══════════ -->
         <div id="trick-screen" class="screen">
             <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
             <div class="main-content">
                 <h1 style="font-size: 28px; margin-bottom: 5px;">5XisTrick</h1>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Headtrick legit deixa sua mira no nível hack.</p>
+                
                 <div class="content-box" style="padding: 16px;">
+                    <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 15px;">✛ Mira & Sensibilidade</h4>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Selecione os tópicos do seu perfil 5XisTrick.</p>
+
                     <div class="config-row">
-                        <div class="config-info"><h5>Sensibilidade 5Xis</h5><p>Ajuste sua sensibilidade</p></div>
+                        <div class="config-info"><h5>Sensibilidade 5Xis</h5><p>Ajuste sua sensibilidade para uma mira precisa</p></div>
                         <div class="toggle-switch" data-funcao="sensi" onclick="toggleSwitch(this)"></div>
                     </div>
                     <div class="config-row">
-                        <div class="config-info"><h5>Reduzir Recuo</h5><p>Melhore o controle</p></div>
+                        <div class="config-info"><h5>Reduzir Recuo</h5><p>Melhore o controle e a estabilidade</p></div>
                         <div class="toggle-switch" data-funcao="recoil" onclick="toggleSwitch(this)"></div>
                     </div>
+                    <div class="config-row">
+                        <div class="config-info"><h5>Aumentar Precisão</h5><p>Aprimore seu controle de mira</p></div>
+                        <div class="toggle-switch" data-funcao="precisao" onclick="toggleSwitch(this)"></div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-info"><h5>Retirar Input Lag</h5><p>Otimize as configurações de resposta</p></div>
+                        <div class="toggle-switch" data-funcao="inputlag" onclick="toggleSwitch(this)"></div>
+                    </div>
+
                     <div class="config-row precision">
-                        <div class="config-info"><h5>💎 Precision</h5><p>Não passa da cabeça</p></div>
+                        <div class="config-info">
+                            <h5>💎 Precision</h5>
+                            <p>Não passa da cabeça do adversário em hipótese nenhuma.</p>
+                        </div>
                         <div class="toggle-switch" data-funcao="precision" onclick="toggleSwitch(this)"></div>
                     </div>
+
                     <button class="btn-action" onclick="iniciarInjecao('Free Fire')">⚙ Aplicar Funções 5XisTrick</button>
                     <div class="progress-container" id="trickProgressContainer"><div class="progress-bar" id="trickProgressBar"></div></div>
                     <div class="status-text" id="trickStatusText"></div>
@@ -155,7 +173,7 @@
             </div>
         </div>
 
-        <!-- ═══════════ FPS BOOST (AGORA INTERATIVO) ═══════════ -->
+        <!-- ═══════════ FPS BOOST (360 GRÁTIS) ═══════════ -->
         <div id="fps-screen" class="screen">
             <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
             <div class="main-content">
@@ -165,7 +183,6 @@
                     <h4 style="color: white; text-transform: none; font-size: 14px; margin-bottom: 15px;">ESCOLHA A TAXA DE QUADROS</h4>
                     <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Selecione uma opção compatível com seu aparelho.</p>
                     
-                    <!-- Opções FPS -->
                     <div class="option-box fps-option" onclick="selecionarFPS(this)">
                         <h4>120 <span>FPS</span></h4>
                         <div class="status-badge" style="border: 1px solid var(--border-color); color: var(--text-muted); padding: 4px 10px; border-radius: 20px; font-size: 12px;">ATIVAR</div>
@@ -174,15 +191,16 @@
                         <h4>240 <span>FPS</span></h4>
                         <div class="status-badge" style="border: 1px solid var(--border-color); color: var(--text-muted); padding: 4px 10px; border-radius: 20px; font-size: 12px;">ATIVAR</div>
                     </div>
+                    <!-- 360 FPS AGORA É GRÁTIS -->
                     <div class="option-box fps-option" onclick="selecionarFPS(this)">
                         <h4>360 <span>FPS</span></h4>
-                        <div class="status-badge" style="border: 1px solid #5a4b00; color: #ffcc00; padding: 4px 10px; border-radius: 20px; font-size: 12px;">👑 R$ 15</div>
+                        <div class="status-badge" style="border: 1px solid var(--border-color); color: var(--text-muted); padding: 4px 10px; border-radius: 20px; font-size: 12px;">ATIVAR</div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- ═══════════ HZ BOOST (AGORA INTERATIVO) ═══════════ -->
+        <!-- ═══════════ HZ BOOST ═══════════ -->
         <div id="hz-screen" class="screen">
             <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
             <div class="main-content">
@@ -194,7 +212,6 @@
                     <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 5px;">Frequência de atualização</h4>
                     <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Selecione a taxa do seu aparelho.</p>
                     
-                    <!-- Opções Hz -->
                     <div class="option-box hz-option" onclick="selecionarHz(this)">
                         <h4>60 <span>Hz Padrão</span></h4> 
                         <div class="radio-circle"></div>
@@ -278,31 +295,18 @@
             anim('val-awm', 'bar-awm', valores.awm);
         }
 
-        // --- LÓGICA FPS ---
+        // --- LÓGICA FPS (360 AGORA LIBERADO) ---
         function selecionarFPS(el) {
-            const isPremium = el.querySelector('.status-badge').innerText.includes('R$');
-            
             // Remove ativo de todos
             document.querySelectorAll('.fps-option').forEach(opt => {
                 opt.classList.remove('active');
                 let badge = opt.querySelector('.status-badge');
-                if (badge.innerText.includes('R$')) {
-                    badge.innerText = '👑 R$ 15';
-                    badge.style.borderColor = '#5a4b00';
-                    badge.style.color = '#ffcc00';
-                } else {
-                    badge.innerText = 'ATIVAR';
-                    badge.style.borderColor = 'var(--border-color)';
-                    badge.style.color = 'var(--text-muted)';
-                }
+                badge.innerText = 'ATIVAR';
+                badge.style.borderColor = 'var(--border-color)';
+                badge.style.color = 'var(--text-muted)';
             });
 
             // Adiciona ativo no clicado
-            if (isPremium) {
-                alert("Você precisa adquirir o plano premium para usar 360 FPS.");
-                return;
-            }
-            
             el.classList.add('active');
             let badge = el.querySelector('.status-badge');
             badge.innerText = '✓ ATIVO';
