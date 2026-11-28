@@ -1,103 +1,154 @@
+#include <winsock2.h>
+#include <ws2tcpip.h>
 #include <windows.h>
 #include <tlhelp32.h>
-#include <iostream>
 #include <string>
+#include <iostream>
+#include <sstream>
 
-// Retorna o PID de um processo pelo nome
-DWORD GetProcessIdByName(const std::wstring& processName) {
-    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (snapshot == INVALID_HANDLE_VALUE) return 0;
+#pragma comment(lib, "ws2_32.lib")
 
-    PROCESSENTRY32W entry{};
-    entry.dwSize = sizeof(entry);
+// ── Injeção (mesma lógica da resposta anterior) ──
+DWORD GetProcessIdByName(const std::wstring& name) {
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return 0;
+    PROCESSENTRY32W e{}; e.dwSize = sizeof(e);
     DWORD pid = 0;
-
-    if (Process32FirstW(snapshot, &entry)) {
+    if (Process32FirstW(snap, &e)) {
         do {
-            if (processName == entry.szExeFile) {
-                pid = entry.th32ProcessID;
-                break;
-            }
-        } while (Process32NextW(snapshot, &entry));
+            if (name == e.szExeFile) { pid = e.th32ProcessID; break; }
+        } while (Process32NextW(snap, &e));
     }
-    CloseHandle(snapshot);
+    CloseHandle(snap);
     return pid;
 }
 
 bool InjectDLL(DWORD pid, const std::string& dllPath) {
-    // 1. Abre o processo alvo
-    HANDLE hProcess = OpenProcess(
-        PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION |
-        PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ,
-        FALSE, pid);
-
-    if (!hProcess) {
-        std::cerr << "OpenProcess falhou: " << GetLastError() << "\n";
-        return false;
+    HANDLE h = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION |
+                           PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ,
+                           FALSE, pid);
+    if (!h) return false;
+    size_t sz = dllPath.size() + 1;
+    LPVOID mem = VirtualAllocEx(h, nullptr, sz, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    if (!mem) { CloseHandle(h); return false; }
+    if (!WriteProcessMemory(h, mem, dllPath.c_str(), sz, nullptr)) {
+        VirtualFreeEx(h, mem, 0, MEM_RELEASE); CloseHandle(h); return false;
     }
-
-    // 2. Aloca memória no processo alvo para o caminho da DLL
-    size_t pathSize = dllPath.size() + 1;
-    LPVOID remoteMem = VirtualAllocEx(hProcess, nullptr, pathSize,
-                                      MEM_COMMIT | MEM_RESERVE,
-                                      PAGE_READWRITE);
-    if (!remoteMem) {
-        std::cerr << "VirtualAllocEx falhou: " << GetLastError() << "\n";
-        CloseHandle(hProcess);
-        return false;
-    }
-
-    // 3. Escreve o caminho da DLL na memória remota
-    if (!WriteProcessMemory(hProcess, remoteMem, dllPath.c_str(), pathSize, nullptr)) {
-        std::cerr << "WriteProcessMemory falhou: " << GetLastError() << "\n";
-        VirtualFreeEx(hProcess, remoteMem, 0, MEM_RELEASE);
-        CloseHandle(hProcess);
-        return false;
-    }
-
-    // 4. Obtém o endereço de LoadLibraryA (mesmo endereço em todos os processos
-    //    por causa do ASLR compartilhado do kernel32)
-    HMODULE hKernel32 = GetModuleHandleW(L"kernel32.dll");
-    LPTHREAD_START_ROUTINE loadLibraryAddr =
-        (LPTHREAD_START_ROUTINE)GetProcAddress(hKernel32, "LoadLibraryA");
-
-    // 5. Cria thread remota que executa LoadLibraryA(dllPath)
-    HANDLE hThread = CreateRemoteThread(hProcess, nullptr, 0,
-        loadLibraryAddr, remoteMem, 0, nullptr);
-    if (!hThread) {
-        std::cerr << "CreateRemoteThread falhou: " << GetLastError() << "\n";
-        VirtualFreeEx(hProcess, remoteMem, 0, MEM_RELEASE);
-        CloseHandle(hProcess);
-        return false;
-    }
-
-    WaitForSingleObject(hThread, INFINITE);
-
-    // 6. Limpeza
-    CloseHandle(hThread);
-    VirtualFreeEx(hProcess, remoteMem, 0, MEM_RELEASE);
-    CloseHandle(hProcess);
+    HMODULE k32 = GetModuleHandleW(L"kernel32.dll");
+    auto loadLib = (LPTHREAD_START_ROUTINE)GetProcAddress(k32, "LoadLibraryA");
+    HANDLE t = CreateRemoteThread(h, nullptr, 0, loadLib, mem, 0, nullptr);
+    if (!t) { VirtualFreeEx(h, mem, 0, MEM_RELEASE); CloseHandle(h); return false; }
+    WaitForSingleObject(t, INFINITE);
+    CloseHandle(t);
+    VirtualFreeEx(h, mem, 0, MEM_RELEASE);
+    CloseHandle(h);
     return true;
 }
 
-int main(int argc, char* argv[]) {
-    if (argc < 3) {
-        std::cout << "Uso: " << argv[0] << " <nome_processo.exe> <caminho_da_dll>\n";
-        return 1;
+// ── Extrai JSON simples: {"campo":valor} ──
+std::string JsonGetString(const std::string& json, const std::string& key) {
+    std::string needle = "\"" + key + "\":\"";
+    auto pos = json.find(needle);
+    if (pos == std::string::npos) return "";
+    pos += needle.size();
+    auto end = json.find('"', pos);
+    return json.substr(pos, end - pos);
+}
+
+int JsonGetInt(const std::string& json, const std::string& key) {
+    std::string needle = "\"" + key + "\":";
+    auto pos = json.find(needle);
+    if (pos == std::string::npos) return 0;
+    pos += needle.size();
+    return std::atoi(json.c_str() + pos);
+}
+
+// ── Salva a sensi recebida em arquivo que a DLL lê ──
+void SalvarSensi(const std::string& json) {
+    HANDLE f = CreateFileW(L"sensi.txt", GENERIC_WRITE, 0, nullptr,
+                           CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return;
+    DWORD written;
+    WriteFile(f, json.c_str(), (DWORD)json.size(), &written, nullptr);
+    CloseHandle(f);
+}
+
+// ── Servidor HTTP mínimo ──
+int main() {
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET server = socket(AF_INET, SOCK_STREAM, 0);
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(5050);
+    addr.sin_addr.s_addr = INADDR_ANY;
+
+    int yes = 1;
+    setsockopt(server, SOL_SOCKET, SO_REUSEADDR, (char*)&yes, sizeof(yes));
+    bind(server, (sockaddr*)&addr, sizeof(addr));
+    listen(server, 5);
+    std::cout << "[Servidor 5Xis] Rodando em http://127.0.0.1:5050\n";
+
+    while (true) {
+        SOCKET client = accept(server, nullptr, nullptr);
+        char buf[8192] = {0};
+        int n = recv(client, buf, sizeof(buf) - 1, 0);
+        if (n <= 0) { closesocket(client); continue; }
+
+        std::string req(buf, n);
+        std::string body;
+        auto bodyPos = req.find("\r\n\r\n");
+        if (bodyPos != std::string::npos) body = req.substr(bodyPos + 4);
+
+        std::string response;
+        // CORS
+        std::string cors =
+            "Access-Control-Allow-Origin: *\r\n"
+            "Access-Control-Allow-Methods: POST, OPTIONS\r\n"
+            "Access-Control-Allow-Headers: Content-Type\r\n";
+
+        if (req.find("OPTIONS ") == 0) {
+            response = "HTTP/1.1 204 No Content\r\n" + cors + "\r\n";
+        } else if (req.find("POST /api/injetar") != std::string::npos) {
+            std::string jogo = JsonGetString(body, "jogo");
+            std::string dll  = JsonGetString(body, "dll");
+            if (dll.empty()) dll = "5xis.dll";
+
+            SalvarSensi(body);  // grava sensi gerada
+
+            // Mapeia nome -> executável real do emulador
+            std::wstring exe;
+            if (jogo == "Free Fire")      exe = L"Free Fire.exe";
+            else if (jogo == "Free Fire Max") exe = L"Free Fire Max.exe";
+            else exe = std::wstring(jogo.begin(), jogo.end());
+
+            DWORD pid = GetProcessIdByName(exe);
+            bool ok = false;
+            if (pid) {
+                std::cout << "Injetando em PID " << pid << " com " << dll << "\n";
+                ok = InjectDLL(pid, dll);
+            } else {
+                std::cout << "Processo nao encontrado: " << jogo << "\n";
+            }
+
+            std::string jsonResp = ok
+                ? "{\"status\":\"ok\",\"pid\":" + std::to_string(pid) + "}"
+                : "{\"status\":\"erro\",\"msg\":\"processo nao encontrado ou falha\"}";
+
+            response = "HTTP/1.1 200 OK\r\n" + cors +
+                       "Content-Type: application/json\r\n"
+                       "Content-Length: " + std::to_string(jsonResp.size()) + "\r\n\r\n" +
+                       jsonResp;
+        } else {
+            response = "HTTP/1.1 404 Not Found\r\n" + cors + "\r\n";
+        }
+
+        send(client, response.c_str(), (int)response.size(), 0);
+        closesocket(client);
     }
 
-    std::wstring procName(argv[1], argv[1] + strlen(argv[1]));
-    DWORD pid = GetProcessIdByName(procName);
-    if (!pid) {
-        std::cerr << "Processo nao encontrado.\n";
-        return 1;
-    }
-
-    std::cout << "PID: " << pid << "\n";
-    if (InjectDLL(pid, argv[2]))
-        std::cout << "DLL injetada com sucesso!\n";
-    else
-        std::cerr << "Falha na injecao.\n";
-
+    closesocket(server);
+    WSACleanup();
     return 0;
 }
