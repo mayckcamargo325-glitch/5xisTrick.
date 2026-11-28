@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════
-   5XIS — STYLE.CSS (COMPLETO)
+   5XIS — STYLE.CSS (VERSÃO FINAL E CORRIGIDA)
    ═══════════════════════════════════════════════ */
 
 :root {
@@ -633,4 +633,32 @@ input[type="text"]:focus { border-color: var(--primary); }
 .server-dot.offline {
     background: var(--primary);
     box-shadow: 0 0 8px var(--primary);
+}
+
+/* ═══════════════════════════════════════════════
+   ESTILOS ESPECÍFICOS PARA FPS E HZ
+   ═══════════════════════════════════════════════ */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.radio-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    flex-shrink: 0;
+    transition: 0.2s;
 }
