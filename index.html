@@ -8,7 +8,6 @@
     <meta name="theme-color" content="#F40009">
     <link rel="manifest" href='data:application/manifest+json,{"name":"5Xis","short_name":"5Xis","start_url":".","display":"standalone","background_color":"#0F0F0F","theme_color":"#F40009","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/564/564619.png","sizes":"512x512","type":"image/png"}]}'>
     
-    <!-- Link para o arquivo CSS externo -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -135,7 +134,7 @@
             </div>
         </div>
 
-        <!-- ═══════════ 5XISTRICK (TODAS AS FUNÇÕES) ═══════════ -->
+        <!-- ═══════════ 5XISTRICK (EXATAMENTE COMO PEDIDO) ═══════════ -->
         <div id="trick-screen" class="screen">
             <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
             <div class="main-content">
@@ -146,27 +145,32 @@
                     <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 15px;">✛ Mira & Sensibilidade</h4>
                     <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Selecione os tópicos do seu perfil 5XisTrick.</p>
 
+                    <!-- 1 -->
                     <div class="config-row">
                         <div class="config-info"><h5>Sensibilidade 5Xis</h5><p>Ajuste sua sensibilidade para uma mira precisa</p></div>
                         <div class="toggle-switch" data-funcao="sensi" onclick="toggleSwitch(this)"></div>
                     </div>
+                    <!-- 2 -->
                     <div class="config-row">
                         <div class="config-info"><h5>Reduzir Recuo</h5><p>Melhore o controle e a estabilidade</p></div>
                         <div class="toggle-switch" data-funcao="recoil" onclick="toggleSwitch(this)"></div>
                     </div>
+                    <!-- 3 -->
                     <div class="config-row">
                         <div class="config-info"><h5>Aumentar Precisão</h5><p>Aprimore seu controle de mira</p></div>
                         <div class="toggle-switch" data-funcao="precisao" onclick="toggleSwitch(this)"></div>
                     </div>
+                    <!-- 4 -->
                     <div class="config-row">
                         <div class="config-info"><h5>Calibrar Sensibilidade</h5><p>Sincronize a mira com o seu toque</p></div>
                         <div class="toggle-switch" data-funcao="calibrar" onclick="toggleSwitch(this)"></div>
                     </div>
+                    <!-- 5 -->
                     <div class="config-row">
                         <div class="config-info"><h5>Reduzir Input Lag</h5><p>Otimize as configurações de resposta</p></div>
                         <div class="toggle-switch" data-funcao="inputlag" onclick="toggleSwitch(this)"></div>
                     </div>
-
+                    <!-- 6 -->
                     <div class="config-row precision">
                         <div class="config-info">
                             <h5>💎 Precision</h5>
@@ -244,6 +248,7 @@
             </div>
         </div>
 
+        <!-- NAVEGAÇÃO INFERIOR -->
         <nav class="bottom-nav">
             <div class="nav-item active" onclick="voltarHome()"><div class="nav-icon">🏠</div><span>Início</span></div>
             <div class="nav-item"><div class="nav-icon org-icon org-void">🐺</div><span>Org Void</span></div>
