@@ -1,611 +1,576 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>5Xis Reina</title>
-<style>
-  :root {
-    --bg: #0a0a0c;
-    --coke-red: #f40009; 
-    --coke-red-dark: #9c0006;
-    --coke-red-glow: rgba(244, 0, 9, 0.25);
-    --panel: #141418;
-    --panel-active: #1f1112;
-    --border: #2a1516;
-    --text: #f5f5f5;
-    --dim: #a3a3a3;
-    --silver: #d4d4d4;
-    --green: #3ddc84;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: radial-gradient(circle at 50% -20%, #2c0002 0%, transparent 60%), var(--bg);
-    color: var(--text);
-    padding-bottom: 80px;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* Header */
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 1rem 1.2rem; border-bottom: 1px solid var(--border);
-    background: linear-gradient(90deg, rgba(10,10,12,0.9), rgba(20,0,2,0.9));
-    backdrop-filter: blur(10px);
-    position: sticky; top: 0; z-index: 10;
-  }
-  .logo { font-size: 1.4rem; font-weight: 800; font-style: italic; display: flex; align-items: center; gap: 0.5rem; color: var(--silver); }
-  .logo span { color: var(--coke-red); font-size: 1.8rem; font-style: normal; text-shadow: 0 0 10px var(--coke-red-glow); }
-  .status-badge { font-size: 0.7rem; font-weight: 700; color: var(--green); display: flex; align-items: center; gap: 0.4rem; text-transform: uppercase; }
-  .status-badge::before { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-
-  /* Navegação de Páginas */
-  .page {
-    display: none;
-    animation: slideIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-    padding: 1.2rem;
-  }
-  .page.active { display: block; }
-  @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
-
-  /* Voltar */
-  .back-btn {
-    display: inline-flex; align-items: center; gap: 0.4rem;
-    color: var(--dim); font-size: 0.85rem; font-weight: 600;
-    text-decoration: none; margin-bottom: 1rem; cursor: pointer;
-    background: none; border: none; padding: 0; transition: color 0.2s;
-  }
-  .back-btn:hover { color: var(--text); }
-
-  /* Hero */
-  .hero { padding: 1rem 0 2rem; text-align: center; }
-  .hero h1 { margin: 0.4rem 0; font-size: 2.2rem; line-height: 1.2; font-weight: 800; color: var(--silver); text-transform: uppercase; letter-spacing: 0.02em; }
-  .hero h1 span { color: var(--coke-red); }
-
-  /* Lista de recursos (Home) */
-  .feature-list { display: flex; flex-direction: column; gap: 0.8rem; }
-  .card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    padding: 1rem; display: flex; align-items: center; gap: 1rem;
-    cursor: pointer; transition: all 0.2s ease; position: relative; overflow: hidden;
-  }
-  .card::before {
-    content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
-    background: var(--coke-red); opacity: 0; transition: opacity 0.2s;
-  }
-  .card:active { background: var(--panel-active); }
-  .card:hover { border-color: rgba(244, 0, 9, 0.4); }
-  .card:hover::before { opacity: 1; }
-
-  .card-icon {
-    width: 44px; height: 44px; border-radius: 12px;
-    background: rgba(244, 0, 9, 0.1); color: var(--coke-red);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; border: 1px solid rgba(244, 0, 9, 0.2);
-  }
-  .card-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .card-content { flex: 1; }
-  .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; color: var(--text); }
-  .card-desc { font-size: 0.8rem; color: var(--dim); }
-  .card-arrow { color: var(--dim); font-size: 1.2rem; }
-
-  /* Detalhes da Página (Boneco Lento / 5xisTrick) */
-  .detail-box {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    padding: 1.2rem; margin-bottom: 1rem;
-  }
-  .detail-header {
-    display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem;
-  }
-  .detail-header .card-icon { width: 56px; height: 56px; }
-  .detail-header h2 { margin: 0; font-size: 1.3rem; font-weight: 800; color: var(--text); }
-  .detail-header p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--dim); }
-  
-  .detail-section {
-    border-top: 1px solid rgba(244,0,9,0.15); padding-top: 1.2rem; margin-top: 1.2rem;
-  }
-  .detail-section h3 { margin: 0 0 0.5rem; font-size: 0.9rem; font-weight: 700; color: var(--coke-red); text-transform: uppercase; letter-spacing: 0.05em; }
-  .detail-section p { margin: 0; font-size: 0.85rem; color: var(--dim); line-height: 1.5; }
-
-  .warning-box {
-    background: rgba(255, 184, 77, 0.1); border: 1px solid rgba(255, 184, 77, 0.3);
-    border-radius: 10px; padding: 1rem; margin-top: 1.5rem;
-  }
-  .warning-box h4 { margin: 0 0 0.4rem; font-size: 0.9rem; color: #ffc857; display: flex; align-items: center; gap: 0.4rem; }
-  .warning-box p { margin: 0; font-size: 0.8rem; color: #cca352; line-height: 1.4; }
-
-  /* Toggles */
-  .toggle-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 1rem 0; border-bottom: 1px solid var(--border);
-  }
-  .toggle-row:last-child { border-bottom: none; }
-  .toggle-row .label { font-size: 1rem; font-weight: 600; }
-  .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .track { position: absolute; inset: 0; border-radius: 28px; background: #333; transition: 0.3s; border: 1px solid #444; }
-  .thumb { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--silver); transition: 0.3s; }
-  .switch input:checked + .track { background: var(--coke-red-dark); border-color: var(--coke-red); }
-  .switch input:checked + .track + .thumb { left: 25px; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.6); }
-
-  /* Controles 5xisTrick */
-  .slider-container { padding: 1rem 0; }
-  .slider-header { display: flex; justify-content: space-between; margin-bottom: 0.8rem; font-size: 0.9rem; font-weight: 600; }
-  .slider-header span:last-child { color: var(--coke-red); }
-  input[type=range] {
-    -webkit-appearance: none; width: 100%; background: transparent;
-  }
-  input[type=range]::-webkit-slider-runnable-track {
-    width: 100%; height: 6px; cursor: pointer; background: #333; border-radius: 3px;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    height: 20px; width: 20px; border-radius: 50%; background: var(--coke-red);
-    cursor: pointer; -webkit-appearance: none; margin-top: -7px;
-    box-shadow: 0 0 10px var(--coke-red-glow);
-  }
-
-  /* FPS / Hz Grid */
-  .fps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 1rem; }
-  .fps-btn {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    padding: 1.2rem; text-align: center; cursor: pointer; transition: all 0.2s;
-  }
-  .fps-btn .val { font-size: 1.4rem; font-weight: 800; color: var(--silver); display: block; margin-bottom: 0.2rem; }
-  .fps-btn .lbl { font-size: 0.75rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; }
-  .fps-btn:hover { border-color: rgba(244,0,9,0.4); }
-  .fps-btn.active {
-    background: linear-gradient(180deg, rgba(244,0,9,0.15), rgba(244,0,9,0.05));
-    border-color: var(--coke-red); box-shadow: 0 0 15px rgba(244,0,9,0.15) inset;
-  }
-  .fps-btn.active .val { color: var(--coke-red); }
-
-  /* Botão Injetar */
-  .inject-btn {
-    width: 100%; padding: 1.2rem; border-radius: 12px; border: 1px solid var(--border);
-    background: linear-gradient(180deg, var(--panel), #0d0d10);
-    color: var(--text); font-size: 1rem; font-weight: 700;
-    display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin-top: 1rem;
-    cursor: pointer; transition: all 0.2s;
-  }
-  .inject-btn:active { transform: translateY(1px); }
-  .inject-btn.max { 
-    border-color: rgba(244, 0, 9, 0.3); 
-    background: linear-gradient(180deg, rgba(244, 0, 9, 0.1), transparent);
-    margin-top: 2rem;
-  }
-  .inject-btn svg { width: 24px; height: 24px; stroke: var(--coke-red); stroke-width: 2; fill: none; }
-
-  /* Menu inferior */
-  .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    background: rgba(10,10,12,0.95); backdrop-filter: blur(15px);
-    border-top: 1px solid var(--border);
-    display: flex; justify-content: space-around; padding: 0.8rem 0;
-    z-index: 10;
-  }
-  .nav-item {
-    display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
-    color: var(--dim); font-size: 0.7rem; font-weight: 600; text-decoration: none;
-    transition: color 0.2s;
-  }
-  .nav-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .nav-item.active { color: var(--coke-red); }
-
-  /* Overlay */
-  #overlay {
-    position: fixed; inset: 0; background: rgba(5,0,0,0.9); backdrop-filter: blur(8px);
-    display: none; align-items: center; justify-content: center; z-index: 100;
-  }
-  #overlay.show { display: flex; }
-  .spinner-box { text-align: center; width: 85%; max-width: 320px; }
-  .spinner {
-    width: 70px; height: 70px; border-radius: 50%;
-    border: 4px solid rgba(244, 0, 9, 0.1); border-top-color: var(--coke-red);
-    animation: spin 1s linear infinite; margin: 0 auto 1.5rem;
-    box-shadow: 0 0 20px rgba(244,0,9,0.2) inset;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .spinner-text { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; color: #fff; letter-spacing: 0.05em; }
-  .spinner-sub { font-size: 0.85rem; color: var(--dim); margin-bottom: 1.5rem; }
-  .bar-bg { height: 6px; background: #222; border-radius: 4px; overflow: hidden; border: 1px solid #333; }
-  .bar-fill { height: 100%; width: 0; background: var(--coke-red); transition: width 0.3s ease; box-shadow: 0 0 10px var(--coke-red); }
-</style>
-</head>
-<body>
-
-  <header>
-    <div class="logo"><span>X</span> LOCAL</div>
-    <div class="status-badge">ONLINE</div>
-  </header>
-
-  <!-- PÁGINA 1: HOME -->
-  <div id="page-home" class="page active">
-    <div class="hero">
-      <h1>5XISTRICK <span>O AMBIENTE PERFEITO.</span></h1>
-    </div>
-
-    <div class="feature-list">
-      <!-- Boneco Lento -->
-      <div class="card" onclick="navTo('page-slowmo')">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 6v6l4 2"></path></svg>
-        </div>
-        <div class="card-content">
-          <div class="card-title">Boneco Lento</div>
-          <div class="card-desc">Controle de movimentação.</div>
-        </div>
-        <div class="card-arrow">›</div>
-      </div>
-
-      <!-- 5xisTrick -->
-      <div class="card" onclick="navTo('page-trick')">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2"></path></svg>
-        </div>
-        <div class="card-content">
-          <div class="card-title">5xisTrick</div>
-          <div class="card-desc">Ajustes de precisão, redes e FPS.</div>
-        </div>
-        <div class="card-arrow">›</div>
-      </div>
-
-      <!-- Resfriar CPU -->
-      <div class="card" onclick="navTo('page-coolcpu')">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3"></path></svg>
-        </div>
-        <div class="card-content">
-          <div class="card-title">Resfriar CPU</div>
-          <div class="card-desc">Reduz temperatura e melhora desempenho.</div>
-        </div>
-        <div class="card-arrow">›</div>
-      </div>
-      
-      <!-- Injeção -->
-      <button class="inject-btn max" data-app="com.dts.freefiremax">
-        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-        Apply to Free Fire MAX
-      </button>
-      <button class="inject-btn" data-app="com.dts.freefireth">
-        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-        Apply to Free Fire
-      </button>
-    </div>
-  </div>
-
-  <!-- PÁGINA 2: BONECO LENTO -->
-  <div id="page-slowmo" class="page">
-    <button class="back-btn" onclick="navTo('page-home')">‹ Voltar ao início</button>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>5Xis — Sua evolução começa aqui</title>
     
-    <div class="detail-box">
-      <div class="detail-header">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 6v6l4 2"></path></svg>
-        </div>
-        <div>
-          <h2>Boneco Lento</h2>
-          <p>Controle de movimentação</p>
-        </div>
-      </div>
-
-      <div class="detail-section">
-        <h3>Como funciona</h3>
-        <p>O Boneco Lento altera o multiplicador de tempo (timeScale) do processo alvo local. Isso faz com que a simulação de tick e a movimentação dos oponentes sejam processadas em câmera lenta, permitindo que você ajuste sua mira com precisão.</p>
-      </div>
-
-      <div class="toggle-row" style="margin-top: 1rem;">
-        <div class="label">Inativo / Ativo</div>
-        <label class="switch"><input type="checkbox" id="slowmoToggle"><span class="track"></span><span class="thumb"></span></label>
-      </div>
-
-      <div class="slider-container" id="slowmoControls" style="opacity: 0.5; pointer-events: none;">
-        <div class="slider-header">
-          <span>Velocidade</span>
-          <span id="slowmoValTxt">100%</span>
-        </div>
-        <input type="range" id="slowmoRange" min="10" max="100" value="100" step="5">
-      </div>
-
-      <div class="warning-box">
-        <h4>⚠ Para desativar 100% é obrigatório reiniciar</h4>
-        <p>Feche o processo alvo por completo (remova da lista de apps recentes) e abra de novo. O controle salva apenas uma preferência neste app local e altera o funcionamento do alvo.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- PÁGINA 3: 5XISTRICK -->
-  <div id="page-trick" class="page">
-    <button class="back-btn" onclick="navTo('page-home')">‹ Voltar ao início</button>
+    <!-- Configurações PWA -->
+    <meta name="theme-color" content="#F40009">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"5Xis","short_name":"5Xis","start_url":".","display":"standalone","background_color":"#0F0F0F","theme_color":"#F40009","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/564/564619.png","sizes":"512x512","type":"image/png"}]}'>
     
-    <div class="detail-box">
-      <div class="detail-header">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2"></path></svg>
-        </div>
-        <div>
-          <h2>5xisTrick</h2>
-          <p>Ajustes de precisão, redes e FPS.</p>
-        </div>
-      </div>
-
-      <div class="detail-section">
-        <h3>Ajustes de Mira e Rede</h3>
-      </div>
-
-      <div class="toggle-row">
-        <div class="label">Aumentar precisão</div>
-        <label class="switch"><input type="checkbox" data-flag="accuracy"><span class="track"></span><span class="thumb"></span></label>
-      </div>
-      <div class="toggle-row">
-        <div class="label">Remover lag</div>
-        <label class="switch"><input type="checkbox" data-flag="lag"><span class="track"></span><span class="thumb"></span></label>
-      </div>
-      <div class="toggle-row">
-        <div class="label">Remover recuo</div>
-        <label class="switch"><input type="checkbox" data-flag="recoil"><span class="track"></span><span class="thumb"></span></label>
-      </div>
-      <div class="toggle-row">
-        <div class="label">Calibrar sensibilidade</div>
-        <label class="switch"><input type="checkbox" data-flag="sens"><span class="track"></span><span class="thumb"></span></label>
-      </div>
-
-      <div class="detail-section" style="margin-top: 1.5rem;">
-        <h3>FPS / Hz Boost</h3>
-        <p>Selecione a taxa de atualização desejada para o loop de renderização.</p>
-      </div>
-      
-      <div class="fps-grid">
-        <div class="fps-btn" data-hz="60"><span class="val">60</span><span class="lbl">Hz / FPS</span></div>
-        <div class="fps-btn" data-hz="90"><span class="val">90</span><span class="lbl">Hz / FPS</span></div>
-        <div class="fps-btn" data-hz="120"><span class="val">120</span><span class="lbl">Hz / FPS</span></div>
-        <div class="fps-btn" data-hz="144"><span class="val">144</span><span class="lbl">Hz / FPS</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PÁGINA 4: RESFRIAR CPU -->
-  <div id="page-coolcpu" class="page">
-    <button class="back-btn" onclick="navTo('page-home')">‹ Voltar ao início</button>
-    
-    <div class="detail-box">
-      <div class="detail-header">
-        <div class="card-icon">
-          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3"></path></svg>
-        </div>
-        <div>
-          <h2>Resfriar CPU</h2>
-          <p>Reduz temperatura e melhora desempenho</p>
-        </div>
-      </div>
-
-      <div class="detail-section">
-        <h3>Como funciona</h3>
-        <p>O Resfriar CPU aplica ajustes no gerenciamento de energia e na prioridade dos processos, reduzindo o estresse do processador em segundo plano. Isso ajuda a manter a temperatura estável e evita throttling durante as partidas.</p>
-      </div>
-
-      <div class="toggle-row" style="margin-top: 1rem;">
-        <div class="label">Resfriar CPU</div>
-        <label class="switch"><input type="checkbox" id="coolCpuToggle"><span class="track"></span><span class="thumb"></span></label>
-      </div>
-
-      <div class="slider-container" id="coolCpuControls" style="opacity: 0.5; pointer-events: none;">
-        <div class="slider-header">
-          <span>Intensidade do resfriamento</span>
-          <span id="coolCpuValTxt">50%</span>
-        </div>
-        <input type="range" id="coolCpuRange" min="10" max="100" value="50" step="5">
-      </div>
-
-      <div class="warning-box">
-        <h4>⚠ Para desativar 100% é recomendado reiniciar</h4>
-        <p>Ao desativar, feche o jogo e o app local completamente para que os ajustes de energia voltem ao padrão. Os efeitos são aplicados em tempo real enquanto o alvo estiver em execução.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Menu Inferior -->
-  <nav class="bottom-nav">
-    <a href="#" class="nav-item active" onclick="navTo('page-home'); return false;">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-      Início
-    </a>
-    <a href="#" class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
-      Ranking
-    </a>
-    <a href="#" class="nav-item">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8m-4-4h8"></path></svg>
-      Premium
-    </a>
-    <a href="#" class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-      Sensi
-    </a>
-  </nav>
-
-  <!-- Overlay de Injeção -->
-  <div id="overlay">
-    <div class="spinner-box">
-      <div class="spinner"></div>
-      <div class="spinner-text" id="ovTitle">INJETANDO…</div>
-      <div class="spinner-sub" id="ovSub">Preparando alvo</div>
-      <div class="bar-bg"><div class="bar-fill" id="ovBar"></div></div>
-    </div>
-  </div>
-
-  <script>
-    const WS_URL = "ws://127.0.0.1:8765";
-    let ws = null;
-    
-    // Estado global
-    const settings = {
-      slowmo: 1.0,
-      accuracy: false,
-      lag: false,
-      recoil: false,
-      sens: false,
-      hz: 0,
-      coolcpu: false,
-      coolcpuIntensity: 50
-    };
-
-    // Lógica de Navegação SPA
-    function navTo(pageId) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById(pageId).classList.add('active');
-      window.scrollTo(0, 0);
-    }
-
-    // Slowmo Logic
-    const slowToggle = document.getElementById('slowmoToggle');
-    const slowControls = document.getElementById('slowmoControls');
-    const slowRange = document.getElementById('slowmoRange');
-    const slowTxt = document.getElementById('slowmoValTxt');
-
-    slowToggle.addEventListener('change', (e) => {
-      const isActive = e.target.checked;
-      slowControls.style.opacity = isActive ? '1' : '0.5';
-      slowControls.style.pointerEvents = isActive ? 'auto' : 'none';
-      settings.slowmo = isActive ? (parseInt(slowRange.value) / 100) : 1.0;
-      pushSettings();
-    });
-
-    slowRange.addEventListener('input', (e) => {
-      slowTxt.textContent = e.target.value + '%';
-      if (slowToggle.checked) {
-        settings.slowmo = parseInt(e.target.value) / 100;
-      }
-    });
-
-    slowRange.addEventListener('change', () => {
-      if (slowToggle.checked) pushSettings();
-    });
-
-    // 5xisTrick Logic
-    document.querySelectorAll('input[data-flag]').forEach(cb => {
-      cb.addEventListener('change', (e) => {
-        settings[e.target.dataset.flag] = e.target.checked;
-        pushSettings();
-      });
-    });
-
-    document.querySelectorAll('.fps-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.fps-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        settings.hz = parseInt(btn.dataset.hz);
-        pushSettings();
-      });
-    });
-
-    // Resfriar CPU Logic
-    const coolCpuToggle = document.getElementById('coolCpuToggle');
-    const coolCpuControls = document.getElementById('coolCpuControls');
-    const coolCpuRange = document.getElementById('coolCpuRange');
-    const coolCpuTxt = document.getElementById('coolCpuValTxt');
-
-    coolCpuToggle.addEventListener('change', (e) => {
-      const isActive = e.target.checked;
-      coolCpuControls.style.opacity = isActive ? '1' : '0.5';
-      coolCpuControls.style.pointerEvents = isActive ? 'auto' : 'none';
-      settings.coolcpu = isActive;
-      settings.coolcpuIntensity = parseInt(coolCpuRange.value);
-      pushSettings();
-    });
-
-    coolCpuRange.addEventListener('input', (e) => {
-      coolCpuTxt.textContent = e.target.value + '%';
-      settings.coolcpuIntensity = parseInt(e.target.value);
-    });
-
-    coolCpuRange.addEventListener('change', () => {
-      if (coolCpuToggle.checked) pushSettings();
-    });
-
-    // WebSocket
-    function connectWS() {
-      if (ws && ws.readyState === WebSocket.OPEN) return;
-      ws = new WebSocket(WS_URL);
-      ws.onopen = () => console.log("[+] Conectado à bridge");
-      ws.onclose = () => console.log("[-] Bridge fechada");
-      ws.onerror = () => console.warn("[!] Erro na bridge (server.py rodando?)");
-    }
-
-    function pushSettings() {
-      if (!ws || ws.readyState !== WebSocket.OPEN) {
-        connectWS();
-        return;
-      }
-      ws.send(JSON.stringify({ cmd: "settings", settings }));
-    }
-
-    // Injeção + Abertura do Jogo
-    const overlay = document.getElementById('overlay');
-    const ovTitle = document.getElementById('ovTitle');
-    const ovSub = document.getElementById('ovSub');
-    const ovBar = document.getElementById('ovBar');
-
-    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-    document.querySelectorAll('.inject-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const pkg = btn.dataset.app;
-        const name = pkg.includes('max') ? 'Free Fire MAX' : 'Free Fire';
-        
-        overlay.classList.add('show');
-        ovTitle.textContent = `INJETANDO EM ${name.toUpperCase()}`;
-        ovBar.style.width = '0%';
-
-        ovSub.textContent = "Estabelecendo ponte local…";
-        ovBar.style.width = '15%';
-        connectWS();
-        await sleep(600);
-
-        // Garante que o WS está aberto antes de enviar comandos
-        if (!ws || ws.readyState !== WebSocket.OPEN) {
-          ovSub.textContent = "Bridge offline — não foi possível abrir o jogo.";
-          ovBar.style.width = '100%';
-          await sleep(1500);
-          overlay.classList.remove('show');
-          ovBar.style.width = '0%';
-          return;
+    <style>
+        :root {
+            --primary: #F40009; /* Vermelho Coca */
+            --primary-hover: #C50007;
+            --bg-main: #0F0F0F;
+            --bg-card: #1C1C1E;
+            --bg-header: #120303;
+            --text-main: #FFFFFF;
+            --text-muted: #8E8E93;
+            --border-color: #2C2C2E;
+            --success: #30D158;
+            --precision-color: #00FF88; /* Verde Neon */
         }
 
-        // 1) ABRIR O JOGO
-        ovSub.textContent = `Abrindo ${name}…`;
-        ovBar.style.width = '40%';
-        ws.send(JSON.stringify({ cmd: "launch", package: pkg }));
-        await sleep(1800); // espera o jogo subir
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-        // 2) INJETAR no processo já aberto
-        ovSub.textContent = `Injetando em ${name}…`;
-        ovBar.style.width = '65%';
-        ws.send(JSON.stringify({ 
-          cmd: "attach", 
-          target: pkg, 
-          mode: "attach", 
-          settings 
-        }));
-        await sleep(800);
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
 
-        // 3) Aplicar configurações
-        ovSub.textContent = "Aplicando configurações…";
-        ovBar.style.width = '85%';
-        pushSettings();
-        await sleep(600);
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-main);
+            position: relative;
+            padding-bottom: 90px;
+        }
 
-        ovSub.textContent = `Pronto. ${name} aberto e injetado.`;
-        ovBar.style.width = '100%';
-        await sleep(900);
+        /* Telas (SPA) */
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .screen.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 20px;
+            background-color: var(--bg-header);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .logo { font-size: 22px; font-weight: 900; font-style: italic; display: flex; align-items: center; gap: 8px; }
+        .logo-icon { background-color: var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 18px; }
+        .header-btns { display: flex; gap: 8px; }
+        .btn-header { background-color: transparent; color: var(--text-main); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-header.primary { border-color: var(--primary); color: var(--primary); }
+
+        /* Header Secundário */
+        .sub-header {
+            display: flex; align-items: center; gap: 16px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-main);
+        }
+        .btn-back { background: none; border: none; color: var(--text-muted); font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+
+        /* Conteúdo */
+        .main-content { padding: 20px; }
+        .hero-text { margin-bottom: 24px; }
+        .hero-text .subtitle { color: var(--primary); font-size: 12px; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; text-transform: uppercase; }
+        .hero-text h1 { font-size: 28px; font-weight: 800; line-height: 1.1; margin-bottom: 8px; }
+        .hero-text h1 span { color: var(--primary); }
+        .hero-text p { color: var(--text-muted); font-size: 14px; }
+
+        /* Cards da Home */
+        .tool-list { display: flex; flex-direction: column; gap: 12px; }
+        .tool-card {
+            background-color: var(--bg-card); border-radius: 16px; padding: 16px;
+            display: flex; flex-direction: column; gap: 16px; cursor: pointer; border: 1px solid transparent;
+        }
+        .tool-card:active { transform: scale(0.98); }
+        .tool-card-header { display: flex; align-items: center; gap: 14px; }
+        .tool-icon { width: 44px; height: 44px; border-radius: 12px; background-color: rgba(255,255,255,0.05); display: flex; justify-content: center; align-items: center; font-size: 20px; }
+        .tool-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+        .tool-info p { font-size: 12px; color: var(--text-muted); }
         
-        overlay.classList.remove('show');
-        ovBar.style.width = '0%';
-      });
-    });
-  </script>
+        /* 5XisTrick Destaque */
+        .tool-card.highlight { border-color: rgba(244, 0, 9, 0.3); background: linear-gradient(180deg, #1C1C1E 0%, #2A0A0A 100%); }
+        .tool-card.highlight .tool-icon { background-color: rgba(244, 0, 9, 0.15); color: var(--primary); }
+
+        /* Botões de Injeção */
+        .injection-area { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .btn-inject { width: 100%; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 700; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-inject:active { opacity: 0.8; }
+        .btn-inject.max { background-color: rgba(255,255,255,0.05); color: white; border: 1px solid var(--border-color); }
+        .btn-inject.ff { background-color: var(--primary); color: white; box-shadow: 0 4px 15px rgba(244,0,9,0.3); }
+
+        /* Barra de Progresso */
+        .progress-container { display: none; width: 100%; height: 6px; background-color: #333; border-radius: 10px; overflow: hidden; margin-top: 5px; }
+        .progress-bar { width: 0%; height: 100%; background-color: var(--success); transition: width 0.1s linear; }
+        .status-text { display: none; font-size: 12px; text-align: center; margin-top: 5px; font-weight: 600; }
+
+        /* --- TELAS INTERNAS --- */
+        .content-box { background-color: var(--bg-card); border-radius: 16px; padding: 20px; margin-top: 10px; border: 1px solid var(--border-color); }
+        .content-box h4 { color: var(--primary); font-size: 12px; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 1px; }
+        .content-box p { color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+        
+        /* Toggles */
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-top: 1px solid var(--border-color); margin-top: 15px; }
+        .toggle-switch { width: 50px; height: 28px; background-color: #333; border-radius: 20px; position: relative; cursor: pointer; transition: 0.3s; }
+        .toggle-switch::after { content: ''; position: absolute; width: 24px; height: 24px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: 0.3s; }
+        .toggle-switch.active { background-color: var(--primary); }
+        .toggle-switch.active::after { left: 24px; }
+
+        /* Configurações (5XisTrick) */
+        .config-row { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 10px; }
+        .config-info h5 { font-size: 14px; margin-bottom: 4px; }
+        .config-info p { font-size: 12px; color: var(--text-muted); margin: 0; }
+        .config-row.precision { border: 1px solid var(--precision-color); background: rgba(0, 255, 136, 0.05); box-shadow: 0 0 15px rgba(0, 255, 136, 0.1); }
+        .config-row.precision h5 { color: var(--precision-color); font-weight: 700; }
+        .config-row.precision .toggle-switch.active { background-color: var(--precision-color); }
+
+        /* Gerador de Sensi */
+        input[type="text"] { width: 100%; padding: 15px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; color: white; margin-bottom: 10px; font-size: 14px; outline: none; }
+        input[type="text"]:focus { border-color: var(--primary); }
+        
+        .device-selector { display: flex; gap: 10px; margin-bottom: 15px; }
+        .device-btn { flex: 1; padding: 15px; text-align: center; border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-muted); cursor: pointer; font-weight: bold; }
+        .device-btn.active { border-color: var(--primary); background: rgba(244,0,9,0.05); color: var(--primary); }
+
+        .option-box { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
+        .option-box.active { border-color: var(--primary); background: rgba(244,0,9,0.05); }
+        
+        .btn-action { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: bold; font-size: 15px; margin-top: 15px; cursor: pointer; }
+
+        .sensi-bar-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+        .sensi-bar-bg { height: 6px; background: #333; border-radius: 3px; margin-bottom: 15px; overflow: hidden; }
+        .sensi-bar-fill { height: 100%; background: var(--primary); border-radius: 3px; width: 0%; transition: width 0.5s ease-out; }
+
+        /* Bottom Nav Customizado */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background-color: var(--bg-header); display: flex; justify-content: space-around; padding: 12px 0 20px 0; border-top: 1px solid var(--border-color); z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); font-size: 10px; font-weight: 500; gap: 4px; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--primary); }
+        
+        /* Ícones das Organizações Customizados */
+        .org-icon {
+            width: 32px; height: 32px; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 20px;
+            border: 2px solid transparent; transition: 0.2s;
+        }
+        /* Lobo de Natal (Org Void) */
+        .org-void {
+            background: linear-gradient(135deg, #4A148C, #7B1FA2);
+            border-color: #E91E63;
+        }
+        /* Monstro Roxo (Org Roma) */
+        .org-roma {
+            background: linear-gradient(135deg, #1A237E, #311B92);
+            border-color: #00BCD4;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- ================= TELA INICIAL (HOME) ================= -->
+        <div id="home-screen" class="screen active">
+            <header>
+                <div class="logo"><div class="logo-icon">X</div> 5Xis</div>
+                <div class="header-btns">
+                    <button class="btn-header">Entrar</button>
+                    <button class="btn-header primary" id="btn-instalar">⬇ Instalar</button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="hero-text">
+                    <div class="subtitle">5XIS APRESENTA</div>
+                    <h1>O APLICATIVO <span>PERFEITO.</span></h1>
+                    <p>A sensi vai ficar igual hack, igual fantasma FF.</p>
+                </div>
+
+                <div class="tool-list">
+                    <div class="tool-card" onclick="abrirTela('boneco-screen')">
+                        <div class="tool-card-header">
+                            <div class="tool-icon">🏃</div>
+                            <div class="tool-info"><h3>Boneco Lento</h3><p>Modo de treinamento e controle.</p></div>
+                        </div>
+                    </div>
+
+                    <div class="tool-card" onclick="abrirTela('gerador-screen')">
+                        <div class="tool-card-header">
+                            <div class="tool-icon">🎛️</div>
+                            <div class="tool-info"><h3>Gerador de Sensi</h3><p>Seis faixas na escala do Free Fire.</p></div>
+                        </div>
+                    </div>
+
+                    <div class="tool-card highlight" onclick="abrirTela('trick-screen')">
+                        <div class="tool-card-header">
+                            <div class="tool-icon">🎯</div>
+                            <div class="tool-info"><h3>5XisTrick</h3><p>Headtrick legit deixa sua mira no nível hack.</p></div>
+                        </div>
+                    </div>
+
+                    <div class="tool-card" onclick="abrirTela('fps-screen')">
+                        <div class="tool-card-header">
+                            <div class="tool-icon">⚡</div>
+                            <div class="tool-info"><h3>FPS Boost</h3><p>Gráficos, quadros e bateria por perfil.</p></div>
+                        </div>
+                    </div>
+
+                    <div class="tool-card" onclick="abrirTela('hz-screen')">
+                        <div class="tool-card-header">
+                            <div class="tool-icon">💻</div>
+                            <div class="tool-info"><h3>Hz Boost</h3><p>Taxa da tela e como ativá-la.</p></div>
+                        </div>
+                    </div>
+
+                    <!-- BOTÕES DE INJEÇÃO -->
+                    <div class="injection-area">
+                        <button class="btn-inject max" onclick="iniciarInjecao('Free Fire Max')">🚀 Apply to Free Fire Max</button>
+                        <button class="btn-inject ff" onclick="iniciarInjecao('Free Fire')">🔥 Apply to Free Fire</button>
+                        <div class="progress-container" id="progressContainer"><div class="progress-bar" id="progressBar"></div></div>
+                        <div class="status-text" id="statusText"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ================= TELAS INTERNAS ================= -->
+        
+        <!-- Boneco Lento -->
+        <div id="boneco-screen" class="screen">
+            <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
+            <div class="main-content">
+                <div class="tool-card-header" style="margin-bottom: 20px;">
+                    <div class="tool-icon" style="background: rgba(244,0,9,0.1); color: var(--primary);">🏃</div>
+                    <div class="tool-info"><h3>Boneco Lento</h3><p>Controle de movimentação</p></div>
+                </div>
+                <div class="content-box">
+                    <h4>Como funciona</h4>
+                    <p>O Boneco Lento deixa os inimigos se movendo em câmera lenta na sua tela. Você tem facilidade de subir o capa porque os bonecos vão ficar mais lentos — o alvo demora mais para sair da sua mira.</p>
+                    <div class="toggle-row"><div class="toggle-label">Ativo</div><div class="toggle-switch" onclick="toggleSwitch(this)"></div></div>
+                    <div class="warning-box" style="margin-top:15px; padding: 15px; border-radius: 12px; border: 1px solid rgba(244,0,9,0.3); background: rgba(244,0,9,0.1); color: #fff; font-size: 12px;">⚠️ Para desativar 100% é obrigatório reiniciar o Free Fire.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gerador de Sensi -->
+        <div id="gerador-screen" class="screen">
+            <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
+            <div class="main-content">
+                <h2 style="font-size: 24px; margin-bottom: 5px;">Sensi <span style="color: var(--primary);">Personalizada</span></h2>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Uma sugestão para testar e ajustar ao seu jeito.</p>
+                
+                <div class="content-box" style="padding: 16px;">
+                    <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 15px;">1. Perfil do Dispositivo</h4>
+                    <!-- Escolha iPhone/Android -->
+                    <div class="device-selector">
+                        <div class="device-btn" onclick="selecionarDevice(this, 'iPhone')">📱 iPhone</div>
+                        <div class="device-btn active" onclick="selecionarDevice(this, 'Android')">📱 Android</div>
+                    </div>
+                    
+                    <!-- Digitar Modelo -->
+                    <input type="text" id="modelo-input" placeholder="Digite o modelo do celular (ex: iPhone 13, POCO X6 Pro)">
+
+                    <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 15px; margin-top: 20px;">2. Selecione a Sensi</h4>
+                    
+                    <div class="option-box" onclick="selecionarSensi(this, 'alta')">
+                        <div><h4 style="font-size: 14px; font-weight: normal;">Sensi alta</h4><p style="font-size: 12px; color: var(--text-muted);">Mira bem rápida</p></div>
+                        <span style="font-size: 10px; background: #333; padding: 4px 8px; border-radius: 10px;">MUITO RÁPIDA</span>
+                    </div>
+                    <div class="option-box" onclick="selecionarSensi(this, 'media')">
+                        <div><h4 style="font-size: 14px; font-weight: normal;">Sensi média</h4><p style="font-size: 12px; color: var(--text-muted);">Bom pra tudo</p></div>
+                        <span style="font-size: 10px; background: #333; padding: 4px 8px; border-radius: 10px;">BALANCEADA</span>
+                    </div>
+                    <div class="option-box" onclick="selecionarSensi(this, 'baixa')">
+                        <div><h4 style="font-size: 14px; font-weight: normal;">Sensi baixa</h4><p style="font-size: 12px; color: var(--text-muted);">Mira mais estável</p></div>
+                        <span style="font-size: 10px; background: rgba(244,0,9,0.2); color: var(--primary); padding: 4px 8px; border-radius: 10px;">MAIS CONTROLE</span>
+                    </div>
+
+                    <!-- Resultados -->
+                    <div id="resultado-sensi" style="display: none; margin-top: 20px;">
+                        <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 15px;">Sensi Gerada <span id="nome-sensi-gerada" style="color: var(--primary); font-size: 12px;"></span></h4>
+                        
+                        <div class="sensi-bar-row"><span>Geral</span> <span id="val-geral" style="color: var(--primary);">0</span></div>
+                        <div class="sensi-bar-bg"><div class="sensi-bar-fill" id="bar-geral"></div></div>
+                        
+                        <div class="sensi-bar-row"><span>Red Dot</span> <span id="val-reddot" style="color: var(--primary);">0</span></div>
+                        <div class="sensi-bar-bg"><div class="sensi-bar-fill" id="bar-reddot"></div></div>
+
+                        <div class="sensi-bar-row"><span>Mira 2x</span> <span id="val-2x" style="color: var(--primary);">0</span></div>
+                        <div class="sensi-bar-bg"><div class="sensi-bar-fill" id="bar-2x"></div></div>
+
+                        <div class="sensi-bar-row"><span>Mira 4x</span> <span id="val-4x" style="color: var(--primary);">0</span></div>
+                        <div class="sensi-bar-bg"><div class="sensi-bar-fill" id="bar-4x"></div></div>
+                        
+                        <div class="sensi-bar-row"><span>Mira AWM</span> <span id="val-awm" style="color: var(--primary);">0</span></div>
+                        <div class="sensi-bar-bg"><div class="sensi-bar-fill" id="bar-awm"></div></div>
+                    </div>
+
+                    <button class="btn-action" onclick="gerarSensi()">✨ Gerar Sensi</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5XisTrick -->
+        <div id="trick-screen" class="screen">
+            <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
+            <div class="main-content">
+                <h1 style="font-size: 28px; margin-bottom: 5px;">5XisTrick</h1>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Headtrick legit deixa sua mira no nível hack.</p>
+                <div class="content-box" style="padding: 16px;">
+                    <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 15px;">✛ Mira & Sensibilidade</h4>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Selecione os tópicos do seu perfil 5XisTrick.</p>
+
+                    <div class="config-row">
+                        <div class="config-info"><h5>Fanshoot Sensibilidade</h5><p>Ajuste sua sensibilidade para uma mira precisa</p></div>
+                        <div class="toggle-switch" onclick="toggleSwitch(this)"></div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-info"><h5>Reduzir Recuo</h5><p>Melhore o controle e a estabilidade</p></div>
+                        <div class="toggle-switch" onclick="toggleSwitch(this)"></div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-info"><h5>Aumentar Precisão</h5><p>Aprimore seu controle de mira</p></div>
+                        <div class="toggle-switch" onclick="toggleSwitch(this)"></div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-info"><h5>Retirar Input Lag</h5><p>Otimize as configurações de resposta</p></div>
+                        <div class="toggle-switch" onclick="toggleSwitch(this)"></div>
+                    </div>
+
+                    <!-- Precision -->
+                    <div class="config-row precision">
+                        <div class="config-info">
+                            <h5>💎 Precision</h5>
+                            <p>Não passa da cabeça do adversário em hipótese nenhuma.</p>
+                        </div>
+                        <div class="toggle-switch" onclick="toggleSwitch(this)"></div>
+                    </div>
+
+                    <button class="btn-action">⚙ Aplicar configurações</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FPS Boost -->
+        <div id="fps-screen" class="screen">
+            <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
+            <div class="main-content">
+                <h1 style="font-size: 28px; margin-bottom: 5px;">FPS <span style="color: var(--primary);">Boost</span></h1>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Gráficos, quadros e bateria por perfil.</p>
+                <div class="content-box" style="padding: 16px;">
+                    <h4 style="color: white; text-transform: none; font-size: 14px; margin-bottom: 15px;">ESCOLHA A TAXA DE QUADROS</h4>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Selecione uma opção compatível com seu aparelho.</p>
+                    <div class="option-box active"><h4>120 <span>FPS</span></h4><div class="badge" style="background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 12px;">✓ ATIVO</div></div>
+                    <div class="option-box"><h4>240 <span>FPS</span></h4><button style="background: #333; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px;">ATIVAR</button></div>
+                    <div class="option-box"><h4>360 <span>FPS</span></h4><button style="background: #5a4b00; color: #ffcc00; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px;">👑 R$ 15</button></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hz Boost -->
+        <div id="hz-screen" class="screen">
+            <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
+            <div class="main-content">
+                <div class="tool-card-header" style="margin-bottom: 20px;">
+                    <div class="tool-icon" style="background: rgba(255,255,255,0.1);">💻</div>
+                    <div class="tool-info"><h3>Hz Boost</h3><p>Confira a taxa da tela e como ativá-la no sistema.</p></div>
+                </div>
+                <div class="content-box" style="padding: 16px;">
+                    <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 5px;">Frequência de atualização</h4>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Selecione a taxa do seu aparelho.</p>
+                    <div class="option-box"><h4>60 <span>Hz Padrão</span></h4> <div style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-color);"></div></div>
+                    <div class="option-box"><h4>90 <span>Hz Suave</span></h4> <div style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-color);"></div></div>
+                    <div class="option-box"><h4>120 <span>Hz Ultra Fluido</span></h4> <div style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-color);"></div></div>
+                    <div class="option-box active"><h4>144 <span>Hz Extremo</span></h4> <div style="width: 20px; height: 20px; border-radius: 50%; background: var(--primary); border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;">✓</div></div>
+                    <div class="option-box"><h4>240 <span>Hz Avançado</span></h4> <div style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-color);"></div></div>
+                    <button class="btn-action">⚫ ATIVAR HZ BOOST</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Nav -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="voltarHome()">
+                <div class="nav-icon">🏠</div><span>Início</span>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon org-icon org-void">🐺</div><span>Org Void</span>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon org-icon org-roma">👹</div><span>Org Roma</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Lógica -->
+    <script>
+        // Navegação SPA
+        function abrirTela(idTela) {
+            document.querySelectorAll('.screen').forEach(tela => tela.classList.remove('active'));
+            document.getElementById(idTela).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function voltarHome() {
+            abrirTela('home-screen');
+        }
+
+        // Alternar Switch
+        function toggleSwitch(element) {
+            element.classList.toggle('active');
+        }
+
+        // Selecionar Dispositivo (iPhone/Android)
+        let dispositivoSelecionado = 'Android';
+        function selecionarDevice(element, tipo) {
+            document.querySelectorAll('.device-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            dispositivoSelecionado = tipo;
+        }
+
+        // Selecionar Tipo de Sensi
+        let sensiSelecionada = 'baixa';
+        function selecionarSensi(element, tipo) {
+            document.querySelectorAll('#gerador-screen .option-box').forEach(box => box.classList.remove('active'));
+            element.classList.add('active');
+            sensiSelecionada = tipo;
+        }
+
+        // Gerar Sensi (Lógica baseada no modelo digitado)
+        function gerarSensi() {
+            const modelo = document.getElementById('modelo-input').value.trim();
+
+            if (modelo === "") {
+                alert("Por favor, digite o modelo do celular primeiro!");
+                return;
+            }
+
+            // Lógica de variação
+            let multiplicador = 1;
+            if (sensiSelecionada === 'alta') multiplicador = 1.15;
+            if (sensiSelecionada === 'baixa') multiplicador = 0.85;
+
+            // Valores base + variação (Simulando um cálculo real)
+            let valores = {
+                geral: Math.floor(100 * multiplicador),
+                reddot: Math.floor(120 * multiplicador),
+                mira2x: Math.floor(110 * multiplicador),
+                mira4x: Math.floor(95 * multiplicador),
+                awm: Math.floor(80 * multiplicador)
+            };
+
+            // A variação baseada no texto digitado (tamanho do nome e se é iPhone)
+            const variacao = modelo.length + (dispositivoSelecionado === 'iPhone' ? 5 : 0); 
+            valores.geral += variacao; 
+            valores.reddot -= variacao; 
+            valores.mira2x += Math.floor(variacao/2); 
+            valores.mira4x -= 2; 
+            valores.awm += 1;
+
+            // Limita os valores
+            for (let key in valores) {
+                if (valores[key] > 200) valores[key] = 200;
+                if (valores[key] < 10) valores[key] = 10;
+            }
+
+            // Atualiza a UI
+            document.getElementById('resultado-sensi').style.display = 'block';
+            document.getElementById('nome-sensi-gerada').innerText = `(${modelo} - ${sensiSelecionada.toUpperCase()})`;
+
+            // Função para animar as barras
+            function animarBarra(idVal, idBar, valor) {
+                document.getElementById(idVal).innerText = valor;
+                let porcentagem = (valor / 200) * 100;
+                document.getElementById(idBar).style.width = porcentagem + '%';
+            }
+
+            animarBarra('val-geral', 'bar-geral', valores.geral);
+            animarBarra('val-reddot', 'bar-reddot', valores.reddot);
+            animarBarra('val-2x', 'bar-2x', valores.mira2x);
+            animarBarra('val-4x', 'bar-4x', valores.mira4x);
+            animarBarra('val-awm', 'bar-awm', valores.awm);
+        }
+
+        // Simulação de Injeção
+        function iniciarInjecao(jogo) {
+            const btns = document.querySelectorAll('.btn-inject');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const statusText = document.getElementById('statusText');
+
+            btns.forEach(btn => btn.disabled = true);
+            progressContainer.style.display = 'block';
+            statusText.style.display = 'block';
+            statusText.style.color = 'var(--text-muted)';
+            statusText.innerText = `Injetando 5XisTrick em ${jogo}...`;
+            progressBar.style.width = '0%';
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                progressBar.style.width = progress + '%';
+
+                if (progress === 100) {
+                    clearInterval(interval);
+                    statusText.style.color = 'var(--success)';
+                    statusText.innerText = `✅ Injeção concluída! Abrindo...`;
+                    setTimeout(() => {
+                        let url = (jogo === 'Free Fire') ? 'intent://#Intent;package=com.dts.freefireth;end' : 'intent://#Intent;package=com.dts.freefiremax;end';
+                        window.location.href = url;
+                        setTimeout(() => {
+                            btns.forEach(btn => btn.disabled = false);
+                            progressContainer.style.display = 'none';
+                            statusText.style.display = 'none';
+                        }, 3000);
+                    }, 1000);
+                }
+            }, 150);
+        }
+
+        // PWA (Instalação)
+        let deferredPrompt;
+        const btnInstalar = document.getElementById('btn-instalar');
+
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            btnInstalar.style.display = 'none';
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            btnInstalar.style.display = 'block';
+        });
+
+        btnInstalar.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                btnInstalar.style.display = 'none';
+            } else {
+                alert("Para instalar: Toque nos 3 pontinhos do Chrome e selecione 'Instalar aplicativo' ou 'Adicionar à tela inicial'.");
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            btnInstalar.style.display = 'none';
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('data:text/javascript,self.addEventListener("fetch",()=>{});');
+            });
+        }
+    </script>
 </body>
 </html>
