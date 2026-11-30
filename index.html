@@ -33,9 +33,10 @@
                 </div>
 
                 <div class="tool-list">
+                    <!-- NOVO CARD DE OTIMIZAÇÃO -->
                     <div class="tool-card" onclick="abrirTela('otimizar-screen')">
                         <div class="tool-card-header">
-                            <div class="tool-icon">🚀</div>
+                            <div class="tool-icon" style="color: #30D158;">🚀</div>
                             <div class="tool-info"><h3>Otimizar Celular</h3><p>Limpeza de RAM e foco no jogo.</p></div>
                         </div>
                     </div>
@@ -89,26 +90,26 @@
         <div id="otimizar-screen" class="screen">
             <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
             <div class="main-content">
-                <h1 style="font-size: 28px; margin-bottom: 5px;">Otimização <span style="color: var(--primary);">Extrema</span></h1>
+                <h1 style="font-size: 28px; margin-bottom: 5px;">Otimização <span style="color: var(--success);">Extrema</span></h1>
                 <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Comandos nativos para liberar RAM e foco no Free Fire.</p>
                 
                 <div class="content-box" style="padding: 16px;">
                     <div class="config-row">
                         <div class="config-info"><h5>Limpar Memória RAM</h5><p>Encerra apps em segundo plano</p></div>
-                        <button class="btn-action" style="margin-top:0; padding: 10px 20px; width: auto;" onclick="executarOtimizacao('ram')">Limpar</button>
+                        <button class="btn-action" style="margin-top:0; padding: 10px 20px; width: auto; background: var(--success);" onclick="executarOtimizacao('ram')">Limpar</button>
                     </div>
                     
                     <div class="config-row">
                         <div class="config-info"><h5>Desativar Animações</h5><p>Aumenta a resposta da tela</p></div>
-                        <button class="btn-action" style="margin-top:0; padding: 10px 20px; width: auto;" onclick="executarOtimizacao('animacoes')">Aplicar</button>
+                        <button class="btn-action" style="margin-top:0; padding: 10px 20px; width: auto; background: var(--success);" onclick="executarOtimizacao('animacoes')">Aplicar</button>
                     </div>
 
                     <div class="config-row">
                         <div class="config-info"><h5>Modo Desempenho</h5><p>Foca toda a CPU no jogo</p></div>
-                        <button class="btn-action" style="margin-top:0; padding: 10px 20px; width: auto;" onclick="executarOtimizacao('desempenho')">Ativar</button>
+                        <button class="btn-action" style="margin-top:0; padding: 10px 20px; width: auto; background: var(--success);" onclick="executarOtimizacao('desempenho')">Ativar</button>
                     </div>
                     
-                    <div class="progress-container" id="otimizarProgressContainer" style="margin-top: 20px;"><div class="progress-bar" id="otimizarProgressBar"></div></div>
+                    <div class="progress-container" id="otimizarProgressContainer" style="margin-top: 20px;"><div class="progress-bar" id="otimizarProgressBar" style="background: var(--success);"></div></div>
                     <div class="status-text" id="otimizarStatusText"></div>
                 </div>
             </div>
@@ -149,10 +150,17 @@
                     <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 15px; margin-top: 20px;">2. Arquétipo de Mira</h4>
                     
                     <div class="option-box" onclick="selecionarSensi(this, 'flick')"><div><h4>Flick Shooter</h4><p>Mira explosiva</p></div><span style="font-size: 10px; background: #333; padding: 4px 8px; border-radius: 10px;">FLICK</span></div>
-                    <div class="option-box" onclick="selecionarSensi(this, 'tracking_lento')"><div><h4>Tracking Liso</h4><p>Acompanha alvo devagar</p></div><span style="font-size: 10px; background: #333; padding: 4px 8px; border-radius: 10px;">TRACK</span></div>
+                    
+                    <div class="option-box" onclick="selecionarSensi(this, 'tracking_lento')"><div><h4>Tracking Liso</h4><p>Acompanha alvo devagar</p></div><span style="font-size: 10px; background: #333; padding: 4px 8px; border-radius: 10px;">LENTO</span></div>
                     
                     <!-- NOVO ARQUÉTIPO: TRACKING MUITO RÁPIDO (25 a 80) -->
-                    <div class="option-box" onclick="selecionarSensi(this, 'tracking_rapido')"><div><h4>Tracking Muito Rápido</h4><p>Mira extremamente ágil (25 - 80)</p></div><span style="font-size: 10px; background: rgba(244,0,9,0.2); color: var(--primary); padding: 4px 8px; border-radius: 10px;">RÁPIDO</span></div>
+                    <div class="option-box" onclick="selecionarSensi(this, 'tracking_rapido')">
+                        <div>
+                            <h4>Tracking Muito Rápido</h4>
+                            <p>Mira extremamente ágil (25 - 80)</p>
+                        </div>
+                        <span style="font-size: 10px; background: rgba(244,0,9,0.2); color: var(--primary); padding: 4px 8px; border-radius: 10px;">RÁPIDO</span>
+                    </div>
 
                     <div id="resultado-sensi" style="display: none; margin-top: 20px;">
                         <h4 style="color: white; font-size: 16px; margin-bottom: 15px;">Sensi Gerada <span id="nome-sensi-gerada" style="color: var(--primary); font-size: 12px;"></span></h4>
@@ -258,6 +266,7 @@
     </div>
 
     <script>
+        // --- NAVEGAÇÃO ---
         function abrirTela(idTela) {
             document.querySelectorAll('.screen').forEach(t => t.classList.remove('active'));
             document.getElementById(idTela).classList.add('active');
@@ -266,7 +275,7 @@
         function voltarHome() { abrirTela('home-screen'); }
         function toggleSwitch(el) { el.classList.toggle('active'); }
 
-        // --- GERADOR SENSI (COM TRACKING RÁPIDO 25-80) ---
+        // --- GERADOR SENSI (TRACKING 25-80) ---
         let dispositivoSelecionado = 'Android';
         function selecionarDevice(el, tipo) {
             document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
@@ -295,7 +304,7 @@
             } else if (sensiSelecionada === 'tracking_lento') {
                 baseMin = 90; baseMax = 120;
             } else if (sensiSelecionada === 'tracking_rapido') {
-                // AQUI ESTÁ O MÍNIMO 25 E MÁXIMO 80
+                // MÍNIMO 25 E MÁXIMO 80 CONFORME PEDIDO
                 baseMin = 25; baseMax = 80;
             }
 
@@ -348,7 +357,7 @@
                 }
             }, 300);
 
-            // Se o servidor C++ estiver rodando, envia o comando
+            // Envia o comando para o servidor C++ rodar no Android
             try {
                 await fetch('http://127.0.0.1:5050/api/otimizar', {
                     method: 'POST',
@@ -356,7 +365,7 @@
                     body: JSON.stringify({ acao: acao })
                 });
             } catch (e) {
-                // Silencioso se o servidor não estiver on
+                console.log("Servidor C++ offline");
             }
         }
 
