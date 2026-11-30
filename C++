@@ -8,7 +8,7 @@
 
 #pragma comment(lib, "ws2_32.lib")
 
-// ── Funções de Injeção ──
+// ── Funções de Injeção (Padrão) ──
 DWORD GetProcessIdByName(const std::wstring& name) {
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snap == INVALID_HANDLE_VALUE) return 0;
@@ -24,39 +24,19 @@ DWORD GetProcessIdByName(const std::wstring& name) {
 }
 
 bool InjectDLL(DWORD pid, const std::string& dllPath) {
-    HANDLE h = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION |
-                           PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ,
-                           FALSE, pid);
+    HANDLE h = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ, FALSE, pid);
     if (!h) return false;
-    
     size_t sz = dllPath.size() + 1;
     LPVOID mem = VirtualAllocEx(h, nullptr, sz, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     if (!mem) { CloseHandle(h); return false; }
-    
-    if (!WriteProcessMemory(h, mem, dllPath.c_str(), sz, nullptr)) {
-        VirtualFreeEx(h, mem, 0, MEM_RELEASE); CloseHandle(h); return false;
-    }
-    
+    if (!WriteProcessMemory(h, mem, dllPath.c_str(), sz, nullptr)) { VirtualFreeEx(h, mem, 0, MEM_RELEASE); CloseHandle(h); return false; }
     HMODULE k32 = GetModuleHandleW(L"kernel32.dll");
     auto loadLib = (LPTHREAD_START_ROUTINE)GetProcAddress(k32, "LoadLibraryA");
     HANDLE t = CreateRemoteThread(h, nullptr, 0, loadLib, mem, 0, nullptr);
     if (!t) { VirtualFreeEx(h, mem, 0, MEM_RELEASE); CloseHandle(h); return false; }
-    
     WaitForSingleObject(t, INFINITE);
-    CloseHandle(t);
-    VirtualFreeEx(h, mem, 0, MEM_RELEASE);
-    CloseHandle(h);
+    CloseHandle(t); VirtualFreeEx(h, mem, 0, MEM_RELEASE); CloseHandle(h);
     return true;
-}
-
-// ── Extrai string de JSON simples ──
-std::string JsonGetString(const std::string& json, const std::string& key) {
-    std::string needle = "\"" + key + "\":\"";
-    auto pos = json.find(needle);
-    if (pos == std::string::npos) return "";
-    pos += needle.size();
-    auto end = json.find('"', pos);
-    return json.substr(pos, end - pos);
 }
 
 int main() {
@@ -75,7 +55,6 @@ int main() {
     listen(server, 5);
     
     std::cout << "[5Xis Server] Rodando em http://127.0.0.1:5050\n";
-    std::cout << "Aguardando conexoes do HTML...\n";
 
     while (true) {
         SOCKET client = accept(server, nullptr, nullptr);
@@ -88,55 +67,30 @@ int main() {
         auto bodyPos = req.find("\r\n\r\n");
         if (bodyPos != std::string::npos) body = req.substr(bodyPos + 4);
 
-        // Headers CORS obrigatórios para o navegador
-        std::string cors =
-            "Access-Control-Allow-Origin: *\r\n"
-            "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
-            "Access-Control-Allow-Headers: Content-Type\r\n";
-
+        std::string cors = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\n";
         std::string response;
 
         if (req.find("OPTIONS ") == 0) {
             response = "HTTP/1.1 204 No Content\r\n" + cors + "\r\n";
         } 
-        else if (req.find("GET /api/ping") != std::string::npos) {
-            std::string pong = "{\"status\":\"pong\"}";
-            response = "HTTP/1.1 200 OK\r\n" + cors + "Content-Type: application/json\r\nContent-Length: " + std::to_string(pong.size()) + "\r\n\r\n" + pong;
-        } 
         else if (req.find("POST /api/injetar") != std::string::npos) {
-            std::string jogo = JsonGetString(body, "jogo");
-            std::string dll  = JsonGetString(body, "dll");
-
-            // Salva os dados (a DLL do jogo lerá esse arquivo)
-            std::ofstream f("5xis_sensi.txt");
+            // Salva o JSON com TODAS as configurações (Boneco, Sensi, FPS, etc)
+            std::ofstream f("config.json");
             f << body;
             f.close();
 
-            // Procura o processo do emulador
-            std::wstring exe = L"Free Fire.exe";
-            if (jogo == "Free Fire Max") exe = L"Free Fire Max.exe";
-            
-            // Se estiver no emulador LDPlayer/BlueStacks, o nome pode variar
-            // Ex: "HD-Player.exe". O código tenta achar o padrão do emulador.
-            
-            DWORD pid = GetProcessIdByName(exe);
-            if (!pid) pid = GetProcessIdByName(L"HD-Player.exe"); // BlueStacks
-            if (!pid) pid = GetProcessIdByName(L"LdVBoxHeadless.exe"); // LDPlayer
+            // Procura o processo
+            DWORD pid = GetProcessIdByName(L"Free Fire.exe");
+            if (!pid) pid = GetProcessIdByName(L"HD-Player.exe"); 
+            if (!pid) pid = GetProcessIdByName(L"LdVBoxHeadless.exe"); 
 
             bool ok = false;
             if (pid) {
-                std::cout << "Injetando em PID " << pid << " com " << dll << "...\n";
-                ok = InjectDLL(pid, dll);
-            } else {
-                std::cout << "Processo nao encontrado (Abra o Free Fire no emulador)\n";
+                ok = InjectDLL(pid, "5xis.dll");
             }
 
-            std::string jsonResp = ok
-                ? "{\"status\":\"ok\",\"pid\":" + std::to_string(pid) + "}"
-                : "{\"status\":\"erro\",\"msg\":\"Jogo nao encontrado. Abra o Free Fire.\"}";
-
+            std::string jsonResp = ok ? "{\"status\":\"ok\"}" : "{\"status\":\"erro\",\"msg\":\"Jogo nao encontrado.\"}";
             response = "HTTP/1.1 200 OK\r\n" + cors + "Content-Type: application/json\r\nContent-Length: " + std::to_string(jsonResp.size()) + "\r\n\r\n" + jsonResp;
-            std::cout << "Resposta enviada ao HTML: " << jsonResp << "\n\n";
         } 
         else {
             response = "HTTP/1.1 404 Not Found\r\n" + cors + "\r\n";
@@ -145,8 +99,5 @@ int main() {
         send(client, response.c_str(), (int)response.size(), 0);
         closesocket(client);
     }
-
-    closesocket(server);
-    WSACleanup();
     return 0;
 }
