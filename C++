@@ -5,38 +5,17 @@
 #include <string>
 #include <iostream>
 #include <fstream>
+#include <cstdlib>
 
 #pragma comment(lib, "ws2_32.lib")
 
-// ── Funções de Injeção (Padrão) ──
-DWORD GetProcessIdByName(const std::wstring& name) {
-    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (snap == INVALID_HANDLE_VALUE) return 0;
-    PROCESSENTRY32W e{}; e.dwSize = sizeof(e);
-    DWORD pid = 0;
-    if (Process32FirstW(snap, &e)) {
-        do {
-            if (name == e.szExeFile) { pid = e.th32ProcessID; break; }
-        } while (Process32NextW(snap, &e));
-    }
-    CloseHandle(snap);
-    return pid;
-}
-
-bool InjectDLL(DWORD pid, const std::string& dllPath) {
-    HANDLE h = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ, FALSE, pid);
-    if (!h) return false;
-    size_t sz = dllPath.size() + 1;
-    LPVOID mem = VirtualAllocEx(h, nullptr, sz, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-    if (!mem) { CloseHandle(h); return false; }
-    if (!WriteProcessMemory(h, mem, dllPath.c_str(), sz, nullptr)) { VirtualFreeEx(h, mem, 0, MEM_RELEASE); CloseHandle(h); return false; }
-    HMODULE k32 = GetModuleHandleW(L"kernel32.dll");
-    auto loadLib = (LPTHREAD_START_ROUTINE)GetProcAddress(k32, "LoadLibraryA");
-    HANDLE t = CreateRemoteThread(h, nullptr, 0, loadLib, mem, 0, nullptr);
-    if (!t) { VirtualFreeEx(h, mem, 0, MEM_RELEASE); CloseHandle(h); return false; }
-    WaitForSingleObject(t, INFINITE);
-    CloseHandle(t); VirtualFreeEx(h, mem, 0, MEM_RELEASE); CloseHandle(h);
-    return true;
+std::string JsonGetString(const std::string& json, const std::string& key) {
+    std::string needle = "\"" + key + "\":\"";
+    auto pos = json.find(needle);
+    if (pos == std::string::npos) return "";
+    pos += needle.size();
+    auto end = json.find('"', pos);
+    return json.substr(pos, end - pos);
 }
 
 int main() {
@@ -54,11 +33,11 @@ int main() {
     bind(server, (sockaddr*)&addr, sizeof(addr));
     listen(server, 5);
     
-    std::cout << "[5Xis Server] Rodando em http://127.0.0.1:5050\n";
+    std::cout << "[5Xis Server] Rodando na porta 5050...\n";
 
     while (true) {
         SOCKET client = accept(server, nullptr, nullptr);
-        char buf[16384] = {0};
+        char buf[8192] = {0};
         int n = recv(client, buf, sizeof(buf) - 1, 0);
         if (n <= 0) { closesocket(client); continue; }
 
@@ -74,24 +53,36 @@ int main() {
             response = "HTTP/1.1 204 No Content\r\n" + cors + "\r\n";
         } 
         else if (req.find("POST /api/injetar") != std::string::npos) {
-            // Salva o JSON com TODAS as configurações (Boneco, Sensi, FPS, etc)
-            std::ofstream f("config.json");
-            f << body;
-            f.close();
+            // Rota antiga de injeção (mantida)
+            std::ofstream f("5xis_sensi.txt"); f << body; f.close();
+            std::string resp = "{\"status\":\"ok\"}";
+            response = "HTTP/1.1 200 OK\r\n" + cors + "Content-Type: application/json\r\nContent-Length: " + std::to_string(resp.size()) + "\r\n\r\n" + resp;
+        }
+        else if (req.find("POST /api/otimizar") != std::string::npos) {
+            // ROTA NOVA DE OTIMIZAÇÃO
+            std::string acao = JsonGetString(body, "acao");
+            std::cout << "Executando otimizacao: " << acao << "\n";
 
-            // Procura o processo
-            DWORD pid = GetProcessIdByName(L"Free Fire.exe");
-            if (!pid) pid = GetProcessIdByName(L"HD-Player.exe"); 
-            if (!pid) pid = GetProcessIdByName(L"LdVBoxHeadless.exe"); 
-
-            bool ok = false;
-            if (pid) {
-                ok = InjectDLL(pid, "5xis.dll");
+            if (acao == "ram") {
+                // Comando para limpar a RAM (simula o "Limpar Tudo" do Android)
+                system("sync; echo 3 > /proc/sys/vm/drop_caches");
+                // Se estiver no Windows: system("taskkill /F /IM chrome.exe"); 
+            } 
+            else if (acao == "animacoes") {
+                // Desativa animações do sistema (Android via ADB shell)
+                system("settings put global window_animation_scale 0");
+                system("settings put global transition_animation_scale 0");
+                system("settings put global animator_duration_scale 0");
+            }
+            else if (acao == "desempenho") {
+                // Ativa o modo de alto desempenho (se suportado pelo processador)
+                system("settings put global low_power 0");
+                // system("echo performance > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor");
             }
 
-            std::string jsonResp = ok ? "{\"status\":\"ok\"}" : "{\"status\":\"erro\",\"msg\":\"Jogo nao encontrado.\"}";
-            response = "HTTP/1.1 200 OK\r\n" + cors + "Content-Type: application/json\r\nContent-Length: " + std::to_string(jsonResp.size()) + "\r\n\r\n" + jsonResp;
-        } 
+            std::string resp = "{\"status\":\"ok\"}";
+            response = "HTTP/1.1 200 OK\r\n" + cors + "Content-Type: application/json\r\nContent-Length: " + std::to_string(resp.size()) + "\r\n\r\n" + resp;
+        }
         else {
             response = "HTTP/1.1 404 Not Found\r\n" + cors + "\r\n";
         }
