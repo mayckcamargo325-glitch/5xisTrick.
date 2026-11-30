@@ -6,9 +6,12 @@
     <title>5Xis — Sua evolução começa aqui</title>
 
     <meta name="theme-color" content="#F40009">
-    <link rel="manifest" href='data:application/manifest+json,{"name":"5Xis","short_name":"5Xis","start_url":".","display":"standalone","background_color":"#0F0F0F","theme_color":"#F40009","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/564/564619.png","sizes":"512x512","type":"image/png"}]}'>
     
+    <!-- Link para o arquivo CSS -->
     <link rel="stylesheet" href="style.css">
+    
+    <!-- Configuração do PWA (Para virar APP no celular) -->
+    <link rel="manifest" href="manifest.json">
 </head>
 <body>
     <div class="app-container">
@@ -134,7 +137,7 @@
             </div>
         </div>
 
-        <!-- ═══════════ 5XISTRICK (EXATAMENTE COMO PEDIDO) ═══════════ -->
+        <!-- ═══════════ 5XISTRICK (TODAS AS FUNÇÕES) ═══════════ -->
         <div id="trick-screen" class="screen">
             <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
             <div class="main-content">
@@ -145,32 +148,27 @@
                     <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 15px;">✛ Mira & Sensibilidade</h4>
                     <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Selecione os tópicos do seu perfil 5XisTrick.</p>
 
-                    <!-- 1 -->
                     <div class="config-row">
                         <div class="config-info"><h5>Sensibilidade 5Xis</h5><p>Ajuste sua sensibilidade para uma mira precisa</p></div>
                         <div class="toggle-switch" data-funcao="sensi" onclick="toggleSwitch(this)"></div>
                     </div>
-                    <!-- 2 -->
                     <div class="config-row">
                         <div class="config-info"><h5>Reduzir Recuo</h5><p>Melhore o controle e a estabilidade</p></div>
                         <div class="toggle-switch" data-funcao="recoil" onclick="toggleSwitch(this)"></div>
                     </div>
-                    <!-- 3 -->
                     <div class="config-row">
                         <div class="config-info"><h5>Aumentar Precisão</h5><p>Aprimore seu controle de mira</p></div>
                         <div class="toggle-switch" data-funcao="precisao" onclick="toggleSwitch(this)"></div>
                     </div>
-                    <!-- 4 -->
                     <div class="config-row">
                         <div class="config-info"><h5>Calibrar Sensibilidade</h5><p>Sincronize a mira com o seu toque</p></div>
                         <div class="toggle-switch" data-funcao="calibrar" onclick="toggleSwitch(this)"></div>
                     </div>
-                    <!-- 5 -->
                     <div class="config-row">
                         <div class="config-info"><h5>Reduzir Input Lag</h5><p>Otimize as configurações de resposta</p></div>
                         <div class="toggle-switch" data-funcao="inputlag" onclick="toggleSwitch(this)"></div>
                     </div>
-                    <!-- 6 -->
+
                     <div class="config-row precision">
                         <div class="config-info">
                             <h5>💎 Precision</h5>
@@ -310,7 +308,7 @@
             anim('val-awm', 'bar-awm', valores.awm);
         }
 
-        // --- FPS BOOST (GRÁTIS) ---
+        // --- FPS BOOST ---
         function selecionarFPS(el) {
             document.querySelectorAll('.fps-option').forEach(opt => {
                 opt.classList.remove('active');
@@ -319,7 +317,6 @@
                 badge.style.borderColor = 'var(--border-color)';
                 badge.style.color = 'var(--text-muted)';
             });
-
             el.classList.add('active');
             let badge = el.querySelector('.status-badge');
             badge.innerText = '✓ ATIVO';
@@ -336,7 +333,6 @@
                 circle.style.background = 'transparent';
                 circle.innerText = '';
             });
-
             el.classList.add('active');
             let circle = el.querySelector('.radio-circle');
             circle.style.borderColor = 'var(--primary)';
@@ -386,6 +382,35 @@
             let url = `intent://#Intent;package=${pkg};scheme=freefire;S.browser_fallback_url=https://play.google.com/store/apps/details?id=${pkg};end`;
             window.location.href = url;
         }
+
+        // --- PWA: SERVICE WORKER E INSTALAÇÃO ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registrado!', reg))
+                    .catch(err => console.log('Erro no Service Worker:', err));
+            });
+        }
+
+        // Botão de Instalar PWA
+        let deferredPrompt;
+        const btnInstalar = document.getElementById('btn-instalar');
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            btnInstalar.style.display = 'block';
+        });
+
+        btnInstalar.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+            } else {
+                alert("Para instalar, use o menu do navegador e toque em 'Instalar aplicativo' ou 'Adicionar à tela inicial'.");
+            }
+        });
     </script>
 </body>
 </html>
