@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>5Xis — Sua evolução começa aqui</title>
     <meta name="theme-color" content="#F40009">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
     <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -33,7 +33,7 @@
                 </div>
 
                 <div class="tool-list">
-                    <!-- NOVO CARD DE OTIMIZAÇÃO -->
+                    <!-- CARD DE OTIMIZAÇÃO -->
                     <div class="tool-card" onclick="abrirTela('otimizar-screen')">
                         <div class="tool-card-header">
                             <div class="tool-icon" style="color: #30D158;">🚀</div>
@@ -130,7 +130,6 @@
                         <div class="config-info"><h5>Ativo</h5></div>
                         <div class="toggle-switch" onclick="toggleSwitch(this)"></div>
                     </div>
-                    <div style="margin-top:15px; padding: 15px; border-radius: 12px; border: 1px solid rgba(244,0,9,0.3); background: rgba(244,0,9,0.1); color: #fff; font-size: 12px;">⚠️ Para desativar 100% é obrigatório reiniciar o Free Fire.</div>
                 </div>
             </div>
         </div>
@@ -153,7 +152,7 @@
                     
                     <div class="option-box" onclick="selecionarSensi(this, 'tracking_lento')"><div><h4>Tracking Liso</h4><p>Acompanha alvo devagar</p></div><span style="font-size: 10px; background: #333; padding: 4px 8px; border-radius: 10px;">LENTO</span></div>
                     
-                    <!-- NOVO ARQUÉTIPO: TRACKING MUITO RÁPIDO (25 a 80) -->
+                    <!-- TRACKING RÁPIDO -->
                     <div class="option-box" onclick="selecionarSensi(this, 'tracking_rapido')">
                         <div>
                             <h4>Tracking Muito Rápido</h4>
@@ -186,40 +185,14 @@
             <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
             <div class="main-content">
                 <h1 style="font-size: 28px; margin-bottom: 5px;">5XisTrick</h1>
-                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Headtrick legit deixa sua mira no nível hack.</p>
-                
                 <div class="content-box" style="padding: 16px;">
                     <h4 style="color: white; text-transform: none; font-size: 16px; margin-bottom: 15px;">✛ Mira & Sensibilidade</h4>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Selecione os tópicos do seu perfil 5XisTrick.</p>
-
-                    <div class="config-row">
-                        <div class="config-info"><h5>Sensibilidade 5Xis</h5><p>Ajuste sua sensibilidade para uma mira precisa</p></div>
-                        <div class="toggle-switch" data-funcao="sensi" onclick="toggleSwitch(this)"></div>
-                    </div>
-                    <div class="config-row">
-                        <div class="config-info"><h5>Reduzir Recuo</h5><p>Melhore o controle e a estabilidade</p></div>
-                        <div class="toggle-switch" data-funcao="recoil" onclick="toggleSwitch(this)"></div>
-                    </div>
-                    <div class="config-row">
-                        <div class="config-info"><h5>Aumentar Precisão</h5><p>Aprimore seu controle de mira</p></div>
-                        <div class="toggle-switch" data-funcao="precisao" onclick="toggleSwitch(this)"></div>
-                    </div>
-                    <div class="config-row">
-                        <div class="config-info"><h5>Calibrar Sensibilidade</h5><p>Sincronize a mira com o seu toque</p></div>
-                        <div class="toggle-switch" data-funcao="calibrar" onclick="toggleSwitch(this)"></div>
-                    </div>
-                    <div class="config-row">
-                        <div class="config-info"><h5>Reduzir Input Lag</h5><p>Otimize as configurações de resposta</p></div>
-                        <div class="toggle-switch" data-funcao="inputlag" onclick="toggleSwitch(this)"></div>
-                    </div>
-                    <div class="config-row precision">
-                        <div class="config-info">
-                            <h5>💎 Precision</h5>
-                            <p>Não passa da cabeça do adversário em hipótese nenhuma.</p>
-                        </div>
-                        <div class="toggle-switch" data-funcao="precision" onclick="toggleSwitch(this)"></div>
-                    </div>
-
+                    <div class="config-row"><div class="config-info"><h5>Sensibilidade 5Xis</h5></div><div class="toggle-switch" onclick="toggleSwitch(this)"></div></div>
+                    <div class="config-row"><div class="config-info"><h5>Reduzir Recuo</h5></div><div class="toggle-switch" onclick="toggleSwitch(this)"></div></div>
+                    <div class="config-row"><div class="config-info"><h5>Aumentar Precisão</h5></div><div class="toggle-switch" onclick="toggleSwitch(this)"></div></div>
+                    <div class="config-row"><div class="config-info"><h5>Calibrar Sensibilidade</h5></div><div class="toggle-switch" onclick="toggleSwitch(this)"></div></div>
+                    <div class="config-row"><div class="config-info"><h5>Reduzir Input Lag</h5></div><div class="toggle-switch" onclick="toggleSwitch(this)"></div></div>
+                    <div class="config-row precision"><div class="config-info"><h5>💎 Precision</h5></div><div class="toggle-switch" onclick="toggleSwitch(this)"></div></div>
                     <button class="btn-action" onclick="iniciarInjecao('Free Fire')">⚙ Aplicar Funções 5XisTrick</button>
                     <div class="progress-container" id="trickProgressContainer"><div class="progress-bar" id="trickProgressBar"></div></div>
                     <div class="status-text" id="trickStatusText"></div>
@@ -227,16 +200,15 @@
             </div>
         </div>
 
-        <!-- ═══════════ FPS E HZ BOOST ═══════════ -->
+        <!-- FPS E HZ -->
         <div id="fps-screen" class="screen">
             <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
             <div class="main-content">
-                <h1 style="font-size: 28px; margin-bottom: 5px;">FPS <span style="color: var(--primary);">Boost</span></h1>
+                <h1>FPS <span style="color: var(--primary);">Boost</span></h1>
                 <div class="content-box" style="padding: 16px;">
-                    <h4 style="color: white; text-transform: none; font-size: 14px; margin-bottom: 15px;">ESCOLHA A TAXA DE QUADROS</h4>
-                    <div class="option-box fps-option" onclick="selecionarFPS(this)"><h4>120 <span>FPS</span></h4><div class="status-badge">ATIVAR</div></div>
-                    <div class="option-box fps-option" onclick="selecionarFPS(this)"><h4>240 <span>FPS</span></h4><div class="status-badge">ATIVAR</div></div>
-                    <div class="option-box fps-option" onclick="selecionarFPS(this)"><h4>360 <span>FPS</span></h4><div class="status-badge">ATIVAR</div></div>
+                    <div class="option-box fps-option" onclick="selecionarFPS(this)"><h4>120 FPS</h4><div class="status-badge">ATIVAR</div></div>
+                    <div class="option-box fps-option" onclick="selecionarFPS(this)"><h4>240 FPS</h4><div class="status-badge">ATIVAR</div></div>
+                    <div class="option-box fps-option" onclick="selecionarFPS(this)"><h4>360 FPS</h4><div class="status-badge">ATIVAR</div></div>
                 </div>
             </div>
         </div>
@@ -244,16 +216,11 @@
         <div id="hz-screen" class="screen">
             <div class="sub-header"><button class="btn-back" onclick="voltarHome()">‹ Voltar</button></div>
             <div class="main-content">
-                <div class="tool-card-header" style="margin-bottom: 20px;">
-                    <div class="tool-icon" style="background: rgba(255,255,255,0.1);">💻</div>
-                    <div class="tool-info"><h3>Hz Boost</h3><p>Taxa da tela.</p></div>
-                </div>
+                <h1>Hz <span style="color: var(--primary);">Boost</span></h1>
                 <div class="content-box" style="padding: 16px;">
-                    <div class="option-box hz-option" onclick="selecionarHz(this)"><h4>60 <span>Hz</span></h4><div class="radio-circle"></div></div>
-                    <div class="option-box hz-option" onclick="selecionarHz(this)"><h4>90 <span>Hz</span></h4><div class="radio-circle"></div></div>
-                    <div class="option-box hz-option" onclick="selecionarHz(this)"><h4>120 <span>Hz</span></h4><div class="radio-circle"></div></div>
-                    <div class="option-box hz-option" onclick="selecionarHz(this)"><h4>144 <span>Hz</span></h4><div class="radio-circle"></div></div>
-                    <div class="option-box hz-option" onclick="selecionarHz(this)"><h4>240 <span>Hz</span></h4><div class="radio-circle"></div></div>
+                    <div class="option-box hz-option" onclick="selecionarHz(this)"><h4>60 Hz</h4><div class="radio-circle"></div></div>
+                    <div class="option-box hz-option" onclick="selecionarHz(this)"><h4>90 Hz</h4><div class="radio-circle"></div></div>
+                    <div class="option-box hz-option" onclick="selecionarHz(this)"><h4>120 Hz</h4><div class="radio-circle"></div></div>
                 </div>
             </div>
         </div>
@@ -266,7 +233,6 @@
     </div>
 
     <script>
-        // --- NAVEGAÇÃO ---
         function abrirTela(idTela) {
             document.querySelectorAll('.screen').forEach(t => t.classList.remove('active'));
             document.getElementById(idTela).classList.add('active');
@@ -275,7 +241,6 @@
         function voltarHome() { abrirTela('home-screen'); }
         function toggleSwitch(el) { el.classList.toggle('active'); }
 
-        // --- GERADOR SENSI (TRACKING 25-80) ---
         let dispositivoSelecionado = 'Android';
         function selecionarDevice(el, tipo) {
             document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
@@ -304,8 +269,7 @@
             } else if (sensiSelecionada === 'tracking_lento') {
                 baseMin = 90; baseMax = 120;
             } else if (sensiSelecionada === 'tracking_rapido') {
-                // MÍNIMO 25 E MÁXIMO 80 CONFORME PEDIDO
-                baseMin = 25; baseMax = 80;
+                baseMin = 25; baseMax = 80; // MÍNIMO 25 MAX 80
             }
 
             let valores = {
@@ -330,7 +294,6 @@
             anim('val-awm', 'bar-awm', valores.awm);
         }
 
-        // --- OTIMIZAÇÃO ---
         async function executarOtimizacao(acao) {
             const pCont = document.getElementById('otimizarProgressContainer');
             const pBar = document.getElementById('otimizarProgressBar');
@@ -350,26 +313,19 @@
                     clearInterval(int);
                     sText.style.color = 'var(--success)';
                     sText.innerText = `✅ Otimização concluída!`;
-                    setTimeout(() => {
-                        pCont.style.display = 'none';
-                        sText.style.display = 'none';
-                    }, 2000);
+                    setTimeout(() => { pCont.style.display = 'none'; sText.style.display = 'none'; }, 2000);
                 }
             }, 300);
 
-            // Envia o comando para o servidor C++ rodar no Android
             try {
                 await fetch('http://127.0.0.1:5050/api/otimizar', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ acao: acao })
                 });
-            } catch (e) {
-                console.log("Servidor C++ offline");
-            }
+            } catch (e) {}
         }
 
-        // --- FPS E HZ ---
         function selecionarFPS(el) {
             document.querySelectorAll('.fps-option').forEach(opt => {
                 opt.classList.remove('active');
@@ -400,7 +356,6 @@
             circle.innerText = '✓';
         }
 
-        // --- INJEÇÃO ---
         async function iniciarInjecao(jogo) {
             const isHome = document.getElementById('home-screen').classList.contains('active');
             const btns = isHome ? document.querySelectorAll('.btn-inject') : document.querySelectorAll('#trick-screen .btn-action');
@@ -439,18 +394,6 @@
             let url = `intent://#Intent;package=${pkg};scheme=freefire;S.browser_fallback_url=https://play.google.com/store/apps/details?id=${pkg};end`;
             window.location.href = url;
         }
-
-        // --- PWA ---
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
-        }
-        let deferredPrompt;
-        const btnInstalar = document.getElementById('btn-instalar');
-        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
-        btnInstalar.addEventListener('click', async () => {
-            if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-            else { alert("Use o menu do navegador para instalar."); }
-        });
     </script>
 </body>
 </html>
