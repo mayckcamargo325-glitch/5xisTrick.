@@ -1,1 +1,101 @@
+#include <windows.h>
+#include <fstream>
+#include <string>
+#include <thread>
+#include <iostream>
 
+// Variáveis globais para guardar o Handle do jogo
+HANDLE hGameProcess = NULL;
+DWORD gamePid = 0;
+
+// Função para ler o arquivo JSON gerado pelo servidor
+std::string LerConfig() {
+    std::ifstream file("config.json");
+    if (!file.is_open()) return "";
+    std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    return content;
+}
+
+// Função que aplica todas as modificações
+void AplicarHacks() {
+    gamePid = GetCurrentProcessId();
+    hGameProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, gamePid);
+    
+    if (!hGameProcess) return;
+
+    // Loop infinito para manter os cheats ativos enquanto o jogo roda
+    while (true) {
+        std::string config = LerConfig();
+        
+        if (!config.empty()) {
+            // ═══════════════════════════════════════════════════════════
+            // 1. BONECO LENTO
+            // ═══════════════════════════════════════════════════════════
+            if (config.find("\"boneco\":true") != std::string::npos) {
+                // Exemplo de endereço (Fictício) para velocidade do jogo
+                DWORD enderecoVelocidade = 0x00A1B2C3; 
+                float valorLento = 0.5f; // Metade da velocidade
+                WriteProcessMemory(hGameProcess, (LPVOID)enderecoVelocidade, &valorLento, sizeof(valorLento), NULL);
+            }
+
+            // ═══════════════════════════════════════════════════════════
+            // 2. SENSIBILIDADE (Extrai os valores do JSON)
+            // ═══════════════════════════════════════════════════════════
+            if (config.find("\"sensi\":true") != std::string::npos) {
+                // Exemplo: Procurar no JSON e converter para float
+                size_t pos = config.find("\"geral\":");
+                if (pos != std::string::npos) {
+                    pos += 8;
+                    float sensiGeral = std::stof(config.substr(pos, 3));
+                    
+                    // Endereço fictício da sensibilidade geral
+                    DWORD enderecoSensi = 0x00D4E5F6;
+                    WriteProcessMemory(hGameProcess, (LPVOID)enderecoSensi, &sensiGeral, sizeof(sensiGeral), NULL);
+                }
+            }
+
+            // ═══════════════════════════════════════════════════════════
+            // 3. REDUZIR RECUO
+            // ═══════════════════════════════════════════════════════════
+            if (config.find("\"recoil\":true") != std::string::npos) {
+                // Desativa o recuo (0.0 = sem recuo)
+                DWORD enderecoRecuo = 0x00B7C8D9;
+                float semRecuo = 0.0f;
+                WriteProcessMemory(hGameProcess, (LPVOID)enderecoRecuo, &semRecuo, sizeof(semRecuo), NULL);
+            }
+
+            // ═══════════════════════════════════════════════════════════
+            // 4. PRECISION (Trava na cabeça)
+            // ═══════════════════════════════════════════════════════════
+            if (config.find("\"precision\":true") != std::string::npos) {
+                // Modifica o Hitbox (Caixa de colisão) para focar na cabeça
+                DWORD enderecoPrecision = 0x00E1F2A3;
+                float hitboxHead = 1.0f; // 1 = Cabeça
+                WriteProcessMemory(hGameProcess, (LPVOID)enderecoPrecision, &hitboxHead, sizeof(hitboxHead), NULL);
+            }
+
+            // ═══════════════════════════════════════════════════════════
+            // 5. FPS E HZ BOOST
+            // ═══════════════════════════════════════════════════════════
+            if (config.find("\"fps\":360") != std::string::npos) {
+                // Altera o teto de FPS do motor gráfico
+                DWORD enderecoFPS = 0x00F3A4B5;
+                int limiteFPS = 360;
+                WriteProcessMemory(hGameProcess, (LPVOID)enderecoFPS, &limiteFPS, sizeof(limiteFPS), NULL);
+            }
+        }
+
+        // Aguarda 500ms antes de verificar novamente
+        Sleep(500); 
+    }
+}
+
+// Ponto de entrada da DLL
+BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
+    if (ul_reason_for_call == DLL_PROCESS_ATTACH) {
+        DisableThreadLibraryCalls(hModule);
+        // Executa em uma thread separada para não travar o carregamento do jogo
+        std::thread(AplicarHacks).detach();
+    }
+    return TRUE;
+}
