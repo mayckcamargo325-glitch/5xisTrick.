@@ -182,7 +182,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
             O JSON é gerado e baixado no celular.<br>
             Mova com o <b>ZArchiver (root)</b> para:<br>
             <code>/data/data/com.dts.freefireth/files/</code><br>
-            <code>/data/data/com.dts.freefiremax/files/</code>
+            <code>/data/data/com.dts.freefireth/files/</code>
           </div>
           <div class="console-box" id="console">
             <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div>
@@ -197,8 +197,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <button id="install-btn">📲 Instalar App</button>
 
 <script>
-const API_BASE = "http://127.0.0.1:5050";
-// Se o servidor estiver no PC, troque pelo IP do PC (ex: "http://192.168.0.10:5050")
+/* ============================================================
+   CONFIG
+============================================================ */
+const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
+const KEY_GERADOR    = "blatando tudo";
+const STORAGE_KEYS   = "lucroffz_keys_geradas";
 
 let tempoBoneco = "1.9";
 let ultimoJSON = null;
@@ -211,6 +215,9 @@ const ARMAS = {
   MINI_UZI: { nome:"MINI UZI", atributos:{ velocidade_movimento:1 } }
 };
 
+/* ============================================================
+   LOG
+============================================================ */
 function log(msg, tipo){
   const box = document.getElementById('console');
   if(!box) return;
@@ -226,133 +233,164 @@ function log(msg, tipo){
 
 function limparKey(s){ return (s||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim(); }
 
-async function apiPost(path, body){
-  const ctrl = new AbortController();
-  const timer = setTimeout(()=>ctrl.abort(), 6000);
+/* ============================================================
+   STORAGE DE KEYS (localStorage — sem servidor)
+============================================================ */
+function carregarKeys(){
   try{
-    const r = await fetch(API_BASE + path, {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify(body || {}),
-      signal: ctrl.signal,
-      cache: 'no-store'
-    });
-    clearTimeout(timer);
-    return await r.json();
-  }catch(e){
-    clearTimeout(timer);
-    throw e;
-  }
+    const raw = localStorage.getItem(STORAGE_KEYS);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+function salvarKeys(lista){
+  localStorage.setItem(STORAGE_KEYS, JSON.stringify(lista));
+}
+function buscarKey(key){
+  const alvo = key.toLowerCase();
+  return carregarKeys().find(k => k.key.toLowerCase() === alvo) || null;
+}
+function keyExpirada(reg){
+  if(!reg) return true;
+  if(reg.expira === null) return false;
+  return Date.now() > reg.expira;
+}
+function formatarData(ts){
+  if(ts === null) return "Nunca expira";
+  return new Date(ts).toLocaleString('pt-BR');
 }
 
-async function validarKey(){
+/* ============================================================
+   VALIDAÇÃO DE KEY (local)
+============================================================ */
+function validarKey(){
   const inputEl = document.getElementById('key-input');
   const errEl   = document.getElementById('key-error');
   const hintEl  = document.getElementById('key-hint');
   const valor   = limparKey(inputEl.value);
+  const low     = valor.toLowerCase();
 
   if(!valor){
     errEl.textContent='Digite uma key.'; errEl.style.display='block';
     inputEl.classList.remove('ok'); inputEl.classList.add('err'); return;
   }
 
-  try{
-    const res = await apiPost('/api/validar-key', { key: valor });
+  // KEY GERADOR
+  if(low === KEY_GERADOR.toLowerCase()){
+    inputEl.classList.remove('err'); inputEl.classList.add('ok');
+    errEl.style.display='none'; hintEl.textContent='';
+    setTimeout(()=>{
+      document.getElementById('key-screen').classList.remove('active');
+      document.getElementById('generator-screen').classList.add('active');
+      carregarKeysSalvas();
+    },200);
+    return;
+  }
 
-    if(res.status === 'ok'){
-      inputEl.classList.remove('err'); inputEl.classList.add('ok');
-      errEl.style.display='none';
-      const exp = (res.expira === -1) ? 'Nunca expira' : new Date(res.expira).toLocaleString('pt-BR');
-      hintEl.textContent = `Tipo: ${res.tipo} • Expira: ${exp}`;
+  // KEY PERMANENTE
+  if(low === KEY_PERMANENTE.toLowerCase()){
+    inputEl.classList.remove('err'); inputEl.classList.add('ok');
+    errEl.style.display='none'; hintEl.textContent='';
+    setTimeout(()=>{
+      document.getElementById('key-screen').classList.remove('active');
+      document.getElementById('main-screen').classList.add('active');
+    },200);
+    return;
+  }
 
-      setTimeout(()=>{
-        document.getElementById('key-screen').classList.remove('active');
-        if(res.tipo === 'gerador'){
-          document.getElementById('generator-screen').classList.add('active');
-          carregarKeysSalvas();
-        } else {
-          document.getElementById('main-screen').classList.add('active');
-        }
-      }, 400);
-    }
-    else if(res.status === 'expirada'){
-      errEl.textContent='Key expirada. Gere uma nova.';
-      errEl.style.display='block';
-      hintEl.textContent = 'Expirou em: ' + new Date(res.expira).toLocaleString('pt-BR');
-      inputEl.classList.remove('ok'); inputEl.classList.add('err');
-      setTimeout(()=>inputEl.classList.remove('err'),2500);
-    }
-    else {
-      errEl.textContent='Key inválida.';
+  // KEY GERADA
+  const regex = /^lucroffz-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/i;
+  if(regex.test(valor)){
+    const reg = buscarKey(valor);
+    if(!reg){
+      errEl.textContent='Key não encontrada. Gere uma nova.';
       errEl.style.display='block';
       inputEl.classList.remove('ok'); inputEl.classList.add('err');
       setTimeout(()=>inputEl.classList.remove('err'),1800);
+      return;
     }
+    if(keyExpirada(reg)){
+      errEl.textContent='Key expirada. Gere uma nova.';
+      errEl.style.display='block';
+      hintEl.textContent = 'Expirou em: ' + formatarData(reg.expira);
+      inputEl.classList.remove('ok'); inputEl.classList.add('err');
+      setTimeout(()=>inputEl.classList.remove('err'),2500);
+      return;
+    }
+    inputEl.classList.remove('err'); inputEl.classList.add('ok');
+    errEl.style.display='none';
+    hintEl.textContent = 'Expira: ' + formatarData(reg.expira);
+    setTimeout(()=>{
+      document.getElementById('key-screen').classList.remove('active');
+      document.getElementById('main-screen').classList.add('active');
+    },600);
+    return;
   }
-  catch(e){
-    errEl.textContent='Servidor offline. Rode servidor.exe no PC.';
-    errEl.style.display='block';
-    inputEl.classList.remove('ok'); inputEl.classList.add('err');
-  }
+
+  errEl.textContent='Key inválida.';
+  errEl.style.display='block';
+  inputEl.classList.remove('ok'); inputEl.classList.add('err');
+  hintEl.textContent = `Recebido: "${valor}" (${valor.length} caracteres)`;
+  setTimeout(()=>inputEl.classList.remove('err'),1800);
 }
 
+/* ============================================================
+   GERADOR (local)
+============================================================ */
 function selecionarDur(el){
   document.querySelectorAll('.gen-opt').forEach(o=>o.classList.remove('active'));
   el.classList.add('active');
   duracaoSelecionada = Number(el.dataset.dur);
 }
 
-async function gerarKey(){
+function gerarSegmento(){
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for(let i=0;i<4;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+
+function gerarKey(){
   if(duracaoSelecionada === null){
     alert("Escolha uma duração primeiro.");
     return;
   }
-  try{
-    const res = await apiPost('/api/gerar-key', {
-      auth: "blatando tudo",
-      duracao: duracaoSelecionada
-    });
-    if(res.status === 'ok'){
-      document.getElementById('gen-lista').insertAdjacentHTML('afterbegin',
-        renderItemKey(res.key, res.duracao, res.expira, false));
-    } else {
-      alert("Erro: " + (res.msg || 'falha ao gerar'));
-    }
-  }catch(e){
-    alert("Servidor offline. Rode servidor.exe no PC.");
-  }
+  const key = `LucroFFZ-${gerarSegmento()}-${gerarSegmento()}-${gerarSegmento()}`;
+  const durLabel = duracaoSelecionada === 0 ? "Permanente" : `${duracaoSelecionada} dia${duracaoSelecionada>1?'s':''}`;
+  const item = {
+    key,
+    duracao: duracaoSelecionada,
+    label: durLabel,
+    criada: Date.now(),
+    expira: duracaoSelecionada === 0 ? null : Date.now() + duracaoSelecionada*24*60*60*1000
+  };
+  const lista = carregarKeys();
+  lista.push(item);
+  salvarKeys(lista);
+  document.getElementById('gen-lista').insertAdjacentHTML('afterbegin', renderItemKey(item));
 }
 
-async function carregarKeysSalvas(){
+function carregarKeysSalvas(){
   const box = document.getElementById('gen-lista');
-  box.innerHTML = '<div style="color:#7a7a85;font-size:12px;text-align:center">Carregando...</div>';
-  try{
-    const res = await apiPost('/api/listar-keys', { auth: "blatando tudo" });
-    if(res.status === 'ok'){
-      box.innerHTML = '';
-      if(res.keys.length === 0){
-        box.innerHTML = '<div style="color:#7a7a85;font-size:12px;text-align:center">Nenhuma key gerada ainda.</div>';
-        return;
-      }
-      res.keys.slice().reverse().forEach(k=>{
-        box.insertAdjacentHTML('beforeend',
-          renderItemKey(k.key, k.duracao, k.expira, k.expirada));
-      });
-    }
-  }catch(e){
-    box.innerHTML = '<div style="color:#F40009;font-size:12px;text-align:center">Servidor offline.</div>';
+  const lista = carregarKeys();
+  box.innerHTML = '';
+  if(lista.length === 0){
+    box.innerHTML = '<div style="color:#7a7a85;font-size:12px;text-align:center">Nenhuma key gerada ainda.</div>';
+    return;
   }
+  lista.slice().reverse().forEach(k=>{
+    box.insertAdjacentHTML('beforeend', renderItemKey(k));
+  });
 }
 
-function renderItemKey(key, duracao, expira, expirada){
-  const durLabel = duracao === 0 ? 'Permanente' : `${duracao} dia${duracao>1?'s':''}`;
-  const expLabel = expira === -1 ? 'Nunca expira' : new Date(expira).toLocaleString('pt-BR');
+function renderItemKey(k){
+  const exp = k.expira === null ? 'Nunca expira' : new Date(k.expira).toLocaleString('pt-BR');
+  const expirada = keyExpirada(k);
   const cls = expirada ? 'gen-item expirada' : 'gen-item';
   return `<div class="${cls}">
-    <span class="key-txt">${key}</span>
-    <span class="key-dur">${durLabel}</span>
-    <span class="key-exp">Expira: ${expLabel}</span>
-    <button class="copy-btn" onclick="copiarKey('${key}')">Copiar</button>
+    <span class="key-txt">${k.key}</span>
+    <span class="key-dur">${k.label}</span>
+    <span class="key-exp">Expira: ${exp}</span>
+    <button class="copy-btn" onclick="copiarKey('${k.key}')">Copiar</button>
   </div>`;
 }
 
@@ -371,6 +409,9 @@ function voltarKey(){
   document.getElementById('key-hint').textContent = '';
 }
 
+/* ============================================================
+   NAVEGAÇÃO
+============================================================ */
 function mudarAba(btn){
   document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
@@ -389,6 +430,9 @@ function selecionarTempo(card, tempo){
   card.classList.add('active'); tempoBoneco = tempo;
 }
 
+/* ============================================================
+   ARMAS
+============================================================ */
 function toggleArma(card){
   card.classList.toggle('active');
   const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active');
@@ -437,6 +481,9 @@ function atualizarResumo(){
   box.innerHTML = badges.join('') || '<span class="vazio">Nenhum atributo</span>';
 }
 
+/* ============================================================
+   CONFIG → JSON
+============================================================ */
 function coletarConfig(jogo){
   const pkg = jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth';
   const lista = armasAtivas();
@@ -521,6 +568,7 @@ function injetar(jogo){
   }, 600);
 }
 
+/* PWA install */
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e)=>{
   e.preventDefault(); deferredPrompt = e;
@@ -532,17 +580,12 @@ document.getElementById('install-btn').addEventListener('click', async ()=>{
   deferredPrompt = null; document.getElementById('install-btn').style.display = 'none';
 });
 
+/* SW */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js')
-      .then(reg => { console.log('SW ok', reg); reg.update(); })
+      .then(r => console.log('SW ok', r))
       .catch(e => console.log('SW falhou', e));
-  });
-  navigator.serviceWorker.getRegistrations().then(regs => {
-    regs.forEach(r => r.update());
-  });
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    window.location.reload();
   });
 }
 
