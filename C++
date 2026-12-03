@@ -1,5 +1,4 @@
 #include <iostream>
-#include <fstream>
 #include <string>
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -9,51 +8,39 @@
 
 static std::string json_get(const std::string& body, const std::string& chave){
     std::string tag = "\"" + chave + "\"";
-    size_t p = body.find(tag);
-    if(p == std::string::npos) return "";
-    p = body.find(':', p + tag.size());
-    if(p == std::string::npos) return "";
-    p++;
-    while(p < body.size() && (body[p]==' '||body[p]=='"')) p++;
+    size_t p = body.find(tag); if(p == std::string::npos) return "";
+    p = body.find(':', p + tag.size()); if(p == std::string::npos) return "";
+    p++; while(p < body.size() && (body[p]==' '||body[p]=='"')) p++;
     size_t end = p;
     while(end < body.size() && body[end] != '"' && body[end] != ',' && body[end] != '}') end++;
     return body.substr(p, end - p);
 }
-
-static bool exec_ok(const std::string& cmd, std::string* out = nullptr){
-    FILE* f = popen((cmd + " 2>&1").c_str(), "r");
-    if(!f) return false;
+static bool exec_ok(const std::string& cmd, std::string* out=nullptr){
+    FILE* f = popen((cmd + " 2>&1").c_str(), "r"); if(!f) return false;
     std::string s; char buf[256];
     while(fgets(buf, sizeof(buf), f)) s += buf;
-    int rc = pclose(f);
-    if(out) *out = s;
-    return rc == 0;
+    int rc = pclose(f); if(out) *out = s; return rc == 0;
 }
-
-static bool adb_esta_conectado(){
-    std::string out;
-    if(!exec_ok("adb devices", &out)) return false;
-    size_t q = out.find("\tdevice");
-    if(q == std::string::npos) return false;
-    size_t off = out.find("\toffline");
-    if(off != std::string::npos && off < q) return false;
+static bool adb_ok(){
+    std::string out; if(!exec_ok("adb devices", &out)) return false;
+    size_t q = out.find("\tdevice"); if(q == std::string::npos) return false;
+    size_t off = out.find("\toffline"); if(off != std::string::npos && off < q) return false;
     return true;
 }
-
-static std::string injetar_adb(const std::string& jogo){
-    std::cout << "[ADB] Injetando em " << jogo << "...\n";
-    std::string logf = "/data/local/tmp/lucroffz.log";
+static std::string injetar(const std::string& jogo){
+    std::string pkg = (jogo.find("Max") != std::string::npos)
+        ? "com.dts.freefiremax" : "com.dts.freefireth";
     std::string cmd =
-        "adb shell \"echo \\\"" + jogo + " injetado $(date)\\\" >> " + logf + "\"";
-    if(exec_ok(cmd)) return "{\"status\":\"ok\",\"msg\":\"injetado\"}";
-    return "{\"status\":\"erro\",\"msg\":\"falha adb shell\"}";
+        "adb shell \"am force-stop " + pkg + "\" && "
+        "adb shell \"echo \\\"" + jogo + " injetado $(date)\\\" >> /data/local/tmp/lucroffz.log\" && "
+        "adb shell \"monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1\"";
+    std::string out;
+    if(exec_ok(cmd, &out)) return "{\"status\":\"ok\",\"msg\":\"injetado\"}";
+    for(char& c : out) if(c=='"'||c=='\n'||c=='\r') c=' ';
+    return "{\"status\":\"erro\",\"msg\":\"" + out + "\"}";
 }
-
 static void enviar(int fd, int code, const std::string& body){
-    std::string status =
-        (code == 200) ? "200 OK" :
-        (code == 204) ? "204 No Content" :
-        (code == 404) ? "404 Not Found" : "500 Internal Server Error";
+    std::string status = (code==200)?"200 OK":(code==204)?"204 No Content":"404 Not Found";
     std::string resp =
         "HTTP/1.1 " + status + "\r\n"
         "Access-Control-Allow-Origin: *\r\n"
@@ -63,95 +50,45 @@ static void enviar(int fd, int code, const std::string& body){
         "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
     send(fd, resp.c_str(), resp.size(), 0);
 }
-
-static void escutar(){
-    int server_fd = socket(AF_INET, SOCK_STREAM, 0);
-    if(server_fd < 0){ std::cerr << "socket falhou\n"; return; }
-    int opt = 1;
-    setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
-
-    sockaddr_in addr{};
-    addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = INADDR_ANY;
+int main(){
+    int sfd = socket(AF_INET, SOCK_STREAM, 0);
+    int opt = 1; setsockopt(sfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+    sockaddr_in addr{}; addr.sin_family = AF_INET; addr.sin_addr.s_addr = INADDR_ANY;
     addr.sin_port = htons(5050);
-
-    if(bind(server_fd, (sockaddr*)&addr, sizeof(addr)) < 0){
-        std::cerr << "bind falhou\n"; return;
-    }
-    listen(server_fd, 8);
-    std::cout << "[LucroFFZ] Porta 5050 aberta (ADB Wi-Fi)\n";
-
+    if(bind(sfd, (sockaddr*)&addr, sizeof(addr)) < 0){ std::cerr << "bind falhou\n"; return 1; }
+    listen(sfd, 8);
+    std::cout << "[LucroFFZ] Porta 5050 aberta\n";
     while(true){
-        int fd = accept(server_fd, nullptr, nullptr);
-        if(fd < 0) continue;
-
-        std::string req;
-        char buf[4096];
-        ssize_t n;
-        size_t header_end = std::string::npos;
+        int fd = accept(sfd, nullptr, nullptr); if(fd < 0) continue;
+        std::string req; char buf[4096]; ssize_t n;
+        size_t hdr = std::string::npos;
         while((n = read(fd, buf, sizeof(buf)-1)) > 0){
-            buf[n] = '\0';
-            req += buf;
-            header_end = req.find("\r\n\r\n");
-            if(header_end != std::string::npos) break;
-            if(req.size() > 16384) break;
+            buf[n]='\0'; req += buf; hdr = req.find("\r\n\r\n");
+            if(hdr != std::string::npos || req.size() > 16384) break;
         }
-
         std::string body;
-        if(header_end != std::string::npos){
-            body = req.substr(header_end + 4);
-            size_t cl_pos = req.find("Content-Length:");
-            if(cl_pos != std::string::npos){
-                size_t cl_end = req.find("\r\n", cl_pos);
-                long need = std::atol(req.substr(cl_pos + 15, cl_end - cl_pos - 15).c_str());
+        if(hdr != std::string::npos){
+            body = req.substr(hdr + 4);
+            size_t cl = req.find("Content-Length:");
+            if(cl != std::string::npos){
+                size_t cle = req.find("\r\n", cl);
+                long need = std::atol(req.substr(cl+15, cle-cl-15).c_str());
                 while((long)body.size() < need){
                     ssize_t m = read(fd, buf, sizeof(buf)-1);
-                    if(m <= 0) break;
-                    buf[m] = '\0';
-                    body += buf;
+                    if(m <= 0) break; buf[m]='\0'; body += buf;
                 }
             }
         }
-
-        if(req.find("OPTIONS ") == 0){
-            enviar(fd, 204, "");
-        }
+        if(req.find("OPTIONS ") == 0){ enviar(fd, 204, ""); }
         else if(req.find("GET /api/ping") != std::string::npos){
-            bool ok = adb_esta_conectado();
-            enviar(fd, 200,
-                std::string("{\"status\":\"ok\",\"adb\":") + (ok?"true":"false") + "}");
-        }
-        else if(req.find("POST /api/adb/connect") != std::string::npos){
-            std::string ip = json_get(body, "ip");
-            if(ip.empty()){
-                enviar(fd, 200, "{\"status\":\"erro\",\"msg\":\"ip vazio\"}");
-            } else {
-                std::string out;
-                std::string cmd = "adb connect " + ip;
-                bool ok = exec_ok(cmd, &out);
-                bool conectado = adb_esta_conectado();
-                std::string safe = out;
-                for(char& c : safe) if(c=='\n'||c=='\r'||c=='"') c=' ';
-                enviar(fd, 200,
-                    std::string("{\"status\":\"") + (ok?"ok":"erro") +
-                    "\",\"conectado\":" + (conectado?"true":"false") +
-                    ",\"msg\":\"" + safe + "\"}");
-            }
+            bool ok = adb_ok();
+            enviar(fd, 200, std::string("{\"status\":\"ok\",\"adb\":") + (ok?"true":"false") + "}");
         }
         else if(req.find("POST /api/injetar") != std::string::npos){
-            std::string jogo = json_get(body, "jogo");
-            if(jogo.empty()) jogo = "Free Fire";
-            enviar(fd, 200, injetar_adb(jogo));
+            std::string jogo = json_get(body, "jogo"); if(jogo.empty()) jogo = "Free Fire";
+            enviar(fd, 200, injetar(jogo));
         }
-        else {
-            enviar(fd, 404, "{\"status\":\"erro\",\"msg\":\"rota desconhecida\"}");
-        }
-
+        else { enviar(fd, 404, "{\"status\":\"erro\",\"msg\":\"rota desconhecida\"}"); }
         close(fd);
     }
-}
-
-int main(){
-    escutar();
-    return 0;
 }
