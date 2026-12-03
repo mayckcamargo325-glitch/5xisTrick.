@@ -1,7 +1,7 @@
 {
   "name": "LucroFFZ 🇲🇦 auxílio",
   "short_name": "LucroFFZ",
-  "description": "Painel que gera JSON e abre o jogo.",
+  "description": "Painel de auxílio com validação no servidor.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
