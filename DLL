@@ -4,11 +4,13 @@
 
 void AplicarMods() {
     Sleep(2000);
-    // Lógica da DLL para alterar memória
+    // Lógica real da DLL (ler/gravar memória do jogo)
+    // Exemplo: resolver offsets, escrever flags de FOV, boneco lento, etc.
 }
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
     if (ul_reason_for_call == DLL_PROCESS_ATTACH) {
+        DisableThreadLibraryCalls(hModule);
         std::thread(AplicarMods).detach();
     }
     return TRUE;
