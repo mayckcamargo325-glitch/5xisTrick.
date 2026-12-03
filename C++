@@ -35,27 +35,7 @@ static std::string json_escape(const std::string& s){
     return o;
 }
 
-static bool exec_ok(const std::string& cmd, std::string* out = nullptr){
-    FILE* f = popen((cmd + " 2>&1").c_str(), "r");
-    if(!f) return false;
-    std::string s; char buf[512];
-    while(fgets(buf, sizeof(buf), f)) s += buf;
-    int rc = pclose(f);
-    if(out) *out = s;
-    return rc == 0;
-}
-
-static bool adb_ok(){
-    std::string out;
-    if(!exec_ok("adb devices", &out)) return false;
-    size_t q = out.find("\tdevice");
-    if(q == std::string::npos) return false;
-    size_t off = out.find("\toffline");
-    if(off != std::string::npos && off < q) return false;
-    return true;
-}
-
-// ---------- cria JSON com IP + local ----------
+// ---------- cria o JSON no disco do PC ----------
 static bool criar_json(const std::string& jogo, const std::string& pkg,
                        const std::string& ip, int porta, const std::string& arquivo){
     std::ofstream f(arquivo);
@@ -74,7 +54,8 @@ static bool criar_json(const std::string& jogo, const std::string& pkg,
     f << "  \"local\": {\n";
     f << "    \"arquivo\": \"/data/data/" << pkg << "/files/lucroffz.json\",\n";
     f << "    \"pasta\": \"/data/data/" << pkg << "/files\",\n";
-    f << "    \"tmp\": \"/data/local/tmp/lucroffz.json\"\n";
+    f << "    \"tmp\": \"/data/local/tmp/lucroffz.json\",\n";
+    f << "    \"download\": \"lucroffz.json\"\n";
     f << "  },\n";
     f << "  \"config\": {\n";
     f << "    \"aimbot\": true,\n";
@@ -92,65 +73,26 @@ static bool criar_json(const std::string& jogo, const std::string& pkg,
     return true;
 }
 
-// ---------- injeta ----------
+// ---------- rota /api/injetar ----------
 static std::string injetar(const std::string& jogo, const std::string& ip, int porta){
     std::string pkg = (jogo.find("Max") != std::string::npos)
         ? "com.dts.freefiremax"
         : "com.dts.freefireth";
 
     std::string arquivoLocal = "lucroffz.json";
-    std::string dstTmp       = "/data/local/tmp/lucroffz.json";
     std::string dstJogo      = "/data/data/" + pkg + "/files/lucroffz.json";
-    std::string pastaJogo    = "/data/data/" + pkg + "/files";
 
     if(!criar_json(jogo, pkg, ip, porta, arquivoLocal)){
         return "{\"status\":\"erro\",\"msg\":\"falha ao criar JSON\"}";
     }
 
-    std::string out, log;
-    exec_ok("adb shell am force-stop " + pkg, &out);
-    log += "[force-stop] " + out;
-
-    out.clear();
-    if(!exec_ok("adb push " + arquivoLocal + " " + dstTmp, &out)){
-        return "{\"status\":\"erro\",\"msg\":\"push falhou: " + json_escape(out) + "\"}";
-    }
-    log += "[push] " + out;
-
-    out.clear();
-    exec_ok("adb shell \"mkdir -p " + pastaJogo + " 2>&1\"", &out);
-    log += "[mkdir] " + out;
-
-    out.clear();
-    bool okCp = exec_ok("adb shell \"cp " + dstTmp + " " + dstJogo + " 2>&1\"", &out);
-    log += "[cp] " + out;
-
-    if(!okCp){
-        out.clear();
-        okCp = exec_ok("adb shell \"run-as " + pkg + " cp " + dstTmp + " " + dstJogo + " 2>&1\"", &out);
-        log += "[run-as] " + out;
-    }
-
-    out.clear();
-    bool existe = exec_ok("adb shell \"ls -l " + dstJogo + " 2>&1\"", &out);
-    log += "[ls] " + out;
-
-    std::string out2;
-    exec_ok("adb shell \"monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1\"", &out2);
-    log += "[launch] " + out2;
-
-    if(existe && okCp){
-        return "{\"status\":\"ok\",\"msg\":\"JSON gravado\","
-               "\"path\":\"" + dstJogo + "\","
-               "\"pkg\":\"" + pkg + "\","
-               "\"ip\":\"" + ip + "\","
-               "\"porta\":" + std::to_string(porta) + ","
-               "\"log\":\"" + json_escape(log) + "\"}";
-    }
-    return "{\"status\":\"erro\",\"msg\":\"Sem root/Shizuku: JSON ficou em " + dstTmp + "\","
-           "\"path\":\"" + dstTmp + "\","
+    // Sem ADB: o JSON fica no disco do PC e o usuário move manualmente
+    return "{\"status\":\"ok\",\"msg\":\"JSON criado no PC\","
+           "\"path\":\"" + json_escape(arquivoLocal) + "\","
+           "\"destino_manual\":\"" + json_escape(dstJogo) + "\","
            "\"pkg\":\"" + pkg + "\","
-           "\"log\":\"" + json_escape(log) + "\"}";
+           "\"ip\":\"" + json_escape(ip) + "\","
+           "\"porta\":" + std::to_string(porta) + "}";
 }
 
 // ---------- servidor ----------
@@ -177,7 +119,7 @@ int main(){
     addr.sin_port = htons(5050);
     if(bind(sfd, (sockaddr*)&addr, sizeof(addr)) < 0){ std::cerr << "bind falhou\n"; return 1; }
     listen(sfd, 8);
-    std::cout << "[LucroFFZ] Porta 5050 aberta\n";
+    std::cout << "[LucroFFZ] Porta 5050 aberta (sem ADB)\n";
 
     while(true){
         int fd = accept(sfd, nullptr, nullptr);
@@ -210,14 +152,12 @@ int main(){
             enviar(fd, 204, "");
         }
         else if(req.find("GET /api/ping") != std::string::npos){
-            bool ok = adb_ok();
-            enviar(fd, 200,
-                std::string("{\"status\":\"ok\",\"adb\":") + (ok?"true":"false") + "}");
+            enviar(fd, 200, "{\"status\":\"ok\",\"adb\":false}");
         }
         else if(req.find("POST /api/injetar") != std::string::npos){
-            std::string jogo = json_get(body, "jogo");
-            std::string ip   = json_get(body, "ip");
-            std::string porta= json_get(body, "porta");
+            std::string jogo  = json_get(body, "jogo");
+            std::string ip    = json_get(body, "ip");
+            std::string porta = json_get(body, "porta");
             if(jogo.empty())  jogo  = "Free Fire";
             if(ip.empty())    ip    = "127.0.0.1";
             int p = porta.empty() ? 5050 : std::atoi(porta.c_str());
