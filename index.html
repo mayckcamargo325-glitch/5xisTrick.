@@ -8,46 +8,16 @@
     <link rel="manifest" href="manifest.json">
     
     <style>
-        :root { 
-            --primary: #b432ff; 
-            --bg-main: #0a0a0c; 
-            --bg-card: #121216; 
-            --bg-header: #121216; 
-            --text-main: #FFFFFF; 
-            --text-muted: #7a7a85; 
-            --border-color: #2a2a35; 
-            --success: #30D158; 
-        }
-        
-        * { 
-            margin: 0; padding: 0; box-sizing: border-box; 
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-            -webkit-tap-highlight-color: transparent; 
-        }
-        
-        body { 
-            background-color: var(--bg-main); 
-            color: var(--text-main); 
-            display: flex; 
-            justify-content: center; 
-            min-height: 100vh; 
-            overflow-x: hidden; 
-            background: radial-gradient(circle at top, #1a0b2e 0%, var(--bg-main) 70%); 
-        }
-        
-        .app-container { 
-            width: 100%; 
-            max-width: 480px; 
-            background-color: transparent; 
-            position: relative; 
-            min-height: 100vh; 
-        }
+        :root { --primary: #b432ff; --bg-main: #0a0a0c; --bg-card: #121216; --bg-header: #121216; --text-main: #FFFFFF; --text-muted: #7a7a85; --border-color: #2a2a35; --success: #30D158; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-main); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden; background: radial-gradient(circle at top, #1a0b2e 0%, var(--bg-main) 70%); }
+        .app-container { width: 100%; max-width: 480px; background-color: transparent; position: relative; min-height: 100vh; }
         
         .screen { display: none; animation: fadeIn 0.3s ease; }
         .screen.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* TELA DE KEY (LOGIN COM O CORINGA) */
+        /* --- TELA DE KEY --- */
         #key-screen { 
             height: 100vh; 
             display: flex; 
@@ -55,34 +25,55 @@
             justify-content: center; 
             align-items: center; 
             padding: 20px; 
-            /* Imagem de fundo do Coringa */
-            background-image: linear-gradient(rgba(10, 10, 12, 0.7), rgba(10, 10, 12, 0.9)), url('https://i.pinimg.com/736x/28/15/22/281522a19e47a321c38c6a3b2c4a4b47.jpg');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
+            background-image: linear-gradient(rgba(10, 10, 12, 0.8), rgba(10, 10, 12, 0.95)), url('https://i.pinimg.com/736x/28/15/22/281522a19e47a321c38c6a3b2c4a4b47.jpg'); 
+            background-size: cover; 
+            background-position: center; 
         }
-        
         .key-card { 
-            background: rgba(18, 18, 22, 0.85); 
+            background: rgba(18, 18, 22, 0.9); 
             border: 1px solid var(--border-color); 
             border-radius: 24px; 
             padding: 30px 20px; 
             width: 100%; 
             max-width: 340px; 
             text-align: center; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8); 
+            backdrop-filter: blur(10px); 
         }
-        
         .key-icon { font-size: 40px; margin-bottom: 15px; color: var(--primary); text-shadow: 0 0 15px rgba(180, 50, 255, 0.5); }
         .key-title { font-size: 20px; font-weight: 700; margin-bottom: 20px; }
-        .key-input { width: 100%; padding: 15px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; color: white; font-size: 16px; text-align: center; margin-bottom: 15px; outline: none; transition: 0.2s; font-weight: bold; letter-spacing: 1px; }
+        .key-input { 
+            width: 100%; 
+            padding: 15px; 
+            background: var(--bg-main); 
+            border: 1px solid var(--border-color); 
+            border-radius: 12px; 
+            color: white; 
+            font-size: 16px; 
+            text-align: center; 
+            margin-bottom: 15px; 
+            outline: none; 
+            font-weight: bold; 
+            letter-spacing: 1px;
+        }
         .key-input:focus { border-color: var(--primary); }
-        .key-btn { background: linear-gradient(90deg, #8A2BE2, var(--primary)); color: white; border: none; width: 100%; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(180, 50, 255, 0.3); transition: 0.2s; }
+        .key-btn { 
+            background: linear-gradient(90deg, #8A2BE2, var(--primary)); 
+            color: white; 
+            border: none; 
+            width: 100%; 
+            padding: 16px; 
+            border-radius: 12px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            box-shadow: 0 4px 15px rgba(180, 50, 255, 0.3); 
+            transition: 0.2s;
+        }
         .key-btn:active { transform: scale(0.96); }
         .key-error { color: var(--primary); font-size: 13px; margin-bottom: 10px; display: none; font-weight: bold; }
 
-        /* ESTRUTURA DO APP */
+        /* --- ESTRUTURA DO APP --- */
         header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background-color: var(--bg-header); border-bottom: 1px solid var(--border-color); }
         .logo { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
         .logo-icon { color: var(--primary); font-size: 24px; }
@@ -131,12 +122,12 @@
 <body>
     <div class="app-container">
         
-        <!-- TELA DE KEY (SISTEMA DE LOGIN) -->
+        <!-- SISTEMA DE KEY -->
         <div id="key-screen" class="screen active">
             <div class="key-card">
                 <div class="key-icon">🔑</div>
                 <div class="key-title">LucroFFZ Acesso</div>
-                <div class="key-error" id="key-error">Key incorreta. Tente novamente.</div>
+                <div class="key-error" id="key-error">Key incorreta.</div>
                 <input type="text" id="key-input" class="key-input" placeholder="Digite sua Key">
                 <button class="key-btn" onclick="validarKey()">Desbloquear</button>
             </div>
@@ -147,7 +138,6 @@
             <header>
                 <div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div>
             </header>
-
             <div class="panel-layout">
                 <aside class="sidebar">
                     <div class="side-btn active" onclick="mudarAba(this, 'tab-aimbot')">◎</div>
@@ -155,9 +145,7 @@
                     <div class="side-btn" onclick="mudarAba(this, 'tab-boneco')">🧍</div>
                     <div class="side-btn" onclick="mudarAba(this, 'tab-injector')">💉</div>
                 </aside>
-
                 <main class="content-area">
-                    
                     <!-- ABA AIMBOT -->
                     <div id="tab-aimbot" class="tab-content active">
                         <div class="header-title">
@@ -195,7 +183,7 @@
                             <div class="toggle"></div>
                         </div>
                         <div class="option-card" onclick="toggleCard(this)">
-                            <div class="option-info"><h3>CLEAR DRIVE GRAPHICS</h3><p>configuração demonstrativa</p></div>
+                            <div class="option-info"><h3>CLEAR GRAPHICS</h3><p>configuração demonstrativa</p></div>
                             <div class="toggle"></div>
                         </div>
                         <div class="option-card" onclick="toggleCard(this)">
@@ -208,10 +196,7 @@
                     <div id="tab-boneco" class="tab-content">
                         <div class="header-title">
                             <div class="header-icon">🧍</div>
-                            <div class="header-text"><h2>DEFINIÇÃO DO BONECO LENTO</h2><p>Ajuste a velocidade</p></div>
-                        </div>
-                        <div class="option-card" style="pointer-events: none;">
-                            <div class="option-info"><h3>DEFINIÇÃO DO BONECO LENTO</h3><p>Ajuste a velocidade de movimento</p></div>
+                            <div class="header-text"><h2>BONECO LENTO</h2><p>Ajuste a velocidade</p></div>
                         </div>
                         <div class="option-card" onclick="selecionarTempo(this, '1.2')">
                             <div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div>
@@ -235,7 +220,6 @@
                         </div>
                         
                         <button class="btn-inject btn-shizuku" onclick="pedirShizuku()">🛡️ Permitir via Shizuku</button>
-
                         <button class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
                         <button class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
                         
@@ -244,7 +228,7 @@
                         </div>
 
                         <div class="console-box" id="console">
-                            <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel local iniciado.</span></div>
+                            <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div>
                         </div>
                     </div>
 
@@ -257,7 +241,6 @@
         // --- SISTEMA DE KEY ---
         const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
 
-        // Verifica se já logou antes
         if(localStorage.getItem('lucroffz_auth') === 'true') {
             document.getElementById('key-screen').classList.remove('active');
             document.getElementById('main-screen').classList.add('active');
@@ -349,7 +332,7 @@
                     window.location.href = url;
                 } else { throw new Error(); }
             } catch (e) {
-                consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag" style="color: #F40009">[ERRO]</span> C++ Offline.</div>`;
+                consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag" style="color: #F40009">[ERRO]</span> Servidor C++ Offline.</div>`;
                 consoleBox.scrollTop = consoleBox.scrollHeight;
             }
         }
