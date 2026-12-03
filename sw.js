@@ -1,4 +1,4 @@
-const CACHE = 'lucroffz-v5';
+const CACHE = 'lucroffz Auxilio';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
@@ -15,6 +15,9 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  // Não intercepta chamadas ao servidor local (IP do PC)
+  if (url.port === '5050') return;
   event.respondWith(
     fetch(event.request)
       .then((r) => {
