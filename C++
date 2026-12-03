@@ -4,22 +4,35 @@
 #include <string>
 #include <ctime>
 #include <vector>
+#include <cctype>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
 #include <cstdlib>
 #include <cstring>
 
-// ============================================================
-// CONFIG
-// ============================================================
 static const std::string KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
 static const std::string KEY_GERADOR    = "blatando tudo";
 static const std::string ARQUIVO_KEYS   = "keys.json";
 
-// ============================================================
-// HELPERS
-// ============================================================
+// ---------- normalização ----------
+static std::string normalizar(const std::string& s){
+    std::string o;
+    bool espaco = false;
+    for(char c : s){
+        unsigned char u = (unsigned char)c;
+        if(u == ' ' || u == '\t' || u == '\n' || u == '\r' || u == 0xA0){
+            if(!espaco && !o.empty()) o += ' ';
+            espaco = true;
+        } else {
+            o += std::tolower(u);
+            espaco = false;
+        }
+    }
+    while(!o.empty() && o.back() == ' ') o.pop_back();
+    return o;
+}
+
 static std::string json_get(const std::string& body, const std::string& chave){
     std::string tag = "\"" + chave + "\"";
     size_t p = body.find(tag);
@@ -56,14 +69,11 @@ static std::string gerar_segmento(){
     return s;
 }
 
-// ============================================================
-// STORAGE DE KEYS (keys.json)
-// ============================================================
 struct KeyReg {
     std::string key;
-    int duracao_dias;       // 0 = permanente
+    int duracao_dias;
     long long criada_ms;
-    long long expira_ms;    // -1 = nunca
+    long long expira_ms;
 };
 
 static std::vector<KeyReg> carregar_keys(){
@@ -74,7 +84,6 @@ static std::vector<KeyReg> carregar_keys(){
     std::string raw = ss.str();
     f.close();
 
-    // parse simples: cada key é um objeto {"key":"...","duracao":N,"criada":ms,"expira":ms}
     size_t pos = 0;
     while(true){
         size_t ini = raw.find('{', pos);
@@ -84,11 +93,11 @@ static std::vector<KeyReg> carregar_keys(){
         std::string obj = raw.substr(ini, fim - ini + 1);
 
         KeyReg k;
-        k.key         = json_get(obj, "key");
-        k.duracao_dias= std::atoi(json_get(obj, "duracao").c_str());
-        k.criada_ms   = std::atoll(json_get(obj, "criada").c_str());
+        k.key          = json_get(obj, "key");
+        k.duracao_dias = std::atoi(json_get(obj, "duracao").c_str());
+        k.criada_ms    = std::atoll(json_get(obj, "criada").c_str());
         std::string exp = json_get(obj, "expira");
-        k.expira_ms   = exp.empty() ? -1 : std::atoll(exp.c_str());
+        k.expira_ms    = exp.empty() ? -1 : std::atoll(exp.c_str());
 
         if(!k.key.empty()) lista.push_back(k);
         pos = fim + 1;
@@ -115,39 +124,32 @@ static void salvar_keys(const std::vector<KeyReg>& lista){
 
 static bool key_registrada(const std::string& key, KeyReg* out){
     std::vector<KeyReg> lista = carregar_keys();
-    std::string alvo = key;
-    for(auto& c : alvo) c = std::tolower((unsigned char)c);
+    std::string alvo = normalizar(key);
     for(const auto& k : lista){
-        std::string kk = k.key;
-        for(auto& c : kk) c = std::tolower((unsigned char)c);
-        if(kk == alvo){ if(out) *out = k; return true; }
+        if(normalizar(k.key) == alvo){ if(out) *out = k; return true; }
     }
     return false;
 }
 
 static bool key_expirada(const KeyReg& k){
-    if(k.expira_ms < 0) return false; // permanente
+    if(k.expira_ms < 0) return false;
     return agora_ms() > k.expira_ms;
 }
 
-// ============================================================
-// ROTA: /api/validar-key
-// ============================================================
 static std::string validar_key(const std::string& key){
     if(key.empty())
         return "{\"status\":\"invalida\",\"msg\":\"key vazia\"}";
 
-    // key permanente (cheat)
-    if(key == KEY_PERMANENTE)
+    std::string k = normalizar(key);
+
+    if(k == normalizar(KEY_PERMANENTE))
         return "{\"status\":\"ok\",\"tipo\":\"permanente\",\"expira\":-1}";
 
-    // key gerador
-    if(key == KEY_GERADOR)
+    if(k == normalizar(KEY_GERADOR))
         return "{\"status\":\"ok\",\"tipo\":\"gerador\",\"expira\":-1}";
 
-    // key gerada
     KeyReg reg;
-    if(!key_registrada(key, &reg))
+    if(!key_registrada(k, &reg))
         return "{\"status\":\"invalida\",\"msg\":\"key nao encontrada\"}";
 
     if(key_expirada(reg))
@@ -159,11 +161,8 @@ static std::string validar_key(const std::string& key){
            "\"expira\":" + std::to_string(reg.expira_ms) + "}";
 }
 
-// ============================================================
-// ROTA: /api/gerar-key
-// ============================================================
 static std::string gerar_key(const std::string& auth, int duracao_dias){
-    if(auth != KEY_GERADOR)
+    if(normalizar(auth) != normalizar(KEY_GERADOR))
         return "{\"status\":\"erro\",\"msg\":\"sem permissao\"}";
 
     std::string novaKey = "LucroFFZ-" + gerar_segmento() + "-" + gerar_segmento() + "-" + gerar_segmento();
@@ -184,11 +183,8 @@ static std::string gerar_key(const std::string& auth, int duracao_dias){
            "\"expira\":" + std::to_string(k.expira_ms) + "}";
 }
 
-// ============================================================
-// ROTA: /api/listar-keys (só gerador)
-// ============================================================
 static std::string listar_keys(const std::string& auth){
-    if(auth != KEY_GERADOR)
+    if(normalizar(auth) != normalizar(KEY_GERADOR))
         return "{\"status\":\"erro\",\"msg\":\"sem permissao\"}";
     std::vector<KeyReg> lista = carregar_keys();
     std::string out = "{\"status\":\"ok\",\"keys\":[";
@@ -206,9 +202,6 @@ static std::string listar_keys(const std::string& auth){
     return out;
 }
 
-// ============================================================
-// ROTA: /api/injetar (gera o JSON do cheat)
-// ============================================================
 static bool criar_json(const std::string& jogo, const std::string& pkg,
                        const std::string& ip, int porta, const std::string& arquivo){
     std::ofstream f(arquivo);
@@ -256,9 +249,6 @@ static std::string injetar(const std::string& jogo, const std::string& ip, int p
            "\"destino_manual\":\"" + json_escape(dst) + "\",\"pkg\":\"" + pkg + "\"}";
 }
 
-// ============================================================
-// SERVIDOR HTTP
-// ============================================================
 static void enviar(int fd, int code, const std::string& body){
     std::string status = (code == 200) ? "200 OK" : (code == 204) ? "204 No Content" : "404 Not Found";
     std::string resp =
@@ -317,7 +307,6 @@ int main(){
             }
         }
 
-        // ---------- rotas ----------
         if(req.find("OPTIONS ") == 0){
             enviar(fd, 204, "");
         }
