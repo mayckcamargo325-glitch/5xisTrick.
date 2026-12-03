@@ -8,7 +8,6 @@
 #include <cstdlib>
 #include <cstring>
 
-// ---------- helpers ----------
 static std::string json_get(const std::string& body, const std::string& chave){
     std::string tag = "\"" + chave + "\"";
     size_t p = body.find(tag);
@@ -34,7 +33,6 @@ static std::string json_escape(const std::string& s){
     return o;
 }
 
-// ---------- gera o JSON no disco do PC ----------
 static bool criar_json(const std::string& jogo, const std::string& pkg,
                        const std::string& ip, int porta, const std::string& arquivo){
     std::ofstream f(arquivo);
@@ -56,7 +54,7 @@ static bool criar_json(const std::string& jogo, const std::string& pkg,
     f << "    \"download\": \"lucroffz.json\"\n";
     f << "  },\n";
     f << "  \"config\": {\n";
-    f << "    \"aimbot\": true,\n";
+    f << "    \"precision\": true,\n";
     f << "    \"precisao\": true,\n";
     f << "    \"diminuir_recuo\": true,\n";
     f << "    \"fov\": 100,\n";
@@ -65,13 +63,18 @@ static bool criar_json(const std::string& jogo, const std::string& pkg,
     f << "    \"clear_graphics\": true,\n";
     f << "    \"fps_120\": true\n";
     f << "  },\n";
+    f << "  \"armas\": {\n";
+    f << "    \"UMP\": {\"velocidade_disparo\": 2, \"precisao\": 1},\n";
+    f << "    \"XM8\": {\"velocidade_disparo\": 1, \"precisao\": 1},\n";
+    f << "    \"DESERT\": {\"precisao\": 1},\n";
+    f << "    \"MINI_UZI\": {\"velocidade_movimento\": 1}\n";
+    f << "  },\n";
     f << "  \"timestamp\": " << std::time(nullptr) << "\n";
     f << "}\n";
     f.close();
     return true;
 }
 
-// ---------- rota /api/injetar ----------
 static std::string injetar(const std::string& jogo, const std::string& ip, int porta){
     std::string pkg = (jogo.find("Max") != std::string::npos)
         ? "com.dts.freefiremax"
@@ -92,7 +95,6 @@ static std::string injetar(const std::string& jogo, const std::string& ip, int p
            "\"porta\":" + std::to_string(porta) + "}";
 }
 
-// ---------- servidor ----------
 static void enviar(int fd, int code, const std::string& body){
     std::string status = (code == 200) ? "200 OK" : (code == 204) ? "204 No Content" : "404 Not Found";
     std::string resp =
@@ -116,7 +118,7 @@ int main(){
     addr.sin_port = htons(5050);
     if(bind(sfd, (sockaddr*)&addr, sizeof(addr)) < 0){ std::cerr << "bind falhou\n"; return 1; }
     listen(sfd, 8);
-    std::cout << "[LucroFFZ] Porta 5050 aberta (sem ADB, so gera JSON)\n";
+    std::cout << "[LucroFFZ] Porta 5050 aberta (sem ADB)\n";
 
     while(true){
         int fd = accept(sfd, nullptr, nullptr);
