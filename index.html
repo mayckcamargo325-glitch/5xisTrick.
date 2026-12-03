@@ -55,7 +55,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .btn-inject{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-bottom:10px;box-shadow:0 4px 15px rgba(180,50,255,.2)}
 .btn-inject:active{transform:scale(.98)}
 .btn-ping{background:transparent;border:1px solid var(--success);color:var(--success)}
-.console-box{background:#050505;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-family:monospace;font-size:10px;color:#888;height:150px;overflow-y:auto;margin-top:15px}
+.console-box{background:#050505;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-family:monospace;font-size:10px;color:#888;height:170px;overflow-y:auto;margin-top:15px}
 .console-line{margin-bottom:4px}
 .console-line .time{color:#555}
 .console-line .tag{color:var(--primary);font-weight:bold}
@@ -72,6 +72,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <body>
 <div class="app-container">
 
+  <!-- KEY -->
   <div id="key-screen" class="screen active">
     <div class="key-card">
       <div class="key-icon">🔑</div>
@@ -84,6 +85,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
     </div>
   </div>
 
+  <!-- APP -->
   <div id="main-screen" class="screen">
     <header><div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div></header>
     <div class="panel-layout">
@@ -95,11 +97,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
       </aside>
       <main class="content-area">
 
+        <!-- AIMBOT -->
         <div id="tab-aimbot" class="tab-content active">
           <div class="header-title"><div class="header-icon">◎</div><div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>AIMBOT LEGIT</h3><p>assistência de mira suave</p></div><div class="toggle"></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-key="aimbot_legit" onclick="toggleCard(this)"><div class="option-info"><h3>AIMBOT LEGIT</h3><p>assistência de mira suave</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-key="precisao" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-key="recuo" onclick="toggleCard(this)"><div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div><div class="toggle"></div></div>
           <div class="option-card" style="flex-direction:column;align-items:stretch;">
             <div class="slider-container">
               <div class="slider-header"><span>FOV</span><span id="fov-value">0</span></div>
@@ -108,22 +111,25 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
           </div>
         </div>
 
+        <!-- OTIMIZAÇÃO -->
         <div id="tab-otimizacao" class="tab-content">
           <div class="header-title"><div class="header-icon">⚡</div><div class="header-text"><h2>OTIMIZAÇÃO</h2><p>Otimizações gerais</p></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>OTIMIZAÇÃO</h3><p>ajuste visual de desempenho</p></div><div class="toggle"></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>CLEAR GRAPHICS</h3><p>configuração demonstrativa</p></div><div class="toggle"></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>FORÇAR 120 FPS</h3><p>indicador visual de taxa</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-key="otimizacao" onclick="toggleCard(this)"><div class="option-info"><h3>OTIMIZAÇÃO</h3><p>ajuste visual de desempenho</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-key="clear_graphics" onclick="toggleCard(this)"><div class="option-info"><h3>CLEAR GRAPHICS</h3><p>configuração demonstrativa</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-key="fps_120" onclick="toggleCard(this)"><div class="option-info"><h3>FORÇAR 120 FPS</h3><p>indicador visual de taxa</p></div><div class="toggle"></div></div>
         </div>
 
+        <!-- BONECO -->
         <div id="tab-boneco" class="tab-content">
           <div class="header-title"><div class="header-icon">🧍</div><div class="header-text"><h2>BONECO LENTO</h2><p>Ajuste a velocidade</p></div></div>
-          <div class="option-card" onclick="selecionarTempo(this,'1.2')"><div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div><div class="radio-select"></div></div>
-          <div class="option-card active" onclick="selecionarTempo(this,'1.9')"><div class="option-info"><h3>Médio 1,9s</h3><p>delay perfeito</p></div><div class="radio-select"></div></div>
-          <div class="option-card" onclick="selecionarTempo(this,'2.3')"><div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div><div class="radio-select"></div></div>
+          <div class="option-card" data-tempo="1.2" onclick="selecionarTempo(this,'1.2')"><div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div><div class="radio-select"></div></div>
+          <div class="option-card active" data-tempo="1.9" onclick="selecionarTempo(this,'1.9')"><div class="option-info"><h3>Médio 1,9s</h3><p>delay perfeito</p></div><div class="radio-select"></div></div>
+          <div class="option-card" data-tempo="2.3" onclick="selecionarTempo(this,'2.3')"><div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div><div class="radio-select"></div></div>
         </div>
 
+        <!-- INJECTOR -->
         <div id="tab-injector" class="tab-content">
-          <div class="header-title"><div class="header-icon">💉</div><div class="header-text"><h2>INJECTOR</h2><p>Servidor C++ (PC)</p></div></div>
+          <div class="header-title"><div class="header-icon">💉</div><div class="header-text"><h2>INJECTOR</h2><p>Grava JSON na pasta do jogo</p></div></div>
 
           <div class="ip-row">
             <input type="text" id="srv-ip" class="ip-input" placeholder="IP:porta do PC (ex: 192.168.0.10:5050)"
@@ -134,8 +140,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
           <button type="button" class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
 
           <div class="note">
-            ⚠️ Rode o <b>servidor.cpp</b> no PC e digite o IP do PC.<br>
-            O celular precisa estar na mesma rede Wi-Fi.
+            ⚠️ Rode o <b>servidor.cpp</b> no PC, digite o IP do PC e conecte o ADB.<br>
+            O JSON será gravado em <code>/data/data/&lt;pkg&gt;/files/lucroffz.json</code>.
           </div>
 
           <div class="console-box" id="console">
@@ -210,6 +216,25 @@ function selecionarTempo(card, tempo){
   card.classList.add('active'); tempoBoneco = tempo;
 }
 
+/* ===== coleta config completa ===== */
+function coletarConfig(jogo){
+  const cfg = {
+    jogo,
+    pkg: jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth',
+    fov: Number(document.getElementById('fov-slider').value),
+    tempoBoneco: Number(tempoBoneco),
+    aimbot: {},
+    otimizacao: {}
+  };
+  document.querySelectorAll('#tab-aimbot .option-card[data-key]').forEach(c=>{
+    cfg.aimbot[c.dataset.key] = c.classList.contains('active');
+  });
+  document.querySelectorAll('#tab-otimizacao .option-card[data-key]').forEach(c=>{
+    cfg.otimizacao[c.dataset.key] = c.classList.contains('active');
+  });
+  return cfg;
+}
+
 function baseURL(){
   const ip = (document.getElementById('srv-ip').value || '').trim();
   if(!ip) return null;
@@ -220,7 +245,7 @@ async function apiFetch(path, options={}){
   const base = baseURL();
   if(!base) throw new Error('Digite o IP do servidor primeiro.');
   const ctrl = new AbortController();
-  const timer = setTimeout(()=>ctrl.abort(), 5000);
+  const timer = setTimeout(()=>ctrl.abort(), 6000);
   try{
     const r = await fetch(base + path, { ...options, signal: ctrl.signal, cache:'no-store' });
     clearTimeout(timer);
@@ -251,18 +276,23 @@ async function injetar(jogo){
       servidorOK = true;
     }catch(e){ alert('Servidor offline. Rode servidor.cpp no PC.'); return; }
   }
-  const fov = document.getElementById('fov-slider').value;
-  log(`Injetando em ${jogo}...`, 'warn');
+
+  const cfg = coletarConfig(jogo);
+  log(`Injetando JSON em ${jogo} (${cfg.pkg})...`, 'warn');
+
   try{
     const res = await apiFetch('/api/injetar', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ jogo, fov:Number(fov), tempoBoneco })
+      body: JSON.stringify(cfg)
     });
+
     if(res.status === 'ok'){
-      log('[SUCESSO] ' + (res.msg||'injetado'), 'ok');
+      log('[SUCESSO] ' + (res.msg||'JSON gravado'), 'ok');
+      if(res.path) log('[PATH] ' + res.path, 'ok');
     } else {
       log('[ERRO] ' + (res.msg||'falha'), 'err');
+      if(res.log) log('[DEBUG] ' + res.log.replace(/\n/g,' | '), 'warn');
     }
   }catch(e){
     log('[ERRO] ' + (e.message||'servidor offline'), 'err');
