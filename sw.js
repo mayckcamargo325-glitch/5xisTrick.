@@ -1,10 +1,5 @@
-const CACHE = 'lucroffz-v11';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './lucroffz.json'
-];
+const CACHE = 'lucroffz-v12';
+const ASSETS = ['./', './index.html', './manifest.json', './lucroffz.json'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
