@@ -1,7 +1,7 @@
 {
   "name": "LucroFFZ 🇲🇦 auxílio",
   "short_name": "LucroFFZ",
-  "description": "Auxílio de injeção Shizuku.",
+  "description": "Auxílio ADB Wi-Fi.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
