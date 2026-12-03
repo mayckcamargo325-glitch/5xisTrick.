@@ -81,10 +81,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .btn-download-html {background:var(--success); color:#000; border:none; padding:15px; border-radius:8px; font-weight:bold; width:100%; margin-top:15px; display:none; cursor:pointer;}
 </style>
 </head>
-<body>
+<body onload="resetTela()">
 <div class="app-container">
 
-  <!-- TELA DE LOGIN (Sempre com active) -->
   <div id="key-screen" class="screen active">
     <div class="key-card">
       <div class="key-icon">🔑</div>
@@ -96,7 +95,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
     </div>
   </div>
 
-  <!-- TELA DO GERADOR (Sem active, abre só com senha) -->
   <div id="admin-screen" class="screen">
     <div class="gen-card">
       <div class="gen-title">👑 Painel do Dono</div>
@@ -129,7 +127,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
     </div>
   </div>
 
-  <!-- PAINEL DO CHEAT -->
   <div id="main-screen" class="screen">
     <header><div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div></header>
     <div class="panel-layout">
@@ -194,10 +191,18 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 </div>
 
 <script>
+// ESSA FUNÇÃO É CHAMADA ASSIM QUE O CORPO DA PÁGINA CARREGA
+// ELA GARANTE QUE APENAS A TELA DE LOGIN FIQUE VISÍVEL
+function resetTela() {
+    document.getElementById('key-screen').classList.add('active');
+    document.getElementById('admin-screen').classList.remove('active');
+    document.getElementById('main-screen').classList.remove('active');
+}
+
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
 const KEY_ADMIN = "blatando tudo";
 
-// AS KEYS QUE VOCÊ JÁ GEROU FICAM AQUI
+// AS SUAS KEYS FICAM AQUI
 let KEYS_EMBUTIDAS = [
   {
     "key": "LucroFFZ-HQWR-GPPA-DMGE",
@@ -319,17 +324,22 @@ function gerarKeyAdmin() {
 }
 
 function baixarHTML() {
-    // Pega o código HTML atual da página
-    let htmlAtual = document.documentElement.outerHTML;
-    
-    // Transforma a lista de keys em texto JSON
+    // 1. Força o login a ficar ativo ANTES de salvar
+    document.getElementById('admin-screen').classList.remove('active');
+    document.getElementById('main-screen').classList.remove('active');
+    document.getElementById('key-screen').classList.add('active');
+
+    // 2. Transforma a lista de keys em texto JSON
     const jsonString = JSON.stringify(KEYS_EMBUTIDAS, null, 2);
     
-    // Substitui a linha "let KEYS_EMBUTIDAS = [];" pelas keys reais no código
-    const regex = /let KEYS_EMBUTIDAS = \[\];/;
+    // 3. Pega o código HTML (agora com o login ativo)
+    let htmlAtual = document.documentElement.outerHTML;
+    
+    // 4. Substitui a declaração original pelas keys novas
+    const regex = /let KEYS_EMBUTIDAS = \[[\s\S]*?\];/;
     htmlAtual = htmlAtual.replace(regex, `let KEYS_EMBUTIDAS = ${jsonString};`);
 
-    // Cria o arquivo e baixa
+    // 5. Cria o arquivo e baixa
     const blob = new Blob([htmlAtual], {type: 'text/html'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -341,6 +351,10 @@ function baixarHTML() {
     setTimeout(()=>URL.revokeObjectURL(url), 2000);
     
     alert("App gerado com sucesso! O arquivo 'index.html' foi baixado. Suba ele no seu GitHub.");
+    
+    // 6. Volta para o painel admin na tela atual (para você não perder o que estava fazendo)
+    document.getElementById('key-screen').classList.remove('active');
+    document.getElementById('admin-screen').classList.add('active');
 }
 
 /* ============================================================
