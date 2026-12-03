@@ -1,13 +1,101 @@
 #include <windows.h>
+#include <fstream>
+#include <sstream>
+#include <string>
 #include <thread>
 
-void AplicarMods() {
-    Sleep(2000);
-    // Lógica real da DLL (ler/gravar memória do jogo)
+// Caminho padrão do JSON dentro da pasta do jogo
+static std::string g_json_path;
+
+static std::string ler_arquivo(const std::string& path){
+    std::ifstream f(path);
+    if(!f.is_open()) return "";
+    std::stringstream ss;
+    ss << f.rdbuf();
+    return ss.str();
 }
 
-BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
-    if (ul_reason_for_call == DLL_PROCESS_ATTACH) {
+static bool json_bool(const std::string& j, const std::string& chave){
+    std::string tag = "\"" + chave + "\"";
+    size_t p = j.find(tag);
+    if(p == std::string::npos) return false;
+    p = j.find(':', p + tag.size());
+    if(p == std::string::npos) return false;
+    p++;
+    while(p < j.size() && (j[p]==' '||j[p]=='\t')) p++;
+    return j.compare(p, 4, "true") == 0;
+}
+
+static double json_num(const std::string& j, const std::string& chave, double def){
+    std::string tag = "\"" + chave + "\"";
+    size_t p = j.find(tag);
+    if(p == std::string::npos) return def;
+    p = j.find(':', p + tag.size());
+    if(p == std::string::npos) return def;
+    p++;
+    while(p < j.size() && (j[p]==' '||j[p]=='\t')) p++;
+    size_t end = p;
+    while(end < j.size() && (isdigit((unsigned char)j[end]) || j[end]=='.' || j[end]=='-')) end++;
+    try { return std::stod(j.substr(p, end - p)); } catch(...) { return def; }
+}
+
+void AplicarMods(){
+    Sleep(2000);
+
+    // 1) tenta o caminho do JSON definido na DLL
+    std::string json = ler_arquivo(g_json_path);
+    if(json.empty()){
+        // fallback: tenta o path do pacote atual
+        HMODULE h = GetModuleHandleA(NULL);
+        char exe[MAX_PATH] = {0};
+        GetModuleFileNameA(h, exe, MAX_PATH);
+        std::string exePath(exe);
+        size_t bar = exePath.find_last_of("\\/");
+        std::string dir = (bar == std::string::npos) ? exePath : exePath.substr(0, bar);
+        json = ler_arquivo(dir + "\\lucroffz.json");
+    }
+    if(json.empty()) return;
+
+    bool aimbot   = json_bool(json, "aimbot");
+    bool precisao = json_bool(json, "precisao");
+    bool recuo    = json_bool(json, "diminuir_recuo");
+    bool otim     = json_bool(json, "otimizacao");
+    bool clear    = json_bool(json, "clear_graphics");
+    bool fps120   = json_bool(json, "fps_120");
+    double fov    = json_num(json, "fov", 0.0);
+    double boneco = json_num(json, "boneco_lento", 1.9);
+
+    // ---------- aplicar mods ----------
+    // Aqui entra a lógica real de memória do jogo (offsets).
+    // Exemplo ilustrativo:
+    if(aimbot)   { /* escrever flag de aimbot na memória */ }
+    if(precisao) { /* ajustar precisão */ }
+    if(recuo)    { /* zerar recuo */ }
+    if(otim)     { /* otimização gráfica */ }
+    if(clear)    { /* clear graphics */ }
+    if(fps120)   { /* forçar 120 fps */ }
+    if(fov > 0)  { /* setar FOV = fov */ }
+    if(boneco > 0){ /* setar boneco lento = boneco */ }
+
+    // log simples pra debug
+    std::ofstream log("lucroffz_dll.log", std::ios::app);
+    log << "[DLL] aimbot=" << aimbot
+        << " precisao=" << precisao
+        << " recuo=" << recuo
+        << " fov=" << fov
+        << " boneco=" << boneco
+        << " otim=" << otim
+        << " clear=" << clear
+        << " fps120=" << fps120 << "\n";
+}
+
+// Exportada opcionalmente pra setar o path manualmente
+extern "C" __declspec(dllexport) void SetJsonPath(const char* path){
+    if(path) g_json_path = path;
+}
+
+BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved){
+    if(ul_reason_for_call == DLL_PROCESS_ATTACH){
         DisableThreadLibraryCalls(hModule);
         std::thread(AplicarMods).detach();
     }
