@@ -1,7 +1,9 @@
-<html lang="pt-BR"><head>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>gerador de key</title>
+<title>LucroFFZ 🇲🇦 auxílio</title>
 <meta name="theme-color" content="#0F0F0F">
 <style>
 :root{--primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;--text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;--success:#30D158;--danger:#F40009;--warn:#ffb020}
@@ -82,26 +84,26 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <body>
 <div class="app-container">
 
-  <!-- TELA DE LOGIN -->
-  <div id="key-screen" class="screen">
+  <!-- TELA DE LOGIN (Sempre com active) -->
+  <div id="key-screen" class="screen active">
     <div class="key-card">
       <div class="key-icon">🔑</div>
       <div class="key-title">LucroFFZ Acesso</div>
-      <div class="key-error" id="key-error" style="display: none;">Key inválida ou expirada.</div>
-      <input type="text" id="key-input" class="key-input ok" placeholder="Digite sua Key" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="key-error" id="key-error">Key inválida ou expirada.</div>
+      <input type="text" id="key-input" class="key-input" placeholder="Digite sua Key" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <button type="button" class="key-btn" id="btn-key">Desbloquear</button>
       <div class="key-hint" id="key-hint"></div>
     </div>
   </div>
 
-  <!-- TELA DO GERADOR -->
-  <div id="admin-screen" class="screen active">
+  <!-- TELA DO GERADOR (Sem active, abre só com senha) -->
+  <div id="admin-screen" class="screen">
     <div class="gen-card">
       <div class="gen-title">👑 Painel do Dono</div>
       <div class="gen-sub">Gere suas keys e baixe o app</div>
       
       <div class="gen-opts" id="gen-opts">
-        <div class="gen-opt active" data-dur="1" onclick="selecionarDur(this)">1 dia<small>teste</small></div>
+        <div class="gen-opt" data-dur="1" onclick="selecionarDur(this)">1 dia<small>teste</small></div>
         <div class="gen-opt" data-dur="5" onclick="selecionarDur(this)">5 dias<small>curta</small></div>
         <div class="gen-opt" data-dur="7" onclick="selecionarDur(this)">7 dias<small>semana</small></div>
         <div class="gen-opt" data-dur="30" onclick="selecionarDur(this)">30 dias<small>mensal</small></div>
@@ -115,9 +117,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 
       <button type="button" class="gen-btn" onclick="gerarKeyAdmin()">Gerar Key(s)</button>
       
-      <div class="gen-result" id="gen-result" style="display: block;"><span>LucroFFZ-HQWR-GPPA-DMGE (1 dia)</span></div>
+      <div class="gen-result" id="gen-result">
+        <!-- As keys geradas vão aparecer aqui -->
+      </div>
 
-      <button type="button" class="btn-download-html" id="btn-baixar" onclick="baixarHTML()" style="display: block;">💾 Baixar index.html Atualizado</button>
+      <button type="button" class="btn-download-html" id="btn-baixar" onclick="baixarHTML()">💾 Baixar index.html Atualizado</button>
 
       <div style="text-align:center; margin-top:20px;">
         <button style="background:transparent; border:none; color:#7a7a85; font-size:12px; cursor:pointer;" onclick="sair()">← Voltar</button>
@@ -193,7 +197,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
 const KEY_ADMIN = "blatando tudo";
 
-// ESSA VARIÁVEL VAI SER SOBRESCRITA COM AS NOVAS KEYS QUANDO VOCÊ BAIXAR O ARQUIVO
+// AS KEYS QUE VOCÊ JÁ GEROU FICAM AQUI
 let KEYS_EMBUTIDAS = [
   {
     "key": "LucroFFZ-HQWR-GPPA-DMGE",
@@ -267,6 +271,7 @@ function validarKey(){
 
 function sair() {
     document.getElementById('admin-screen').classList.remove('active');
+    document.getElementById('main-screen').classList.remove('active');
     document.getElementById('key-screen').classList.add('active');
     document.getElementById('key-input').value = '';
     document.getElementById('key-hint').textContent = '';
@@ -321,7 +326,6 @@ function baixarHTML() {
     const jsonString = JSON.stringify(KEYS_EMBUTIDAS, null, 2);
     
     // Substitui a linha "let KEYS_EMBUTIDAS = [];" pelas keys reais no código
-    // A mágica acontece aqui: a gente procura a declaração e troca pelo array cheio
     const regex = /let KEYS_EMBUTIDAS = \[\];/;
     htmlAtual = htmlAtual.replace(regex, `let KEYS_EMBUTIDAS = ${jsonString};`);
 
@@ -406,6 +410,5 @@ document.addEventListener('DOMContentLoaded', ()=>{
   atualizarResumo();
 });
 </script>
-
-
-</body></html>
+</body>
+</html>
