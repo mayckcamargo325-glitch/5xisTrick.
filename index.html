@@ -20,7 +20,7 @@ body{background:radial-gradient(circle at top,#1a0b2e 0%,var(--bg-main) 70%);col
 .screen.active{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
-/* KEY SCREEN */
+/* KEY */
 #key-screen{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;background-image:linear-gradient(rgba(10,10,12,.85),rgba(10,10,12,.97)),url('https://i.pinimg.com/736x/28/15/22/281522a19e47a321c38c6a3b2c4a4b47.jpg');background-size:cover;background-position:center}
 .key-card{background:rgba(18,18,22,.9);border:1px solid var(--border-color);border-radius:24px;padding:30px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.8);backdrop-filter:blur(10px)}
 .key-icon{font-size:40px;margin-bottom:15px;color:var(--primary);text-shadow:0 0 15px rgba(180,50,255,.5)}
@@ -65,32 +65,24 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(--border-color);border-radius:3px;outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer;box-shadow:0 0 10px var(--primary)}
 
-.btn-inject{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-bottom:10px;box-shadow:0 4px 15px rgba(180,50,255,.2)}
-.btn-inject:active{transform:scale(.98)}
-.btn-adb{background:transparent;border:1px solid var(--success);color:var(--success)}
+.radio-select{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-color);display:flex;justify-content:center;align-items:center;flex-shrink:0}
+.option-card.active .radio-select{border-color:var(--primary)}
+.option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
 
 .console-box{background:#050505;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-family:monospace;font-size:10px;color:#888;height:150px;overflow-y:auto;margin-top:15px}
 .console-line{margin-bottom:4px}
 .console-line .time{color:#555}
 .console-line .tag{color:var(--primary);font-weight:bold}
 
-.radio-select{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-color);display:flex;justify-content:center;align-items:center;flex-shrink:0}
-.option-card.active .radio-select{border-color:var(--primary)}
-.option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
-
 .note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;line-height:1.5}
-.ip-row{display:flex;gap:8px;margin-bottom:10px}
-.ip-input{flex:1;padding:12px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:10px;color:#fff;font-size:14px;text-align:center;outline:none;font-family:monospace}
-.ip-input:focus{border-color:var(--primary)}
 
-/* BOTÃO INSTALAR PWA */
 #install-btn{position:fixed;bottom:20px;right:20px;background:var(--primary);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(180,50,255,.5);cursor:pointer;display:none;z-index:9999}
 </style>
 </head>
 <body>
 <div class="app-container">
 
-  <!-- ===== TELA DE KEY ===== -->
+  <!-- TELA DE KEY -->
   <div id="key-screen" class="screen active">
     <div class="key-card">
       <div class="key-icon">🔑</div>
@@ -104,7 +96,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
     </div>
   </div>
 
-  <!-- ===== APP ===== -->
+  <!-- APP -->
   <div id="main-screen" class="screen">
     <header>
       <div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div>
@@ -187,26 +179,20 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
           </div>
         </div>
 
-        <!-- INJECTOR -->
+        <!-- INJECTOR (só status, sem ADB) -->
         <div id="tab-injector" class="tab-content">
           <div class="header-title">
             <div class="header-icon">💉</div>
-            <div class="header-text"><h2>INJECTOR</h2><p>Depuração sem fio (ADB Wi-Fi)</p></div>
+            <div class="header-text"><h2>INJECTOR</h2><p>Status do painel</p></div>
           </div>
-
-          <div class="ip-row">
-            <input type="text" id="adb-ip" class="ip-input" placeholder="IP:porta (ex: 192.168.0.10:5555)"
-                   autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+          <div class="option-card">
+            <div class="option-info"><h3>MODO</h3><p>painel local (sem injeção real)</p></div>
+            <div class="toggle active" style="pointer-events:none"></div>
           </div>
-          <button type="button" class="btn-inject btn-adb" onclick="conectarADB()">📶 Conectar via ADB Wi-Fi</button>
-          <button type="button" class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
-          <button type="button" class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
-
           <div class="note">
-            ⚠️ Ative <b>Depuração sem fio</b> nas opções de desenvolvedor.<br>
-            Digite o IP:porta mostrado lá e conecte antes de injetar.
+            ⚠️ Este painel é apenas a interface. A injeção real precisa de app nativo
+            com Shizuku ou ADB — não é possível pelo navegador.
           </div>
-
           <div class="console-box" id="console">
             <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div>
           </div>
@@ -220,18 +206,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <button id="install-btn">📲 Instalar App</button>
 
 <script>
-/* ============================================================
-   CONFIG
-============================================================ */
+/* ===== CONFIG ===== */
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
-const API_BASE = "http://127.0.0.1:5050"; // troque para IP do PC se servidor estiver no PC
+let tempoBoneco = "1.9";
 
-let adbConectado = false;
-let tempoBoneco   = "1.9";
-
-/* ============================================================
-   LOG
-============================================================ */
+/* ===== LOG ===== */
 function log(msg, tipo){
   const box = document.getElementById('console');
   if(!box) return;
@@ -245,9 +224,7 @@ function log(msg, tipo){
   box.scrollTop = box.scrollHeight;
 }
 
-/* ============================================================
-   KEY
-============================================================ */
+/* ===== KEY ===== */
 function limparKey(s){
   return (s || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
 }
@@ -256,8 +233,7 @@ function validarKey(){
   const inputEl = document.getElementById('key-input');
   const errEl   = document.getElementById('key-error');
   const hintEl  = document.getElementById('key-hint');
-
-  const valor = limparKey(inputEl.value);
+  const valor   = limparKey(inputEl.value);
 
   if(!valor){
     errEl.textContent = 'Digite uma key.';
@@ -273,7 +249,7 @@ function validarKey(){
     setTimeout(()=>{
       document.getElementById('key-screen').classList.remove('active');
       document.getElementById('main-screen').classList.add('active');
-    }, 250);
+    }, 200);
   } else {
     errEl.textContent = 'Key incorreta.';
     errEl.style.display = 'block';
@@ -283,9 +259,7 @@ function validarKey(){
   }
 }
 
-/* ============================================================
-   NAVEGAÇÃO
-============================================================ */
+/* ===== NAVEGAÇÃO ===== */
 function mudarAba(btn){
   document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
@@ -306,120 +280,7 @@ function selecionarTempo(card, tempo){
   tempoBoneco = tempo;
 }
 
-/* ============================================================
-   API (com timeout e fallback)
-============================================================ */
-async function apiFetch(path, options={}){
-  const url = API_BASE + path;
-  const ctrl = new AbortController();
-  const timer = setTimeout(()=>ctrl.abort(), 5000);
-  try{
-    const r = await fetch(url, { ...options, signal: ctrl.signal, cache:'no-store' });
-    clearTimeout(timer);
-    return await r.json();
-  } catch(e){
-    clearTimeout(timer);
-    throw e;
-  }
-}
-
-async function pingServidor(){
-  return await apiFetch('/api/ping');
-}
-
-async function conectarADB(){
-  const ipEl = document.getElementById('adb-ip');
-  const ip   = (ipEl.value || '').trim();
-
-  if(!ip || !ip.includes(':')){
-    alert("Digite o IP:porta (ex: 192.168.0.10:5555)");
-    return;
-  }
-
-  log(`Conectando ADB em ${ip}...`, 'warn');
-
-  try{
-    const res = await apiFetch('/api/adb/connect', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ ip })
-    });
-    if(res.status === 'ok' && res.conectado){
-      adbConectado = true;
-      log('[SUCESSO] ADB conectado.', 'ok');
-    } else {
-      log('[ERRO] ' + (res.msg || 'falha ao conectar.'), 'err');
-    }
-  }catch(e){
-    log('[ERRO] Servidor local offline. Rode o executável C++.', 'err');
-  }
-}
-
-/* ============================================================
-   ABRIR APP VIA INTENT (com gesto de usuário)
-============================================================ */
-function abrirApp(pkg){
-  const intentUrl =
-    `intent://#Intent;package=${pkg};scheme=freefire;` +
-    `S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+pkg)};end`;
-
-  // Cria <a> e clica — Chrome exige gesto do usuário para abrir apps
-  const a = document.createElement('a');
-  a.href = intentUrl;
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-}
-
-/* ============================================================
-   INJEÇÃO
-============================================================ */
-async function injetar(jogo){
-  if(!adbConectado){
-    log('Verificando conexão ADB...', 'warn');
-    try{
-      const res = await pingServidor();
-      if(res && res.adb === true){
-        adbConectado = true;
-        log('[SUCESSO] ADB ativo.', 'ok');
-      } else {
-        alert("Conecte via ADB Wi-Fi primeiro.");
-        return;
-      }
-    }catch(e){
-      alert("Servidor local offline. Rode o executável C++.");
-      return;
-    }
-  }
-
-  const fov = document.getElementById('fov-slider').value;
-  log(`Injetando em ${jogo}...`, 'warn');
-
-  const payload = { jogo, fov:Number(fov), tempoBoneco };
-
-  try{
-    const res = await apiFetch('/api/injetar', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify(payload)
-    });
-
-    if(res.status === 'ok'){
-      log('[SUCESSO] Injeção concluída!', 'ok');
-      const pkg = jogo === 'Free Fire' ? 'com.dts.freefireth' : 'com.dts.freefiremax';
-      abrirApp(pkg);
-    } else {
-      throw new Error(res.msg || 'erro desconhecido');
-    }
-  }catch(e){
-    log('[ERRO] ' + (e.message || 'Servidor C++ offline.'), 'err');
-  }
-}
-
-/* ============================================================
-   PWA INSTALL
-============================================================ */
+/* ===== PWA INSTALL ===== */
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e)=>{
   e.preventDefault();
@@ -434,9 +295,7 @@ document.getElementById('install-btn').addEventListener('click', async ()=>{
   document.getElementById('install-btn').style.display = 'none';
 });
 
-/* ============================================================
-   SERVICE WORKER (obrigatório para instalar como app)
-============================================================ */
+/* ===== SERVICE WORKER ===== */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js')
@@ -445,21 +304,13 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-/* ============================================================
-   INIT
-============================================================ */
+/* ===== INIT ===== */
 document.addEventListener('DOMContentLoaded', ()=>{
-  // Botão da key (onclick direto — mais confiável que inline)
   document.getElementById('btn-key').addEventListener('click', validarKey);
-
-  // Enter no input da key
   document.getElementById('key-input').addEventListener('keydown', (e)=>{
     if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
   });
-
-  // Limpa qualquer auth antiga e força tela de key
   try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
-
   document.getElementById('key-screen').classList.add('active');
   document.getElementById('main-screen').classList.remove('active');
 });
