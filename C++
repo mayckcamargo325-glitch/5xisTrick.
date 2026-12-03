@@ -11,11 +11,16 @@
 #include <cstdlib>
 #include <cstring>
 
+// ============================================================
+// CONFIG
+// ============================================================
 static const std::string KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
 static const std::string KEY_GERADOR    = "blatando tudo";
 static const std::string ARQUIVO_KEYS   = "keys.json";
 
-// ---------- normalização ----------
+// ============================================================
+// NORMALIZAÇÃO (case-insensitive, espaços/tabs)
+// ============================================================
 static std::string normalizar(const std::string& s){
     std::string o;
     bool espaco = false;
@@ -33,6 +38,9 @@ static std::string normalizar(const std::string& s){
     return o;
 }
 
+// ============================================================
+// JSON HELPERS
+// ============================================================
 static std::string json_get(const std::string& body, const std::string& chave){
     std::string tag = "\"" + chave + "\"";
     size_t p = body.find(tag);
@@ -69,6 +77,9 @@ static std::string gerar_segmento(){
     return s;
 }
 
+// ============================================================
+// STORAGE DE KEYS
+// ============================================================
 struct KeyReg {
     std::string key;
     int duracao_dias;
@@ -136,6 +147,9 @@ static bool key_expirada(const KeyReg& k){
     return agora_ms() > k.expira_ms;
 }
 
+// ============================================================
+// ROTAS
+// ============================================================
 static std::string validar_key(const std::string& key){
     if(key.empty())
         return "{\"status\":\"invalida\",\"msg\":\"key vazia\"}";
@@ -202,6 +216,34 @@ static std::string listar_keys(const std::string& auth){
     return out;
 }
 
+static std::string remover_key(const std::string& auth, const std::string& key){
+    if(normalizar(auth) != normalizar(KEY_GERADOR))
+        return "{\"status\":\"erro\",\"msg\":\"sem permissao\"}";
+    std::vector<KeyReg> lista = carregar_keys();
+    std::string alvo = normalizar(key);
+    std::vector<KeyReg> nova;
+    bool removeu = false;
+    for(const auto& k : lista){
+        if(normalizar(k.key) == alvo){ removeu = true; continue; }
+        nova.push_back(k);
+    }
+    if(!removeu)
+        return "{\"status\":\"erro\",\"msg\":\"key nao encontrada\"}";
+    salvar_keys(nova);
+    return "{\"status\":\"ok\",\"msg\":\"key removida\"}";
+}
+
+static std::string limpar_keys(const std::string& auth){
+    if(normalizar(auth) != normalizar(KEY_GERADOR))
+        return "{\"status\":\"erro\",\"msg\":\"sem permissao\"}";
+    std::vector<KeyReg> vazia;
+    salvar_keys(vazia);
+    return "{\"status\":\"ok\",\"msg\":\"todas as keys removidas\"}";
+}
+
+// ============================================================
+// GERA O lucroffz.json (config do cheat)
+// ============================================================
 static bool criar_json(const std::string& jogo, const std::string& pkg,
                        const std::string& ip, int porta, const std::string& arquivo){
     std::ofstream f(arquivo);
@@ -249,6 +291,9 @@ static std::string injetar(const std::string& jogo, const std::string& ip, int p
            "\"destino_manual\":\"" + json_escape(dst) + "\",\"pkg\":\"" + pkg + "\"}";
 }
 
+// ============================================================
+// SERVIDOR HTTP
+// ============================================================
 static void enviar(int fd, int code, const std::string& body){
     std::string status = (code == 200) ? "200 OK" : (code == 204) ? "204 No Content" : "404 Not Found";
     std::string resp =
@@ -326,6 +371,15 @@ int main(){
         else if(req.find("POST /api/listar-keys") != std::string::npos){
             std::string auth = json_get(body, "auth");
             enviar(fd, 200, listar_keys(auth));
+        }
+        else if(req.find("POST /api/remover-key") != std::string::npos){
+            std::string auth = json_get(body, "auth");
+            std::string key  = json_get(body, "key");
+            enviar(fd, 200, remover_key(auth, key));
+        }
+        else if(req.find("POST /api/limpar-keys") != std::string::npos){
+            std::string auth = json_get(body, "auth");
+            enviar(fd, 200, limpar_keys(auth));
         }
         else if(req.find("POST /api/injetar") != std::string::npos){
             std::string jogo  = json_get(body, "jogo");
