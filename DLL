@@ -1,11 +1,9 @@
 #include <windows.h>
-#include <fstream>
 #include <thread>
 
 void AplicarMods() {
     Sleep(2000);
-    // Lógica real da DLL (ler/gravar memória do jogo)
-    // Exemplo: resolver offsets, escrever flags de FOV, boneco lento, etc.
+    // Lógica real da DLL
 }
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
