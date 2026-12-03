@@ -7,14 +7,20 @@
 <meta name="theme-color" content="#0F0F0F">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;--text-main:#FFF;--text-muted:#7a7a85;--border-color:#2a2a35;--success:#30D158;--danger:#F40009}
+:root{
+  --primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;
+  --text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;
+  --success:#30D158;--danger:#F40009;
+}
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:radial-gradient(circle at top,#1a0b2e 0%,var(--bg-main) 70%);color:var(--text-main);display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
 .app-container{width:100%;max-width:480px;position:relative;min-height:100vh}
+
 .screen{display:none;animation:fadeIn .3s ease}
 .screen.active{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
+/* KEY SCREEN */
 #key-screen{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;background-image:linear-gradient(rgba(10,10,12,.85),rgba(10,10,12,.97)),url('https://i.pinimg.com/736x/28/15/22/281522a19e47a321c38c6a3b2c4a4b47.jpg');background-size:cover;background-position:center}
 .key-card{background:rgba(18,18,22,.9);border:1px solid var(--border-color);border-radius:24px;padding:30px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.8);backdrop-filter:blur(10px)}
 .key-icon{font-size:40px;margin-bottom:15px;color:var(--primary);text-shadow:0 0 15px rgba(180,50,255,.5)}
@@ -26,134 +32,211 @@ body{background:radial-gradient(circle at top,#1a0b2e 0%,var(--bg-main) 70%);col
 .key-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 4px 15px rgba(180,50,255,.3);transition:.2s}
 .key-btn:active{transform:scale(.96)}
 .key-error{color:var(--danger);font-size:13px;margin-bottom:10px;display:none;font-weight:bold}
-.key-hint{font-size:11px;color:var(--text-muted);margin-top:12px}
+.key-hint{font-size:11px;color:var(--text-muted);margin-top:12px;word-break:break-all}
 
+/* MAIN */
 header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--bg-header);border-bottom:1px solid var(--border-color)}
 .logo{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
 .logo-icon{color:var(--primary);font-size:24px}
 .panel-layout{display:flex;height:calc(100vh - 70px)}
-.sidebar{width:80px;background:var(--bg-header);border-right:1px solid var(--border-color);display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:15px}
+.sidebar{width:80px;background:var(--bg-header);border-right:1px solid var(--border-color);display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:15px;flex-shrink:0}
 .side-btn{width:50px;height:50px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;justify-content:center;align-items:center;font-size:22px;cursor:pointer;color:var(--text-muted);transition:.2s}
 .side-btn.active{background:rgba(180,50,255,.15);border-color:var(--primary);color:var(--primary);box-shadow:0 0 10px rgba(180,50,255,.2)}
 .content-area{flex:1;padding:20px;overflow-y:auto}
-.tab-content{display:none}.tab-content.active{display:block;animation:fadeIn .3s}
+.tab-content{display:none}
+.tab-content.active{display:block;animation:fadeIn .3s}
 .header-title{display:flex;align-items:center;gap:15px;margin-bottom:25px}
 .header-icon{font-size:24px;color:var(--primary)}
 .header-text h2{font-size:20px;color:var(--primary);font-weight:800;text-transform:uppercase}
 .header-text p{font-size:12px;color:var(--text-muted)}
+
 .option-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;transition:.2s}
 .option-card.active{border-color:var(--primary);background:rgba(180,50,255,.05)}
 .option-info h3{font-size:14px;font-weight:700;margin-bottom:4px;text-transform:uppercase}
 .option-info p{font-size:11px;color:var(--text-muted)}
+
 .toggle{width:44px;height:24px;background:#333;border-radius:12px;position:relative;cursor:pointer;transition:.3s;flex-shrink:0}
 .toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.3s}
 .toggle.active{background:var(--primary)}
 .toggle.active::after{left:22px}
-.slider-container{margin-top:15px}
+
+.slider-container{margin-top:15px;width:100%}
 .slider-header{display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;font-weight:bold}
 input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(--border-color);border-radius:3px;outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer;box-shadow:0 0 10px var(--primary)}
+
 .btn-inject{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-bottom:10px;box-shadow:0 4px 15px rgba(180,50,255,.2)}
 .btn-inject:active{transform:scale(.98)}
 .btn-shizuku{background:transparent;border:1px solid var(--success);color:var(--success)}
+
 .console-box{background:#050505;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-family:monospace;font-size:10px;color:#888;height:150px;overflow-y:auto;margin-top:15px}
 .console-line{margin-bottom:4px}
 .console-line .time{color:#555}
 .console-line .tag{color:var(--primary);font-weight:bold}
-.radio-select{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-color);display:flex;justify-content:center;align-items:center}
+
+.radio-select{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-color);display:flex;justify-content:center;align-items:center;flex-shrink:0}
 .option-card.active .radio-select{border-color:var(--primary)}
 .option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
+
+.note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px}
 </style>
 </head>
 <body>
 <div class="app-container">
 
+  <!-- ===== TELA DE KEY ===== -->
   <div id="key-screen" class="screen active">
     <div class="key-card">
       <div class="key-icon">🔑</div>
       <div class="key-title">LucroFFZ Acesso</div>
       <div class="key-error" id="key-error">Key incorreta.</div>
-      <input type="text" id="key-input" class="key-input" placeholder="Digite sua Key"
-             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-             onkeydown="if(event.key==='Enter')validarKey()">
-      <button class="key-btn" onclick="validarKey()">Desbloquear</button>
+      <input type="text" id="key-input" class="key-input"
+             placeholder="Digite sua Key"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <button type="button" class="key-btn" onclick="validarKey()">Desbloquear</button>
       <div class="key-hint" id="key-hint"></div>
     </div>
   </div>
 
+  <!-- ===== APP ===== -->
   <div id="main-screen" class="screen">
-    <header><div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div></header>
+    <header>
+      <div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div>
+    </header>
+
     <div class="panel-layout">
       <aside class="sidebar">
-        <div class="side-btn active" onclick="mudarAba(this,'tab-aimbot')">◎</div>
-        <div class="side-btn" onclick="mudarAba(this,'tab-otimizacao')">🛡️</div>
-        <div class="side-btn" onclick="mudarAba(this,'tab-boneco')">🧍</div>
-        <div class="side-btn" onclick="mudarAba(this,'tab-injector')">💉</div>
+        <div class="side-btn active" data-tab="tab-aimbot"      onclick="mudarAba(this)">◎</div>
+        <div class="side-btn"        data-tab="tab-otimizacao"  onclick="mudarAba(this)">🛡️</div>
+        <div class="side-btn"        data-tab="tab-boneco"      onclick="mudarAba(this)">🧍</div>
+        <div class="side-btn"        data-tab="tab-injector"    onclick="mudarAba(this)">💉</div>
       </aside>
+
       <main class="content-area">
+
+        <!-- ABA AIMBOT -->
         <div id="tab-aimbot" class="tab-content active">
-          <div class="header-title"><div class="header-icon">◎</div><div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>AIMBOT LEGIT</h3><p>assistência de mira suave</p></div><div class="toggle"></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div><div class="toggle"></div></div>
+          <div class="header-title">
+            <div class="header-icon">◎</div>
+            <div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div>
+          </div>
+          <div class="option-card" data-key="aimbot_legit" onclick="toggleCard(this)">
+            <div class="option-info"><h3>AIMBOT LEGIT</h3><p>assistência de mira suave</p></div>
+            <div class="toggle"></div>
+          </div>
+          <div class="option-card" data-key="precisao" onclick="toggleCard(this)">
+            <div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div>
+            <div class="toggle"></div>
+          </div>
+          <div class="option-card" data-key="recuo" onclick="toggleCard(this)">
+            <div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div>
+            <div class="toggle"></div>
+          </div>
           <div class="option-card" style="flex-direction:column;align-items:stretch;">
             <div class="slider-container">
               <div class="slider-header"><span>FOV</span><span id="fov-value">0</span></div>
-              <input type="range" id="fov-slider" min="0" max="100" value="0" oninput="document.getElementById('fov-value').innerText=this.value">
+              <input type="range" id="fov-slider" min="0" max="100" value="0"
+                     oninput="document.getElementById('fov-value').innerText=this.value;salvarConfig()">
             </div>
           </div>
         </div>
 
+        <!-- ABA OTIMIZAÇÃO -->
         <div id="tab-otimizacao" class="tab-content">
-          <div class="header-title"><div class="header-icon">⚡</div><div class="header-text"><h2>OTIMIZAÇÃO</h2><p>Otimizações gerais</p></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>OTIMIZAÇÃO</h3><p>ajuste visual de desempenho</p></div><div class="toggle"></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>CLEAR GRAPHICS</h3><p>configuração demonstrativa</p></div><div class="toggle"></div></div>
-          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>FORÇAR 120 FPS</h3><p>indicador visual de taxa</p></div><div class="toggle"></div></div>
-        </div>
-
-        <div id="tab-boneco" class="tab-content">
-          <div class="header-title"><div class="header-icon">🧍</div><div class="header-text"><h2>BONECO LENTO</h2><p>Ajuste a velocidade</p></div></div>
-          <div class="option-card" onclick="selecionarTempo(this,'1.2')"><div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div><div class="radio-select"></div></div>
-          <div class="option-card" onclick="selecionarTempo(this,'1.9')"><div class="option-info"><h3>Médio 1,9s</h3><p>delay perfeito</p></div><div class="radio-select"></div></div>
-          <div class="option-card" onclick="selecionarTempo(this,'2.3')"><div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div><div class="radio-select"></div></div>
-        </div>
-
-        <div id="tab-injector" class="tab-content">
-          <div class="header-title"><div class="header-icon">💉</div><div class="header-text"><h2>INJECTOR</h2><p>Sistema de injeção</p></div></div>
-          <button class="btn-inject btn-shizuku" onclick="pedirShizuku()">🛡️ Permitir via Shizuku</button>
-          <button class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
-          <button class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
-          <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;">
-            ⚠️ O Shizuku é obrigatório para injetar.
+          <div class="header-title">
+            <div class="header-icon">⚡</div>
+            <div class="header-text"><h2>OTIMIZAÇÃO</h2><p>Otimizações gerais</p></div>
           </div>
+          <div class="option-card" data-key="otimizacao" onclick="toggleCard(this)">
+            <div class="option-info"><h3>OTIMIZAÇÃO</h3><p>ajuste visual de desempenho</p></div>
+            <div class="toggle"></div>
+          </div>
+          <div class="option-card" data-key="clear_graphics" onclick="toggleCard(this)">
+            <div class="option-info"><h3>CLEAR GRAPHICS</h3><p>configuração demonstrativa</p></div>
+            <div class="toggle"></div>
+          </div>
+          <div class="option-card" data-key="fps_120" onclick="toggleCard(this)">
+            <div class="option-info"><h3>FORÇAR 120 FPS</h3><p>indicador visual de taxa</p></div>
+            <div class="toggle"></div>
+          </div>
+        </div>
+
+        <!-- ABA BONECO -->
+        <div id="tab-boneco" class="tab-content">
+          <div class="header-title">
+            <div class="header-icon">🧍</div>
+            <div class="header-text"><h2>BONECO LENTO</h2><p>Ajuste a velocidade</p></div>
+          </div>
+          <div class="option-card" data-tempo="1.2" onclick="selecionarTempo(this,'1.2')">
+            <div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div>
+            <div class="radio-select"></div>
+          </div>
+          <div class="option-card active" data-tempo="1.9" onclick="selecionarTempo(this,'1.9')">
+            <div class="option-info"><h3>Médio 1,9s</h3><p>delay perfeito</p></div>
+            <div class="radio-select"></div>
+          </div>
+          <div class="option-card" data-tempo="2.3" onclick="selecionarTempo(this,'2.3')">
+            <div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div>
+            <div class="radio-select"></div>
+          </div>
+        </div>
+
+        <!-- ABA INJECTOR -->
+        <div id="tab-injector" class="tab-content">
+          <div class="header-title">
+            <div class="header-icon">💉</div>
+            <div class="header-text"><h2>INJECTOR</h2><p>Sistema de injeção</p></div>
+          </div>
+          <button type="button" class="btn-inject btn-shizuku" onclick="pedirShizuku()">🛡️ Permitir via Shizuku</button>
+          <button type="button" class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
+          <button type="button" class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
+          <div class="note">⚠️ O Shizuku é obrigatório para injetar.</div>
           <div class="console-box" id="console">
             <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div>
           </div>
         </div>
+
       </main>
     </div>
   </div>
 </div>
 
 <script>
-// ===== KEY =====
+/* ============================================================
+   CONFIG
+============================================================ */
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
-const STORAGE_KEY = 'lucroffz_auth';
+const STORAGE_AUTH   = 'lucroffz_auth';
+const STORAGE_CFG    = 'lucroffz_cfg';
 
-(function checkAuth(){
-  if(localStorage.getItem(STORAGE_KEY) === 'true'){
-    document.getElementById('key-screen').classList.remove('active');
-    document.getElementById('main-screen').classList.add('active');
-  }
-})();
+let shizukuAutorizado = false;
+let tempoBoneco = "1.9";
+let checandoShizuku = false;
 
-function log(msg, ok){
+/* ============================================================
+   LOG HELPER
+============================================================ */
+function log(msg, tipo){
   const box = document.getElementById('console');
   if(!box) return;
   const t = new Date().toLocaleTimeString('pt-BR');
-  const color = ok === true ? 'color: var(--success)' : ok === false ? 'color: var(--danger)' : '';
-  box.innerHTML += `<div class="console-line"><span class="time">[${t}]</span> <span class="tag" style="${color}">${msg}</span></div>`;
+  let color = '';
+  if(tipo === 'ok')   color = 'color:var(--success);';
+  if(tipo === 'err')  color = 'color:var(--danger);';
+  if(tipo === 'warn') color = 'color:#ffb020;';
+  box.insertAdjacentHTML('beforeend',
+    `<div class="console-line"><span class="time">[${t}]</span> <span class="tag" style="${color}">${msg}</span></div>`);
   box.scrollTop = box.scrollHeight;
+}
+
+/* ============================================================
+   SISTEMA DE KEY
+============================================================ */
+function limparKey(s){
+  // remove zero-width, espaços e normaliza
+  return (s || '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .trim();
 }
 
 function validarKey(){
@@ -161,94 +244,196 @@ function validarKey(){
   const errEl   = document.getElementById('key-error');
   const hintEl  = document.getElementById('key-hint');
 
-  // trim + remove acentos invisíveis/zero-width
-  let valor = (inputEl.value || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+  const valor = limparKey(inputEl.value);
 
   if(!valor){
     errEl.textContent = 'Digite uma key.';
     errEl.style.display = 'block';
-    inputEl.classList.add('err');
+    inputEl.classList.remove('ok'); inputEl.classList.add('err');
     return;
   }
 
-  // compara tolerante a maiúsc/minúsc (evita erro de teclado mobile)
-  if(valor.toLowerCase() === KEY_PERMANENTE.toLowerCase()){
-    localStorage.setItem(STORAGE_KEY, 'true');
-    inputEl.classList.remove('err');
-    inputEl.classList.add('ok');
+  const ok = valor.toLowerCase() === KEY_PERMANENTE.toLowerCase();
+
+  if(ok){
+    localStorage.setItem(STORAGE_AUTH, 'true');
+    inputEl.classList.remove('err'); inputEl.classList.add('ok');
     errEl.style.display = 'none';
+    hintEl.textContent = '';
     setTimeout(()=>{
       document.getElementById('key-screen').classList.remove('active');
       document.getElementById('main-screen').classList.add('active');
-    }, 300);
+      inicializar();
+    }, 250);
   } else {
     errEl.textContent = 'Key incorreta.';
     errEl.style.display = 'block';
-    inputEl.classList.remove('ok');
-    inputEl.classList.add('err');
-    hintEl.textContent = `Recebido: "${valor}" (${valor.length} chars)`;
-    setTimeout(()=>inputEl.classList.remove('err'), 2000);
+    inputEl.classList.remove('ok'); inputEl.classList.add('err');
+    hintEl.textContent = `Recebido: "${valor}" (${valor.length} caracteres)`;
+    setTimeout(()=>inputEl.classList.remove('err'), 1800);
   }
 }
 
-// ===== NAV =====
-let shizukuAutorizado = false;
-let tempoBoneco = "1.9";
+// Enter no input dispara validação
+document.addEventListener('DOMContentLoaded', ()=>{
+  const ki = document.getElementById('key-input');
+  if(ki){
+    ki.addEventListener('keydown', e=>{
+      if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
+    });
+  }
+  // se já autenticado
+  if(localStorage.getItem(STORAGE_AUTH) === 'true'){
+    document.getElementById('key-screen').classList.remove('active');
+    document.getElementById('main-screen').classList.add('active');
+  }
+  inicializar();
+});
 
-function mudarAba(btn, tabId){
+/* ============================================================
+   NAVEGAÇÃO
+============================================================ */
+function mudarAba(btn){
   document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
-  document.getElementById(tabId).classList.add('active');
+  const target = document.getElementById(btn.dataset.tab);
+  if(target) target.classList.add('active');
 }
+
+/* ============================================================
+   TOGGLES + PERSISTÊNCIA
+============================================================ */
 function toggleCard(card){
   card.classList.toggle('active');
   const t = card.querySelector('.toggle');
   if(t) t.classList.toggle('active');
+  salvarConfig();
 }
+
 function selecionarTempo(card, tempo){
   document.querySelectorAll('#tab-boneco .option-card').forEach(c=>c.classList.remove('active'));
   card.classList.add('active');
   tempoBoneco = tempo;
+  salvarConfig();
 }
 
-// ===== SHIZUKU =====
-// IMPORTANTE: um site/PWA NÃO consegue solicitar permissão AIDL do Shizuku.
-// O máximo possível é abrir o Shizuku Manager para o usuário autorizar manualmente
-// e, depois, o servidor C++ local (rodando com permissão de shell) executa a injeção.
-function pedirShizuku(){
-  log('Abrindo Shizuku Manager...');
-  // Intent correto: abrir o app do Shizuku (não existe "action.PERMISSION_REQUEST" no navegador)
-  const intent = 'intent://#Intent;package=moe.shizuku.privileged.api;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dmoe.shizuku.privileged.api;end';
-  try { window.location.href = intent; } catch(e){}
+function salvarConfig(){
+  const cfg = { toggles:{}, fov:0, tempo:tempoBoneco };
+  document.querySelectorAll('.option-card[data-key]').forEach(c=>{
+    cfg.toggles[c.dataset.key] = c.classList.contains('active');
+  });
+  const fov = document.getElementById('fov-slider');
+  if(fov) cfg.fov = Number(fov.value);
+  localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+}
 
+function carregarConfig(){
+  try{
+    const raw = localStorage.getItem(STORAGE_CFG);
+    if(!raw) return;
+    const cfg = JSON.parse(raw);
+    if(cfg.toggles){
+      Object.entries(cfg.toggles).forEach(([k, v])=>{
+        const el = document.querySelector(`.option-card[data-key="${k}"]`);
+        if(!el) return;
+        el.classList.toggle('active', !!v);
+        const t = el.querySelector('.toggle');
+        if(t) t.classList.toggle('active', !!v);
+      });
+    }
+    if(cfg.tempo){
+      tempoBoneco = cfg.tempo;
+      document.querySelectorAll('#tab-boneco .option-card').forEach(c=>{
+        c.classList.toggle('active', c.dataset.tempo === cfg.tempo);
+      });
+    }
+    if(typeof cfg.fov === 'number'){
+      const fov = document.getElementById('fov-slider');
+      const lbl = document.getElementById('fov-value');
+      if(fov) fov.value = cfg.fov;
+      if(lbl) lbl.innerText = cfg.fov;
+    }
+  }catch(e){ console.warn('cfg', e); }
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+function inicializar(){
+  carregarConfig();
+}
+
+/* ============================================================
+   SHIZUKU
+============================================================ */
+function pingServidor(){
+  return fetch('http://127.0.0.1:5050/api/ping', {cache:'no-store'})
+    .then(r=>r.json());
+}
+
+function pedirShizuku(){
+  log('Abrindo Shizuku Manager...', 'warn');
+
+  // 1) Tenta abrir o Shizuku Manager
+  const intentShizuku =
+    'intent://#Intent;package=moe.shizuku.privileged.api;' +
+    'action=android.intent.action.MAIN;' +
+    'category=android.intent.category.LAUNCHER;' +
+    'S.browser_fallback_url=' +
+    encodeURIComponent('https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api') +
+    ';end';
+
+  try { window.location.href = intentShizuku; } catch(e){}
+
+  // 2) Depois de voltar, tenta pingar o servidor local
+  if(checandoShizuku) return;
+  checandoShizuku = true;
   setTimeout(()=>{
-    // Depois que o usuário volta do Shizuku, teste se o servidor C++ já está autorizado
-    fetch('http://127.0.0.1:5050/api/ping', {method:'GET'})
-      .then(r=>r.json())
+    pingServidor()
       .then(res=>{
-        if(res.status === 'ok' && res.shizuku === true){
+        if(res && res.shizuku === true){
           shizukuAutorizado = true;
-          log('[SUCESSO] Shizuku autorizado!', true);
+          log('[SUCESSO] Shizuku autorizado.', 'ok');
+        } else if(res && res.status === 'ok'){
+          log('[AVISO] Servidor OK, mas Shizuku não autorizado.', 'warn');
         } else {
-          log('[AVISO] Servidor ativo, mas Shizuku não autorizado.', false);
+          log('[AVISO] Resposta inesperada do servidor.', 'warn');
         }
       })
       .catch(()=>{
-        log('[AVISO] Servidor local offline — rode o executável C++ primeiro.', false);
-      });
+        log('[ERRO] Servidor local offline. Rode o executável C++.', 'err');
+      })
+      .finally(()=>{ checandoShizuku = false; });
   }, 3000);
 }
 
-// ===== INJEÇÃO =====
+/* ============================================================
+   INJEÇÃO
+============================================================ */
 async function injetar(jogo){
   if(!shizukuAutorizado){
-    alert("Autorize o Shizuku primeiro (rode o servidor local também).");
-    return;
+    // tenta verificar de novo antes de bloquear
+    log('Verificando Shizuku...', 'warn');
+    try{
+      const res = await pingServidor();
+      if(res && res.shizuku === true){
+        shizukuAutorizado = true;
+        log('[SUCESSO] Shizuku autorizado.', 'ok');
+      } else {
+        alert("Autorize o Shizuku primeiro.");
+        return;
+      }
+    }catch(e){
+      alert("Servidor local offline. Rode o executável C++.");
+      return;
+    }
   }
+
   const fov = document.getElementById('fov-slider').value;
-  log(`Injetando em ${jogo}...`);
-  const payload = { jogo, fov, tempoBoneco };
+  log(`Injetando em ${jogo}...`, 'warn');
+
+  const payload = { jogo, fov:Number(fov), tempoBoneco };
 
   try{
     const response = await fetch('http://127.0.0.1:5050/api/injetar', {
@@ -258,12 +443,16 @@ async function injetar(jogo){
     });
     const res = await response.json();
     if(res.status === 'ok'){
-      log('[SUCESSO] DLL injetada!', true);
+      log('[SUCESSO] DLL injetada!', 'ok');
       const pkg = jogo === 'Free Fire' ? 'com.dts.freefireth' : 'com.dts.freefiremax';
-      window.location.href = `intent://#Intent;package=${pkg};scheme=freefire;S.browser_fallback_url=https://play.google.com/store/apps/details?id=${pkg};end`;
-    } else throw new Error(res.msg || 'erro');
-  } catch(e){
-    log('[ERRO] ' + (e.message||'Servidor C++ offline.'), false);
+      window.location.href =
+        `intent://#Intent;package=${pkg};scheme=freefire;` +
+        `S.browser_fallback_url=https://play.google.com/store/apps/details?id=${pkg};end`;
+    } else {
+      throw new Error(res.msg || 'erro desconhecido');
+    }
+  }catch(e){
+    log('[ERRO] ' + (e.message || 'Servidor C++ offline.'), 'err');
   }
 }
 </script>
