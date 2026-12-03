@@ -30,8 +30,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 .logo{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
 .logo-icon{color:var(--primary);font-size:24px}
 .panel-layout{display:flex;height:calc(100vh - 70px)}
-.sidebar{width:80px;background:var(--bg-header);border-right:1px solid var(--border-color);display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:15px;flex-shrink:0}
-.side-btn{width:50px;height:50px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;justify-content:center;align-items:center;font-size:22px;cursor:pointer;color:var(--text-muted)}
+.sidebar{width:80px;background:var(--bg-header);border-right:1px solid var(--border-color);display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:15px;flex-shrink:0;overflow-y:auto}
+.side-btn{width:50px;height:50px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;justify-content:center;align-items:center;font-size:22px;cursor:pointer;color:var(--text-muted);flex-shrink:0}
 .side-btn.active{background:rgba(180,50,255,.15);border-color:var(--primary);color:var(--primary);box-shadow:0 0 10px rgba(180,50,255,.2)}
 .content-area{flex:1;padding:20px;overflow-y:auto}
 .tab-content{display:none}
@@ -64,6 +64,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
 .note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;line-height:1.5}
 #install-btn{position:fixed;bottom:20px;right:20px;background:var(--primary);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(180,50,255,.5);cursor:pointer;display:none;z-index:9999}
+.weapon-page{display:none;margin-top:15px;background:rgba(180,50,255,.05);border:1px solid var(--primary);border-radius:16px;padding:16px;animation:fadeIn .3s}
+.weapon-page.active{display:block}
+.weapon-page h3{font-size:16px;color:var(--primary);margin-bottom:12px;text-transform:uppercase}
+.weapon-attr{background:var(--bg-main);border:1px solid var(--border-color);border-radius:10px;padding:12px;margin-bottom:8px;font-size:13px;display:flex;align-items:center;gap:8px}
+.weapon-attr span{color:var(--success);font-weight:800}
+.weapon-close{background:transparent;border:1px solid var(--border-color);color:var(--text-muted);padding:8px 16px;border-radius:10px;font-size:12px;cursor:pointer;margin-top:8px}
 </style>
 </head>
 <body>
@@ -90,6 +96,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
         <div class="side-btn active" data-tab="tab-aimbot"     onclick="mudarAba(this)">◎</div>
         <div class="side-btn"        data-tab="tab-otimizacao" onclick="mudarAba(this)">🛡️</div>
         <div class="side-btn"        data-tab="tab-boneco"     onclick="mudarAba(this)">🧍</div>
+        <div class="side-btn"        data-tab="tab-arma"       onclick="mudarAba(this)">🎯</div>
         <div class="side-btn"        data-tab="tab-injector"   onclick="mudarAba(this)">💉</div>
       </aside>
       <main class="content-area">
@@ -97,7 +104,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
         <!-- AIMBOT -->
         <div id="tab-aimbot" class="tab-content active">
           <div class="header-title"><div class="header-icon">◎</div><div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div></div>
-          <div class="option-card" data-key="aimbot" onclick="toggleCard(this)"><div class="option-info"><h3>AIMBOT LEGIT</h3><p>assistência de mira suave</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-key="precision" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISION</h3><p>a mira não passa da cabeça do adversário</p></div><div class="toggle"></div></div>
           <div class="option-card" data-key="precisao" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div><div class="toggle"></div></div>
           <div class="option-card" data-key="diminuir_recuo" onclick="toggleCard(this)"><div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div><div class="toggle"></div></div>
           <div class="option-card" style="flex-direction:column;align-items:stretch;">
@@ -122,6 +129,52 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
           <div class="option-card" data-tempo="1.2" onclick="selecionarTempo(this,'1.2')"><div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div><div class="radio-select"></div></div>
           <div class="option-card active" data-tempo="1.9" onclick="selecionarTempo(this,'1.9')"><div class="option-info"><h3>Médio 1,9s</h3><p>delay perfeito</p></div><div class="radio-select"></div></div>
           <div class="option-card" data-tempo="2.3" onclick="selecionarTempo(this,'2.3')"><div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div><div class="radio-select"></div></div>
+        </div>
+
+        <!-- ARMA -->
+        <div id="tab-arma" class="tab-content">
+          <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>ARMA</h2><p>Atributos por arma</p></div></div>
+
+          <div class="option-card" data-weapon="UMP" onclick="selecionarArma('UMP')">
+            <div class="option-info"><h3>UMP</h3><p>+2 disparo • +1 precisão</p></div>
+            <div class="radio-select"></div>
+          </div>
+          <div class="option-card" data-weapon="XM8" onclick="selecionarArma('XM8')">
+            <div class="option-info"><h3>XM8</h3><p>+1 disparo • +1 precisão</p></div>
+            <div class="radio-select"></div>
+          </div>
+          <div class="option-card" data-weapon="DESERT" onclick="selecionarArma('DESERT')">
+            <div class="option-info"><h3>DESERT</h3><p>+1 precisão</p></div>
+            <div class="radio-select"></div>
+          </div>
+          <div class="option-card" data-weapon="MINI_UZI" onclick="selecionarArma('MINI_UZI')">
+            <div class="option-info"><h3>MINI UZI</h3><p>+1 velocidade de movimento</p></div>
+            <div class="radio-select"></div>
+          </div>
+
+          <!-- MINI PÁGINAS -->
+          <div id="page-UMP" class="weapon-page">
+            <h3>UMP — Atributos</h3>
+            <div class="weapon-attr">🔥 <span>+2</span> velocidade de disparo</div>
+            <div class="weapon-attr">🎯 <span>+1</span> precisão</div>
+            <button class="weapon-close" onclick="fecharArma()">Fechar</button>
+          </div>
+          <div id="page-XM8" class="weapon-page">
+            <h3>XM8 — Atributos</h3>
+            <div class="weapon-attr">🔥 <span>+1</span> velocidade de disparo</div>
+            <div class="weapon-attr">🎯 <span>+1</span> precisão</div>
+            <button class="weapon-close" onclick="fecharArma()">Fechar</button>
+          </div>
+          <div id="page-DESERT" class="weapon-page">
+            <h3>DESERT — Atributos</h3>
+            <div class="weapon-attr">🎯 <span>+1</span> precisão</div>
+            <button class="weapon-close" onclick="fecharArma()">Fechar</button>
+          </div>
+          <div id="page-MINI_UZI" class="weapon-page">
+            <h3>MINI UZI — Atributos</h3>
+            <div class="weapon-attr">🏃 <span>+1</span> velocidade de movimento</div>
+            <button class="weapon-close" onclick="fecharArma()">Fechar</button>
+          </div>
         </div>
 
         <!-- INJECTOR -->
@@ -154,7 +207,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <script>
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
 let tempoBoneco = "1.9";
-let ultimoJSON  = null;
+let armaSelecionada = null;
+let ultimoJSON = null;
+
+const ARMAS = {
+  UMP:      { nome:"UMP",      atributos:[{icon:"🔥", label:"velocidade de disparo", valor:2},{icon:"🎯", label:"precisão", valor:1}] },
+  XM8:      { nome:"XM8",      atributos:[{icon:"🔥", label:"velocidade de disparo", valor:1},{icon:"🎯", label:"precisão", valor:1}] },
+  DESERT:   { nome:"DESERT",   atributos:[{icon:"🎯", label:"precisão", valor:1}] },
+  MINI_UZI: { nome:"MINI UZI", atributos:[{icon:"🏃", label:"velocidade de movimento", valor:1}] }
+};
 
 function log(msg, tipo){
   const box = document.getElementById('console');
@@ -202,18 +263,33 @@ function mudarAba(btn){
   const target = document.getElementById(btn.dataset.tab);
   if(target) target.classList.add('active');
 }
+
 function toggleCard(card){
   card.classList.toggle('active');
   const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active');
 }
+
 function selecionarTempo(card, tempo){
   document.querySelectorAll('#tab-boneco .option-card').forEach(c=>c.classList.remove('active'));
   card.classList.add('active'); tempoBoneco = tempo;
 }
 
-/* ============================================================
-   CONFIG → JSON
-============================================================ */
+/* ===== ARMA ===== */
+function selecionarArma(arma){
+  armaSelecionada = arma;
+  document.querySelectorAll('#tab-arma .option-card').forEach(c=>{
+    c.classList.toggle('active', c.dataset.weapon === arma);
+  });
+  document.querySelectorAll('.weapon-page').forEach(p=>p.classList.remove('active'));
+  const page = document.getElementById('page-' + arma);
+  if(page) page.classList.add('active');
+  log(`Arma selecionada: ${ARMAS[arma].nome}`, 'ok');
+}
+function fecharArma(){
+  document.querySelectorAll('.weapon-page').forEach(p=>p.classList.remove('active'));
+}
+
+/* ===== CONFIG → JSON ===== */
 function coletarConfig(jogo){
   const pkg = jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth';
   const cfg = {
@@ -226,7 +302,7 @@ function coletarConfig(jogo){
       pasta:   `/data/data/${pkg}/files`
     },
     config: {
-      aimbot: false,
+      precision: false,
       precisao: false,
       diminuir_recuo: false,
       fov: Number(document.getElementById('fov-slider').value),
@@ -235,6 +311,10 @@ function coletarConfig(jogo){
       clear_graphics: false,
       fps_120: false
     },
+    arma: armaSelecionada ? {
+      nome: ARMAS[armaSelecionada].nome,
+      atributos: ARMAS[armaSelecionada].atributos
+    } : null,
     timestamp: Math.floor(Date.now()/1000)
   };
   document.querySelectorAll('#tab-aimbot .option-card[data-key]').forEach(c=>{
@@ -269,9 +349,6 @@ function baixarJSON(){
   log('[DOWNLOAD] lucroffz.json baixado.', 'ok');
 }
 
-/* ============================================================
-   ABRIR JOGO VIA INTENT (gesto do usuário)
-============================================================ */
 function abrirJogo(pkg){
   const intentUrl =
     `intent://#Intent;package=${pkg};scheme=freefire;` +
@@ -284,16 +361,12 @@ function abrirJogo(pkg){
   document.body.removeChild(a);
 }
 
-/* ============================================================
-   INJETAR = gerar JSON + baixar + abrir jogo
-============================================================ */
 function injetar(jogo){
   const cfg = gerarJSON(jogo);
   log(`JSON gerado para ${jogo} (${cfg.package}).`, 'ok');
   log('[PATH] ' + cfg.local.arquivo, 'warn');
-
+  if(cfg.arma) log('[ARMA] ' + cfg.arma.nome, 'ok');
   baixarJSON();
-
   setTimeout(()=>{
     log(`Abrindo ${jogo}...`, 'ok');
     abrirJogo(cfg.package);
