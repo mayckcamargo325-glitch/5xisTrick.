@@ -1,4 +1,4 @@
-const CACHE = 'lucroffz-v3';
+const CACHE = 'lucroffz-v4';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
@@ -14,18 +14,22 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-self.addEventListener('fetch', (e) => {
-  const url = new URL(e.request.url);
-  // Nunca cacheia API local do servidor C++
-  if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return;
+// Handler de fetch obrigatório para o Chrome Android considerar instalável
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
 
-  e.respondWith(
-    fetch(e.request)
+  // Nunca cacheia a API local (127.0.0.1 / localhost)
+  if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') {
+    return; // deixa o browser fazer a requisição normal
+  }
+
+  event.respondWith(
+    fetch(event.request)
       .then((r) => {
         const copy = r.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+        caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
         return r;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(event.request))
   );
 });
