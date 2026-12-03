@@ -10,8 +10,7 @@ static std::string g_json_path;
 static std::string ler_arquivo(const std::string& path){
     std::ifstream f(path);
     if(!f.is_open()) return "";
-    std::stringstream ss;
-    ss << f.rdbuf();
+    std::stringstream ss; ss << f.rdbuf();
     return ss.str();
 }
 
@@ -63,8 +62,6 @@ static void AplicarMods(){
     double fov    = json_num(json, "fov", 0.0);
     double boneco = json_num(json, "boneco_lento", 1.9);
 
-    // ---------- aplicação real ----------
-    // Aqui entram os offsets do jogo. Esqueleto pronto:
     if(aimbot)   { /* escrever flag de aimbot */ }
     if(precisao) { /* ajustar precisão */ }
     if(recuo)    { /* zerar recuo */ }
