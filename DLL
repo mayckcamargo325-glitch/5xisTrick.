@@ -7,6 +7,9 @@
 
 static std::string g_json_path;
 
+// ============================================================
+// HELPERS
+// ============================================================
 static std::string ler_arquivo(const std::string& path){
     std::ifstream f(path);
     if(!f.is_open()) return "";
@@ -38,10 +41,47 @@ static double json_num(const std::string& j, const std::string& chave, double de
     try { return std::stod(j.substr(p, end - p)); } catch(...) { return def; }
 }
 
+static std::string json_str(const std::string& j, const std::string& chave, const std::string& def){
+    std::string tag = "\"" + chave + "\"";
+    size_t p = j.find(tag);
+    if(p == std::string::npos) return def;
+    p = j.find(':', p + tag.size());
+    if(p == std::string::npos) return def;
+    p++;
+    while(p < j.size() && (j[p]==' '||j[p]=='"')) p++;
+    size_t end = p;
+    while(end < j.size() && j[end] != '"' && j[end] != ',' && j[end] != '}') end++;
+    return j.substr(p, end - p);
+}
+
+// Conta quantos elementos existem num array de strings
+static int json_array_count(const std::string& j, const std::string& chave){
+    std::string tag = "\"" + chave + "\"";
+    size_t p = j.find(tag);
+    if(p == std::string::npos) return 0;
+    size_t ab = j.find('[', p);
+    if(ab == std::string::npos) return 0;
+    size_t fe = j.find(']', ab);
+    if(fe == std::string::npos) return 0;
+    std::string arr = j.substr(ab + 1, fe - ab - 1);
+    int n = 0;
+    bool dentro = false;
+    for(char c : arr){
+        if(c == '"'){ if(!dentro) n++; dentro = !dentro; }
+    }
+    return n;
+}
+
+// ============================================================
+// APLICA OS MODS
+// ============================================================
 static void AplicarMods(){
     Sleep(2000);
 
+    // 1) tenta o path configurado
     std::string json = g_json_path.empty() ? "" : ler_arquivo(g_json_path);
+
+    // 2) fallback: pasta do executável
     if(json.empty()){
         HMODULE h = GetModuleHandleA(NULL);
         char exe[MAX_PATH] = {0};
@@ -51,37 +91,81 @@ static void AplicarMods(){
         std::string dir = (bar == std::string::npos) ? exePath : exePath.substr(0, bar);
         json = ler_arquivo(dir + "\\lucroffz.json");
     }
-    if(json.empty()) return;
 
-    bool aimbot   = json_bool(json, "aimbot");
-    bool precisao = json_bool(json, "precisao");
-    bool recuo    = json_bool(json, "diminuir_recuo");
-    bool otim     = json_bool(json, "otimizacao");
-    bool clear    = json_bool(json, "clear_graphics");
-    bool fps120   = json_bool(json, "fps_120");
-    double fov    = json_num(json, "fov", 0.0);
-    double boneco = json_num(json, "boneco_lento", 1.9);
+    // 3) fallback: pasta do jogo
+    if(json.empty()){
+        json = ler_arquivo("C:\\lucroffz.json");
+    }
 
-    if(aimbot)   { /* escrever flag de aimbot */ }
-    if(precisao) { /* ajustar precisão */ }
+    if(json.empty()){
+        std::ofstream log("lucroffz_dll.log", std::ios::app);
+        log << "[DLL] JSON nao encontrado em nenhum caminho\n";
+        return;
+    }
+
+    // ---------- lê config principal ----------
+    bool precision = json_bool(json, "precision");
+    bool precisao  = json_bool(json, "precisao");
+    bool recuo     = json_bool(json, "diminuir_recuo");
+    bool otim      = json_bool(json, "otimizacao");
+    bool clear     = json_bool(json, "clear_graphics");
+    bool fps120    = json_bool(json, "fps_120");
+    double fov     = json_num(json, "fov", 0.0);
+    double boneco  = json_num(json, "boneco_lento", 1.9);
+
+    // ---------- lê armas ----------
+    int armas_ativas = json_array_count(json, "ativas");
+    double disp = json_num(json, "velocidade_disparo", 0.0);
+    double prec = json_num(json, "precisao", 0.0);
+    double mov  = json_num(json, "velocidade_movimento", 0.0);
+
+    // ---------- aplicação real ----------
+    // Aqui entram os offsets do FF. Esqueleto:
+    if(precision){ /* travar mira na cabeça */ }
+    if(precisao) { /* aumentar precisão */ }
     if(recuo)    { /* zerar recuo */ }
     if(otim)     { /* otimização gráfica */ }
     if(clear)    { /* clear graphics */ }
     if(fps120)   { /* forçar 120 fps */ }
-    if(fov > 0)  { /* setar FOV = fov */ }
-    if(boneco > 0){ /* setar boneco lento = boneco */ }
+    if(fov > 0)  { /* setar FOV */ }
+    if(boneco>0) { /* setar boneco lento */ }
 
+    // ---------- atributos das armas ----------
+    // A ideia: se `armas_ativas > 0`, somar os bônus na velocidade de disparo,
+    // precisão e velocidade de movimento do player.
+    if(armas_ativas > 0){
+        // Exemplo: multiplicar velocidade de disparo base por (1 + disp*0.05)
+        // Ajustar conforme os offsets reais do FF
+        double multiplicador_disparo  = 1.0 + (disp * 0.05);
+        double multiplicador_precisao = 1.0 + (prec * 0.05);
+        double multiplicador_mov      = 1.0 + (mov  * 0.05);
+
+        // escrever multiplicadores na memória (offsets reais aqui)
+        (void)multiplicador_disparo;
+        (void)multiplicador_precisao;
+        (void)multiplicador_mov;
+    }
+
+    // ---------- log ----------
     std::ofstream log("lucroffz_dll.log", std::ios::app);
-    log << "[DLL] aimbot=" << aimbot
-        << " precisao=" << precisao
-        << " recuo=" << recuo
-        << " fov=" << fov
-        << " boneco=" << boneco
-        << " otim=" << otim
-        << " clear=" << clear
-        << " fps120=" << fps120 << "\n";
+    log << "[DLL] aplicado:\n"
+        << "  precision=" << precision << "\n"
+        << "  precisao=" << precisao << "\n"
+        << "  recuo=" << recuo << "\n"
+        << "  otimizacao=" << otim << "\n"
+        << "  clear_graphics=" << clear << "\n"
+        << "  fps_120=" << fps120 << "\n"
+        << "  fov=" << fov << "\n"
+        << "  boneco_lento=" << boneco << "\n"
+        << "  armas_ativas=" << armas_ativas << "\n"
+        << "  bonus_disparo=" << disp << "\n"
+        << "  bonus_precisao=" << prec << "\n"
+        << "  bonus_movimento=" << mov << "\n";
 }
 
+// ============================================================
+// EXPORT
+// ============================================================
 extern "C" __declspec(dllexport) void SetJsonPath(const char* path){
     if(path) g_json_path = path;
 }
