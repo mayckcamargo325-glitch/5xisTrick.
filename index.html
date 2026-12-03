@@ -82,12 +82,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .ip-row{display:flex;gap:8px;margin-bottom:10px}
 .ip-input{flex:1;padding:12px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:10px;color:#fff;font-size:14px;text-align:center;outline:none;font-family:monospace}
 .ip-input:focus{border-color:var(--primary)}
+
+/* BOTÃO INSTALAR PWA */
+#install-btn{position:fixed;bottom:20px;right:20px;background:var(--primary);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(180,50,255,.5);cursor:pointer;display:none;z-index:9999}
 </style>
 </head>
 <body>
 <div class="app-container">
 
-  <!-- ===== TELA DE KEY (SEMPRE APARECE) ===== -->
+  <!-- ===== TELA DE KEY ===== -->
   <div id="key-screen" class="screen active">
     <div class="key-card">
       <div class="key-icon">🔑</div>
@@ -96,7 +99,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
       <input type="text" id="key-input" class="key-input"
              placeholder="Digite sua Key"
              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-      <button type="button" class="key-btn" onclick="validarKey()">Desbloquear</button>
+      <button type="button" class="key-btn" id="btn-key">Desbloquear</button>
       <div class="key-hint" id="key-hint"></div>
     </div>
   </div>
@@ -214,11 +217,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
   </div>
 </div>
 
+<button id="install-btn">📲 Instalar App</button>
+
 <script>
 /* ============================================================
    CONFIG
 ============================================================ */
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
+const API_BASE = "http://127.0.0.1:5050"; // troque para IP do PC se servidor estiver no PC
 
 let adbConectado = false;
 let tempoBoneco   = "1.9";
@@ -240,7 +246,7 @@ function log(msg, tipo){
 }
 
 /* ============================================================
-   KEY — sempre pedida, nunca salva
+   KEY
 ============================================================ */
 function limparKey(s){
   return (s || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
@@ -277,19 +283,6 @@ function validarKey(){
   }
 }
 
-/* Enter envia + limpa qualquer auth antiga ao carregar */
-document.addEventListener('DOMContentLoaded', ()=>{
-  const ki = document.getElementById('key-input');
-  if(ki){
-    ki.addEventListener('keydown', e=>{
-      if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
-    });
-  }
-  try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
-  document.getElementById('key-screen').classList.add('active');
-  document.getElementById('main-screen').classList.remove('active');
-});
-
 /* ============================================================
    NAVEGAÇÃO
 ============================================================ */
@@ -314,10 +307,24 @@ function selecionarTempo(card, tempo){
 }
 
 /* ============================================================
-   ADB WI-FI
+   API (com timeout e fallback)
 ============================================================ */
-function pingServidor(){
-  return fetch('http://127.0.0.1:5050/api/ping', {cache:'no-store'}).then(r=>r.json());
+async function apiFetch(path, options={}){
+  const url = API_BASE + path;
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 5000);
+  try{
+    const r = await fetch(url, { ...options, signal: ctrl.signal, cache:'no-store' });
+    clearTimeout(timer);
+    return await r.json();
+  } catch(e){
+    clearTimeout(timer);
+    throw e;
+  }
+}
+
+async function pingServidor(){
+  return await apiFetch('/api/ping');
 }
 
 async function conectarADB(){
@@ -332,12 +339,11 @@ async function conectarADB(){
   log(`Conectando ADB em ${ip}...`, 'warn');
 
   try{
-    const r = await fetch('http://127.0.0.1:5050/api/adb/connect', {
+    const res = await apiFetch('/api/adb/connect', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ ip })
     });
-    const res = await r.json();
     if(res.status === 'ok' && res.conectado){
       adbConectado = true;
       log('[SUCESSO] ADB conectado.', 'ok');
@@ -347,6 +353,23 @@ async function conectarADB(){
   }catch(e){
     log('[ERRO] Servidor local offline. Rode o executável C++.', 'err');
   }
+}
+
+/* ============================================================
+   ABRIR APP VIA INTENT (com gesto de usuário)
+============================================================ */
+function abrirApp(pkg){
+  const intentUrl =
+    `intent://#Intent;package=${pkg};scheme=freefire;` +
+    `S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+pkg)};end`;
+
+  // Cria <a> e clica — Chrome exige gesto do usuário para abrir apps
+  const a = document.createElement('a');
+  a.href = intentUrl;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
 }
 
 /* ============================================================
@@ -376,18 +399,16 @@ async function injetar(jogo){
   const payload = { jogo, fov:Number(fov), tempoBoneco };
 
   try{
-    const response = await fetch('http://127.0.0.1:5050/api/injetar', {
+    const res = await apiFetch('/api/injetar', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify(payload)
     });
-    const res = await response.json();
+
     if(res.status === 'ok'){
       log('[SUCESSO] Injeção concluída!', 'ok');
       const pkg = jogo === 'Free Fire' ? 'com.dts.freefireth' : 'com.dts.freefiremax';
-      window.location.href =
-        `intent://#Intent;package=${pkg};scheme=freefire;` +
-        `S.browser_fallback_url=https://play.google.com/store/apps/details?id=${pkg};end`;
+      abrirApp(pkg);
     } else {
       throw new Error(res.msg || 'erro desconhecido');
     }
@@ -395,6 +416,53 @@ async function injetar(jogo){
     log('[ERRO] ' + (e.message || 'Servidor C++ offline.'), 'err');
   }
 }
+
+/* ============================================================
+   PWA INSTALL
+============================================================ */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-btn').style.display = 'block';
+});
+document.getElementById('install-btn').addEventListener('click', async ()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-btn').style.display = 'none';
+});
+
+/* ============================================================
+   SERVICE WORKER (obrigatório para instalar como app)
+============================================================ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(reg => console.log('SW registrado', reg))
+      .catch(err => console.log('SW falhou', err));
+  });
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+document.addEventListener('DOMContentLoaded', ()=>{
+  // Botão da key (onclick direto — mais confiável que inline)
+  document.getElementById('btn-key').addEventListener('click', validarKey);
+
+  // Enter no input da key
+  document.getElementById('key-input').addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
+  });
+
+  // Limpa qualquer auth antiga e força tela de key
+  try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
+
+  document.getElementById('key-screen').classList.add('active');
+  document.getElementById('main-screen').classList.remove('active');
+});
 </script>
 </body>
 </html>
