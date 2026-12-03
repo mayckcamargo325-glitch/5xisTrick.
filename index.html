@@ -7,40 +7,31 @@
 <meta name="theme-color" content="#0F0F0F">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{
-  --primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;
-  --text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;
-  --success:#30D158;--danger:#F40009;--warn:#ffb020;
-}
+:root{--primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;--text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;--success:#30D158;--danger:#F40009;--warn:#ffb020}
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:radial-gradient(circle at top,#1a0b2e 0%,var(--bg-main) 70%);color:var(--text-main);display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
 .app-container{width:100%;max-width:480px;position:relative;min-height:100vh}
-
 .screen{display:none;animation:fadeIn .3s ease}
 .screen.active{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-
-/* KEY */
 #key-screen{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;background-image:linear-gradient(rgba(10,10,12,.85),rgba(10,10,12,.97)),url('https://i.pinimg.com/736x/28/15/22/281522a19e47a321c38c6a3b2c4a4b47.jpg');background-size:cover;background-position:center}
 .key-card{background:rgba(18,18,22,.9);border:1px solid var(--border-color);border-radius:24px;padding:30px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.8);backdrop-filter:blur(10px)}
 .key-icon{font-size:40px;margin-bottom:15px;color:var(--primary);text-shadow:0 0 15px rgba(180,50,255,.5)}
 .key-title{font-size:20px;font-weight:700;margin-bottom:20px}
-.key-input{width:100%;padding:15px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;color:#fff;font-size:16px;text-align:center;margin-bottom:15px;outline:none;font-weight:bold;letter-spacing:1px;transition:.2s}
+.key-input{width:100%;padding:15px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;color:#fff;font-size:16px;text-align:center;margin-bottom:15px;outline:none;font-weight:bold;letter-spacing:1px}
 .key-input:focus{border-color:var(--primary)}
 .key-input.ok{border-color:var(--success);box-shadow:0 0 12px rgba(48,209,88,.4)}
 .key-input.err{border-color:var(--danger);box-shadow:0 0 12px rgba(244,0,9,.4)}
-.key-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 4px 15px rgba(180,50,255,.3);transition:.2s}
+.key-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 4px 15px rgba(180,50,255,.3)}
 .key-btn:active{transform:scale(.96)}
 .key-error{color:var(--danger);font-size:13px;margin-bottom:10px;display:none;font-weight:bold}
 .key-hint{font-size:11px;color:var(--text-muted);margin-top:12px;word-break:break-all}
-
-/* MAIN */
 header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--bg-header);border-bottom:1px solid var(--border-color)}
 .logo{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
 .logo-icon{color:var(--primary);font-size:24px}
 .panel-layout{display:flex;height:calc(100vh - 70px)}
 .sidebar{width:80px;background:var(--bg-header);border-right:1px solid var(--border-color);display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:15px;flex-shrink:0}
-.side-btn{width:50px;height:50px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;justify-content:center;align-items:center;font-size:22px;cursor:pointer;color:var(--text-muted);transition:.2s}
+.side-btn{width:50px;height:50px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;justify-content:center;align-items:center;font-size:22px;cursor:pointer;color:var(--text-muted)}
 .side-btn.active{background:rgba(180,50,255,.15);border-color:var(--primary);color:var(--primary);box-shadow:0 0 10px rgba(180,50,255,.2)}
 .content-area{flex:1;padding:20px;overflow-y:auto}
 .tab-content{display:none}
@@ -49,59 +40,52 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 .header-icon{font-size:24px;color:var(--primary)}
 .header-text h2{font-size:20px;color:var(--primary);font-weight:800;text-transform:uppercase}
 .header-text p{font-size:12px;color:var(--text-muted)}
-
-.option-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;transition:.2s}
+.option-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
 .option-card.active{border-color:var(--primary);background:rgba(180,50,255,.05)}
 .option-info h3{font-size:14px;font-weight:700;margin-bottom:4px;text-transform:uppercase}
 .option-info p{font-size:11px;color:var(--text-muted)}
-
 .toggle{width:44px;height:24px;background:#333;border-radius:12px;position:relative;cursor:pointer;transition:.3s;flex-shrink:0}
 .toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.3s}
 .toggle.active{background:var(--primary)}
 .toggle.active::after{left:22px}
-
 .slider-container{margin-top:15px;width:100%}
 .slider-header{display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;font-weight:bold}
 input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(--border-color);border-radius:3px;outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer;box-shadow:0 0 10px var(--primary)}
-
-.radio-select{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-color);display:flex;justify-content:center;align-items:center;flex-shrink:0}
-.option-card.active .radio-select{border-color:var(--primary)}
-.option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
-
+.btn-inject{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-bottom:10px;box-shadow:0 4px 15px rgba(180,50,255,.2)}
+.btn-inject:active{transform:scale(.98)}
+.btn-ping{background:transparent;border:1px solid var(--success);color:var(--success)}
 .console-box{background:#050505;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-family:monospace;font-size:10px;color:#888;height:150px;overflow-y:auto;margin-top:15px}
 .console-line{margin-bottom:4px}
 .console-line .time{color:#555}
 .console-line .tag{color:var(--primary);font-weight:bold}
-
+.radio-select{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-color);display:flex;justify-content:center;align-items:center;flex-shrink:0}
+.option-card.active .radio-select{border-color:var(--primary)}
+.option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
 .note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;line-height:1.5}
-
+.ip-row{display:flex;gap:8px;margin-bottom:10px}
+.ip-input{flex:1;padding:12px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:10px;color:#fff;font-size:14px;text-align:center;outline:none;font-family:monospace}
+.ip-input:focus{border-color:var(--primary)}
 #install-btn{position:fixed;bottom:20px;right:20px;background:var(--primary);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(180,50,255,.5);cursor:pointer;display:none;z-index:9999}
 </style>
 </head>
 <body>
 <div class="app-container">
 
-  <!-- TELA DE KEY -->
   <div id="key-screen" class="screen active">
     <div class="key-card">
       <div class="key-icon">🔑</div>
       <div class="key-title">LucroFFZ Acesso</div>
       <div class="key-error" id="key-error">Key incorreta.</div>
-      <input type="text" id="key-input" class="key-input"
-             placeholder="Digite sua Key"
+      <input type="text" id="key-input" class="key-input" placeholder="Digite sua Key"
              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <button type="button" class="key-btn" id="btn-key">Desbloquear</button>
       <div class="key-hint" id="key-hint"></div>
     </div>
   </div>
 
-  <!-- APP -->
   <div id="main-screen" class="screen">
-    <header>
-      <div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div>
-    </header>
-
+    <header><div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div></header>
     <div class="panel-layout">
       <aside class="sidebar">
         <div class="side-btn active" data-tab="tab-aimbot"     onclick="mudarAba(this)">◎</div>
@@ -109,90 +93,51 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
         <div class="side-btn"        data-tab="tab-boneco"     onclick="mudarAba(this)">🧍</div>
         <div class="side-btn"        data-tab="tab-injector"   onclick="mudarAba(this)">💉</div>
       </aside>
-
       <main class="content-area">
 
-        <!-- AIMBOT -->
         <div id="tab-aimbot" class="tab-content active">
-          <div class="header-title">
-            <div class="header-icon">◎</div>
-            <div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div>
-          </div>
-          <div class="option-card" onclick="toggleCard(this)">
-            <div class="option-info"><h3>AIMBOT LEGIT</h3><p>assistência de mira suave</p></div>
-            <div class="toggle"></div>
-          </div>
-          <div class="option-card" onclick="toggleCard(this)">
-            <div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div>
-            <div class="toggle"></div>
-          </div>
-          <div class="option-card" onclick="toggleCard(this)">
-            <div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div>
-            <div class="toggle"></div>
-          </div>
+          <div class="header-title"><div class="header-icon">◎</div><div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div></div>
+          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>AIMBOT LEGIT</h3><p>assistência de mira suave</p></div><div class="toggle"></div></div>
+          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div><div class="toggle"></div></div>
+          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div><div class="toggle"></div></div>
           <div class="option-card" style="flex-direction:column;align-items:stretch;">
             <div class="slider-container">
               <div class="slider-header"><span>FOV</span><span id="fov-value">0</span></div>
-              <input type="range" id="fov-slider" min="0" max="100" value="0"
-                     oninput="document.getElementById('fov-value').innerText=this.value">
+              <input type="range" id="fov-slider" min="0" max="100" value="0" oninput="document.getElementById('fov-value').innerText=this.value">
             </div>
           </div>
         </div>
 
-        <!-- OTIMIZAÇÃO -->
         <div id="tab-otimizacao" class="tab-content">
-          <div class="header-title">
-            <div class="header-icon">⚡</div>
-            <div class="header-text"><h2>OTIMIZAÇÃO</h2><p>Otimizações gerais</p></div>
-          </div>
-          <div class="option-card" onclick="toggleCard(this)">
-            <div class="option-info"><h3>OTIMIZAÇÃO</h3><p>ajuste visual de desempenho</p></div>
-            <div class="toggle"></div>
-          </div>
-          <div class="option-card" onclick="toggleCard(this)">
-            <div class="option-info"><h3>CLEAR GRAPHICS</h3><p>configuração demonstrativa</p></div>
-            <div class="toggle"></div>
-          </div>
-          <div class="option-card" onclick="toggleCard(this)">
-            <div class="option-info"><h3>FORÇAR 120 FPS</h3><p>indicador visual de taxa</p></div>
-            <div class="toggle"></div>
-          </div>
+          <div class="header-title"><div class="header-icon">⚡</div><div class="header-text"><h2>OTIMIZAÇÃO</h2><p>Otimizações gerais</p></div></div>
+          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>OTIMIZAÇÃO</h3><p>ajuste visual de desempenho</p></div><div class="toggle"></div></div>
+          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>CLEAR GRAPHICS</h3><p>configuração demonstrativa</p></div><div class="toggle"></div></div>
+          <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>FORÇAR 120 FPS</h3><p>indicador visual de taxa</p></div><div class="toggle"></div></div>
         </div>
 
-        <!-- BONECO -->
         <div id="tab-boneco" class="tab-content">
-          <div class="header-title">
-            <div class="header-icon">🧍</div>
-            <div class="header-text"><h2>BONECO LENTO</h2><p>Ajuste a velocidade</p></div>
-          </div>
-          <div class="option-card" onclick="selecionarTempo(this,'1.2')">
-            <div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div>
-            <div class="radio-select"></div>
-          </div>
-          <div class="option-card active" onclick="selecionarTempo(this,'1.9')">
-            <div class="option-info"><h3>Médio 1,9s</h3><p>delay perfeito</p></div>
-            <div class="radio-select"></div>
-          </div>
-          <div class="option-card" onclick="selecionarTempo(this,'2.3')">
-            <div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div>
-            <div class="radio-select"></div>
-          </div>
+          <div class="header-title"><div class="header-icon">🧍</div><div class="header-text"><h2>BONECO LENTO</h2><p>Ajuste a velocidade</p></div></div>
+          <div class="option-card" onclick="selecionarTempo(this,'1.2')"><div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div><div class="radio-select"></div></div>
+          <div class="option-card active" onclick="selecionarTempo(this,'1.9')"><div class="option-info"><h3>Médio 1,9s</h3><p>delay perfeito</p></div><div class="radio-select"></div></div>
+          <div class="option-card" onclick="selecionarTempo(this,'2.3')"><div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div><div class="radio-select"></div></div>
         </div>
 
-        <!-- INJECTOR (só status, sem ADB) -->
         <div id="tab-injector" class="tab-content">
-          <div class="header-title">
-            <div class="header-icon">💉</div>
-            <div class="header-text"><h2>INJECTOR</h2><p>Status do painel</p></div>
+          <div class="header-title"><div class="header-icon">💉</div><div class="header-text"><h2>INJECTOR</h2><p>Servidor C++ (PC)</p></div></div>
+
+          <div class="ip-row">
+            <input type="text" id="srv-ip" class="ip-input" placeholder="IP:porta do PC (ex: 192.168.0.10:5050)"
+                   autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
           </div>
-          <div class="option-card">
-            <div class="option-info"><h3>MODO</h3><p>painel local (sem injeção real)</p></div>
-            <div class="toggle active" style="pointer-events:none"></div>
-          </div>
+          <button type="button" class="btn-inject btn-ping" onclick="pingServidor()">📶 Testar servidor</button>
+          <button type="button" class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
+          <button type="button" class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
+
           <div class="note">
-            ⚠️ Este painel é apenas a interface. A injeção real precisa de app nativo
-            com Shizuku ou ADB — não é possível pelo navegador.
+            ⚠️ Rode o <b>servidor.cpp</b> no PC e digite o IP do PC.<br>
+            O celular precisa estar na mesma rede Wi-Fi.
           </div>
+
           <div class="console-box" id="console">
             <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div>
           </div>
@@ -206,11 +151,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <button id="install-btn">📲 Instalar App</button>
 
 <script>
-/* ===== CONFIG ===== */
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
 let tempoBoneco = "1.9";
+let servidorOK  = false;
 
-/* ===== LOG ===== */
 function log(msg, tipo){
   const box = document.getElementById('console');
   if(!box) return;
@@ -224,42 +168,32 @@ function log(msg, tipo){
   box.scrollTop = box.scrollHeight;
 }
 
-/* ===== KEY ===== */
-function limparKey(s){
-  return (s || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
-}
+function limparKey(s){ return (s||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim(); }
 
 function validarKey(){
   const inputEl = document.getElementById('key-input');
   const errEl   = document.getElementById('key-error');
   const hintEl  = document.getElementById('key-hint');
   const valor   = limparKey(inputEl.value);
-
   if(!valor){
-    errEl.textContent = 'Digite uma key.';
-    errEl.style.display = 'block';
-    inputEl.classList.remove('ok'); inputEl.classList.add('err');
-    return;
+    errEl.textContent='Digite uma key.'; errEl.style.display='block';
+    inputEl.classList.remove('ok'); inputEl.classList.add('err'); return;
   }
-
   if(valor.toLowerCase() === KEY_PERMANENTE.toLowerCase()){
     inputEl.classList.remove('err'); inputEl.classList.add('ok');
-    errEl.style.display = 'none';
-    hintEl.textContent = '';
+    errEl.style.display='none'; hintEl.textContent='';
     setTimeout(()=>{
       document.getElementById('key-screen').classList.remove('active');
       document.getElementById('main-screen').classList.add('active');
-    }, 200);
+    },200);
   } else {
-    errEl.textContent = 'Key incorreta.';
-    errEl.style.display = 'block';
+    errEl.textContent='Key incorreta.'; errEl.style.display='block';
     inputEl.classList.remove('ok'); inputEl.classList.add('err');
     hintEl.textContent = `Recebido: "${valor}" (${valor.length} caracteres)`;
-    setTimeout(()=>inputEl.classList.remove('err'), 1800);
+    setTimeout(()=>inputEl.classList.remove('err'),1800);
   }
 }
 
-/* ===== NAVEGAÇÃO ===== */
 function mudarAba(btn){
   document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
@@ -267,52 +201,101 @@ function mudarAba(btn){
   const target = document.getElementById(btn.dataset.tab);
   if(target) target.classList.add('active');
 }
-
 function toggleCard(card){
   card.classList.toggle('active');
-  const t = card.querySelector('.toggle');
-  if(t) t.classList.toggle('active');
+  const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active');
 }
-
 function selecionarTempo(card, tempo){
   document.querySelectorAll('#tab-boneco .option-card').forEach(c=>c.classList.remove('active'));
-  card.classList.add('active');
-  tempoBoneco = tempo;
+  card.classList.add('active'); tempoBoneco = tempo;
 }
 
-/* ===== PWA INSTALL ===== */
+function baseURL(){
+  const ip = (document.getElementById('srv-ip').value || '').trim();
+  if(!ip) return null;
+  return ip.startsWith('http') ? ip : ('http://' + ip);
+}
+
+async function apiFetch(path, options={}){
+  const base = baseURL();
+  if(!base) throw new Error('Digite o IP do servidor primeiro.');
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 5000);
+  try{
+    const r = await fetch(base + path, { ...options, signal: ctrl.signal, cache:'no-store' });
+    clearTimeout(timer);
+    return await r.json();
+  }catch(e){ clearTimeout(timer); throw e; }
+}
+
+async function pingServidor(){
+  log('Testando servidor...', 'warn');
+  try{
+    const res = await apiFetch('/api/ping');
+    if(res && res.status === 'ok'){
+      servidorOK = true;
+      log('[SUCESSO] Servidor online. ADB: ' + (res.adb ? 'conectado' : 'offline'), res.adb ? 'ok' : 'warn');
+    } else log('[AVISO] Resposta inesperada.', 'warn');
+  }catch(e){
+    servidorOK = false;
+    log('[ERRO] Servidor offline. Rode servidor.cpp no PC.', 'err');
+  }
+}
+
+async function injetar(jogo){
+  if(!servidorOK){
+    log('Testando servidor antes...', 'warn');
+    try{
+      const res = await apiFetch('/api/ping');
+      if(!res || res.status !== 'ok'){ alert('Servidor offline.'); return; }
+      servidorOK = true;
+    }catch(e){ alert('Servidor offline. Rode servidor.cpp no PC.'); return; }
+  }
+  const fov = document.getElementById('fov-slider').value;
+  log(`Injetando em ${jogo}...`, 'warn');
+  try{
+    const res = await apiFetch('/api/injetar', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ jogo, fov:Number(fov), tempoBoneco })
+    });
+    if(res.status === 'ok'){
+      log('[SUCESSO] ' + (res.msg||'injetado'), 'ok');
+    } else {
+      log('[ERRO] ' + (res.msg||'falha'), 'err');
+    }
+  }catch(e){
+    log('[ERRO] ' + (e.message||'servidor offline'), 'err');
+  }
+}
+
+/* PWA install */
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e)=>{
-  e.preventDefault();
-  deferredPrompt = e;
+  e.preventDefault(); deferredPrompt = e;
   document.getElementById('install-btn').style.display = 'block';
 });
 document.getElementById('install-btn').addEventListener('click', async ()=>{
   if(!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  document.getElementById('install-btn').style.display = 'none';
+  deferredPrompt.prompt(); await deferredPrompt.userChoice;
+  deferredPrompt = null; document.getElementById('install-btn').style.display = 'none';
 });
 
-/* ===== SERVICE WORKER ===== */
+/* SW */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js')
-      .then(reg => console.log('SW registrado', reg))
-      .catch(err => console.log('SW falhou', err));
+      .then(r => console.log('SW ok', r))
+      .catch(e => console.log('SW falhou', e));
   });
 }
 
-/* ===== INIT ===== */
 document.addEventListener('DOMContentLoaded', ()=>{
   document.getElementById('btn-key').addEventListener('click', validarKey);
   document.getElementById('key-input').addEventListener('keydown', (e)=>{
     if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
   });
   try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
-  document.getElementById('key-screen').classList.add('active');
-  document.getElementById('main-screen').classList.remove('active');
 });
 </script>
 </body>
