@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>5Xis — Sua evolução começa aqui</title>
     <meta name="theme-color" content="#F40009">
+    <link rel="manifest" href="manifest.json">
     
     <style>
-        /* CSS EMBUTIDO */
+        /* CSS COMPLETO */
         :root {
             --primary: #F40009; --primary-hover: #C50007; --bg-main: #0F0F0F;
             --bg-card: #1C1C1E; --bg-header: #120303; --text-main: #FFFFFF;
@@ -44,45 +45,23 @@
             backdrop-filter: blur(10px);
         }
         .lock-icon {
-            width: 60px;
-            height: 60px;
-            background: #000;
-            border-radius: 16px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0 auto 20px auto;
-            font-weight: 900;
-            font-style: italic;
-            color: #b432ff;
-            border: 1px solid #b432ff;
-            box-shadow: 0 0 15px rgba(180, 50, 255, 0.4);
-            font-size: 18px;
+            width: 60px; height: 60px; background: #000; border-radius: 16px;
+            display: flex; justify-content: center; align-items: center;
+            margin: 0 auto 20px auto; font-weight: 900; font-style: italic;
+            color: #b432ff; border: 1px solid #b432ff;
+            box-shadow: 0 0 15px rgba(180, 50, 255, 0.4); font-size: 18px;
         }
-        .lock-title {
-            font-size: 22px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            line-height: 1.2;
-        }
+        .lock-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; line-height: 1.2; }
         .lock-btn {
             background: linear-gradient(90deg, #8A2BE2, #b432ff);
-            color: white;
-            border: none;
-            width: 100%;
-            padding: 16px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
-            display: block;
-            box-shadow: 0 4px 15px rgba(180, 50, 255, 0.3);
-            transition: 0.2s;
+            color: white; border: none; width: 100%; padding: 16px;
+            border-radius: 12px; font-size: 16px; font-weight: bold;
+            cursor: pointer; text-decoration: none; display: block;
+            box-shadow: 0 4px 15px rgba(180, 50, 255, 0.3); transition: 0.2s;
         }
         .lock-btn:active { transform: scale(0.96); }
 
-        /* RESTO DO CSS DO APP */
+        /* HEADER E NAVEGAÇÃO */
         header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background-color: var(--bg-header); position: sticky; top: 0; z-index: 100; }
         .logo { font-size: 22px; font-weight: 900; font-style: italic; display: flex; align-items: center; gap: 8px; }
         .logo-icon { background-color: var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 18px; }
@@ -173,12 +152,11 @@
 <body>
     <div class="app-container">
         
-        <!-- ═══════════ TELA DE BLOQUEIO (TIKTOK) ═══════════ -->
+        <!-- TELA DE BLOQUEIO (TIKTOK) -->
         <div id="lock-screen" class="screen active">
             <div class="lock-card">
                 <div class="lock-icon">CHZ PRIV</div>
                 <div class="lock-title">Inscreva-se para<br>desbloquear</div>
-                <!-- Link direto para o TikTok -->
                 <a href="https://www.tiktok.com/@bolando.um.7" target="_blank" class="lock-btn" onclick="desbloquearApp(event)">Inscreva-se para desbloquear</a>
             </div>
         </div>
@@ -347,16 +325,13 @@
     </div>
 
     <script>
-        // --- DESBLOQUEIO DO TIKTOK ---
         function desbloquearApp(event) {
-            // O link já abre o TikTok na nova aba, mas o app libera a tela na hora
             setTimeout(() => {
                 document.getElementById('lock-screen').classList.remove('active');
                 document.getElementById('home-screen').classList.add('active');
-            }, 500); // Espera meio segundo só para dar o efeito de transição
+            }, 500);
         }
 
-        // --- NAVEGAÇÃO ---
         function abrirTela(idTela) {
             document.querySelectorAll('.screen').forEach(t => t.classList.remove('active'));
             document.getElementById(idTela).classList.add('active');
@@ -365,7 +340,6 @@
         function voltarHome() { abrirTela('home-screen'); }
         function toggleSwitch(el) { el.classList.toggle('active'); }
 
-        // --- GERADOR SENSI ---
         let dispositivoSelecionado = 'Android';
         function selecionarDevice(el, tipo) {
             document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
@@ -405,93 +379,66 @@
             document.getElementById('bar-reddot').style.width = (valores.reddot / 200 * 100) + '%';
         }
 
-        // --- OTIMIZAÇÃO ---
         async function executarOtimizacao(acao) {
             const pCont = document.getElementById('otimizarProgressContainer');
             const pBar = document.getElementById('otimizarProgressBar');
             const sText = document.getElementById('otimizarStatusText');
-
-            pCont.style.display = 'block';
-            sText.style.display = 'block';
-            sText.style.color = 'var(--text-muted)';
-            sText.innerText = `Executando ${acao}...`;
+            pCont.style.display = 'block'; sText.style.display = 'block';
+            sText.style.color = 'var(--text-muted)'; sText.innerText = `Executando ${acao}...`;
             pBar.style.width = '0%';
-
             let progress = 0;
             const int = setInterval(() => {
-                progress += 20;
-                pBar.style.width = progress + '%';
+                progress += 20; pBar.style.width = progress + '%';
                 if (progress >= 100) {
-                    clearInterval(int);
-                    sText.style.color = 'var(--success)';
+                    clearInterval(int); sText.style.color = 'var(--success)';
                     sText.innerText = `✅ Otimização concluída!`;
                     setTimeout(() => { pCont.style.display = 'none'; sText.style.display = 'none'; }, 2000);
                 }
             }, 300);
-
             try { await fetch('http://127.0.0.1:5050/api/otimizar', { method: 'POST', body: JSON.stringify({ acao: acao }) }); } catch (e) {}
         }
 
-        // --- FPS E HZ ---
         function selecionarFPS(el) {
             document.querySelectorAll('.fps-option').forEach(opt => {
                 opt.classList.remove('active');
                 let badge = opt.querySelector('.status-badge');
-                badge.innerText = 'ATIVAR';
-                badge.style.borderColor = 'var(--border-color)';
-                badge.style.color = 'var(--text-muted)';
+                badge.innerText = 'ATIVAR'; badge.style.borderColor = 'var(--border-color)'; badge.style.color = 'var(--text-muted)';
             });
             el.classList.add('active');
             let badge = el.querySelector('.status-badge');
-            badge.innerText = '✓ ATIVO';
-            badge.style.borderColor = 'var(--primary)';
-            badge.style.color = 'var(--primary)';
+            badge.innerText = '✓ ATIVO'; badge.style.borderColor = 'var(--primary)'; badge.style.color = 'var(--primary)';
         }
 
         function selecionarHz(el) {
             document.querySelectorAll('.hz-option').forEach(opt => {
                 opt.classList.remove('active');
                 let circle = opt.querySelector('.radio-circle');
-                circle.style.borderColor = 'var(--border-color)';
-                circle.style.background = 'transparent';
-                circle.innerText = '';
+                circle.style.borderColor = 'var(--border-color)'; circle.style.background = 'transparent'; circle.innerText = '';
             });
             el.classList.add('active');
             let circle = el.querySelector('.radio-circle');
-            circle.style.borderColor = 'var(--primary)';
-            circle.style.background = 'var(--primary)';
-            circle.innerText = '✓';
+            circle.style.borderColor = 'var(--primary)'; circle.style.background = 'var(--primary)'; circle.innerText = '✓';
         }
 
-        // --- INJEÇÃO ---
         async function iniciarInjecao(jogo) {
             const isHome = document.getElementById('home-screen').classList.contains('active');
             const btns = isHome ? document.querySelectorAll('.btn-inject') : document.querySelectorAll('#trick-screen .btn-action');
             const pCont = isHome ? document.getElementById('progressContainer') : document.getElementById('trickProgressContainer');
             const pBar = isHome ? document.getElementById('progressBar') : document.getElementById('trickProgressBar');
             const sText = isHome ? document.getElementById('statusText') : document.getElementById('trickStatusText');
-
             btns.forEach(b => b.disabled = true);
-            pCont.style.display = 'block';
-            sText.style.display = 'block';
-            sText.style.color = 'var(--text-muted)';
-            sText.innerText = `Injetando...`;
+            pCont.style.display = 'block'; sText.style.display = 'block';
+            sText.style.color = 'var(--text-muted)'; sText.innerText = `Injetando...`;
             pBar.style.width = '0%';
-
             let progress = 0;
             const int = setInterval(() => {
-                progress = Math.min(progress + 15, 90);
-                pBar.style.width = progress + '%';
+                progress = Math.min(progress + 15, 90); pBar.style.width = progress + '%';
             }, 150);
-
             setTimeout(() => {
-                clearInterval(int);
-                pBar.style.width = '100%';
-                sText.style.color = 'var(--success)';
-                sText.innerText = `✅ Injetado com sucesso!`;
+                clearInterval(int); pBar.style.width = '100%';
+                sText.style.color = 'var(--success)'; sText.innerText = `✅ Injetado com sucesso!`;
                 setTimeout(() => {
-                    abrirJogo(jogo);
-                    btns.forEach(b => b.disabled = false);
+                    abrirJogo(jogo); btns.forEach(b => b.disabled = false);
                     setTimeout(() => { pCont.style.display = 'none'; sText.style.display = 'none'; }, 3000);
                 }, 1000);
             }, 2000);
