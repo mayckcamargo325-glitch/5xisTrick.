@@ -54,7 +54,7 @@ input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(-
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer;box-shadow:0 0 10px var(--primary)}
 .btn-inject{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-bottom:10px;box-shadow:0 4px 15px rgba(180,50,255,.2)}
 .btn-inject:active{transform:scale(.98)}
-.btn-ping{background:transparent;border:1px solid var(--success);color:var(--success)}
+.btn-download{background:transparent;border:1px solid var(--success);color:var(--success)}
 .console-box{background:#050505;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-family:monospace;font-size:10px;color:#888;height:170px;overflow-y:auto;margin-top:15px}
 .console-line{margin-bottom:4px}
 .console-line .time{color:#555}
@@ -63,9 +63,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .option-card.active .radio-select{border-color:var(--primary)}
 .option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
 .note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;line-height:1.5}
-.ip-row{display:flex;gap:8px;margin-bottom:10px}
-.ip-input{flex:1;padding:12px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:10px;color:#fff;font-size:14px;text-align:center;outline:none;font-family:monospace}
-.ip-input:focus{border-color:var(--primary)}
 #install-btn{position:fixed;bottom:20px;right:20px;background:var(--primary);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(180,50,255,.5);cursor:pointer;display:none;z-index:9999}
 </style>
 </head>
@@ -100,9 +97,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
         <!-- AIMBOT -->
         <div id="tab-aimbot" class="tab-content active">
           <div class="header-title"><div class="header-icon">◎</div><div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div></div>
-          <div class="option-card" data-key="aimbot_legit" onclick="toggleCard(this)"><div class="option-info"><h3>AIMBOT LEGIT</h3><p>assistência de mira suave</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-key="aimbot" onclick="toggleCard(this)"><div class="option-info"><h3>AIMBOT LEGIT</h3><p>assistência de mira suave</p></div><div class="toggle"></div></div>
           <div class="option-card" data-key="precisao" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-key="recuo" onclick="toggleCard(this)"><div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-key="diminuir_recuo" onclick="toggleCard(this)"><div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div><div class="toggle"></div></div>
           <div class="option-card" style="flex-direction:column;align-items:stretch;">
             <div class="slider-container">
               <div class="slider-header"><span>FOV</span><span id="fov-value">0</span></div>
@@ -129,19 +126,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 
         <!-- INJECTOR -->
         <div id="tab-injector" class="tab-content">
-          <div class="header-title"><div class="header-icon">💉</div><div class="header-text"><h2>INJECTOR</h2><p>Grava JSON na pasta do jogo</p></div></div>
+          <div class="header-title"><div class="header-icon">💉</div><div class="header-text"><h2>INJECTOR</h2><p>Gera JSON e abre o jogo</p></div></div>
 
-          <div class="ip-row">
-            <input type="text" id="srv-ip" class="ip-input" placeholder="IP:porta do PC (ex: 192.168.0.10:5050)"
-                   autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-          </div>
-          <button type="button" class="btn-inject btn-ping" onclick="pingServidor()">📶 Testar servidor</button>
           <button type="button" class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
           <button type="button" class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
+          <button type="button" class="btn-inject btn-download" onclick="baixarJSON()">💾 Baixar lucroffz.json</button>
 
           <div class="note">
-            ⚠️ Rode o <b>servidor.cpp</b> no PC, digite o IP do PC e conecte o ADB.<br>
-            O JSON será gravado em <code>/data/data/&lt;pkg&gt;/files/lucroffz.json</code>.
+            O JSON é gerado e baixado no celular.<br>
+            Mova com o <b>ZArchiver (root)</b> para:<br>
+            <code>/data/data/com.dts.freefireth/files/</code><br>
+            <code>/data/data/com.dts.freefiremax/files/</code>
           </div>
 
           <div class="console-box" id="console">
@@ -159,7 +154,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <script>
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
 let tempoBoneco = "1.9";
-let servidorOK  = false;
+let ultimoJSON  = null;
 
 function log(msg, tipo){
   const box = document.getElementById('console');
@@ -216,87 +211,93 @@ function selecionarTempo(card, tempo){
   card.classList.add('active'); tempoBoneco = tempo;
 }
 
-/* ===== coleta config completa ===== */
+/* ============================================================
+   CONFIG → JSON
+============================================================ */
 function coletarConfig(jogo){
+  const pkg = jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth';
   const cfg = {
+    cheat: "LucroFFZ",
+    versao: "1.0",
     jogo,
-    pkg: jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth',
-    fov: Number(document.getElementById('fov-slider').value),
-    tempoBoneco: Number(tempoBoneco),
-    aimbot: {},
-    otimizacao: {}
+    package: pkg,
+    local: {
+      arquivo: `/data/data/${pkg}/files/lucroffz.json`,
+      pasta:   `/data/data/${pkg}/files`
+    },
+    config: {
+      aimbot: false,
+      precisao: false,
+      diminuir_recuo: false,
+      fov: Number(document.getElementById('fov-slider').value),
+      boneco_lento: Number(tempoBoneco),
+      otimizacao: false,
+      clear_graphics: false,
+      fps_120: false
+    },
+    timestamp: Math.floor(Date.now()/1000)
   };
   document.querySelectorAll('#tab-aimbot .option-card[data-key]').forEach(c=>{
-    cfg.aimbot[c.dataset.key] = c.classList.contains('active');
+    cfg.config[c.dataset.key] = c.classList.contains('active');
   });
   document.querySelectorAll('#tab-otimizacao .option-card[data-key]').forEach(c=>{
-    cfg.otimizacao[c.dataset.key] = c.classList.contains('active');
+    cfg.config[c.dataset.key] = c.classList.contains('active');
   });
   return cfg;
 }
 
-function baseURL(){
-  const ip = (document.getElementById('srv-ip').value || '').trim();
-  if(!ip) return null;
-  return ip.startsWith('http') ? ip : ('http://' + ip);
-}
-
-async function apiFetch(path, options={}){
-  const base = baseURL();
-  if(!base) throw new Error('Digite o IP do servidor primeiro.');
-  const ctrl = new AbortController();
-  const timer = setTimeout(()=>ctrl.abort(), 6000);
-  try{
-    const r = await fetch(base + path, { ...options, signal: ctrl.signal, cache:'no-store' });
-    clearTimeout(timer);
-    return await r.json();
-  }catch(e){ clearTimeout(timer); throw e; }
-}
-
-async function pingServidor(){
-  log('Testando servidor...', 'warn');
-  try{
-    const res = await apiFetch('/api/ping');
-    if(res && res.status === 'ok'){
-      servidorOK = true;
-      log('[SUCESSO] Servidor online. ADB: ' + (res.adb ? 'conectado' : 'offline'), res.adb ? 'ok' : 'warn');
-    } else log('[AVISO] Resposta inesperada.', 'warn');
-  }catch(e){
-    servidorOK = false;
-    log('[ERRO] Servidor offline. Rode servidor.cpp no PC.', 'err');
-  }
-}
-
-async function injetar(jogo){
-  if(!servidorOK){
-    log('Testando servidor antes...', 'warn');
-    try{
-      const res = await apiFetch('/api/ping');
-      if(!res || res.status !== 'ok'){ alert('Servidor offline.'); return; }
-      servidorOK = true;
-    }catch(e){ alert('Servidor offline. Rode servidor.cpp no PC.'); return; }
-  }
-
+function gerarJSON(jogo){
   const cfg = coletarConfig(jogo);
-  log(`Injetando JSON em ${jogo} (${cfg.pkg})...`, 'warn');
+  ultimoJSON = JSON.stringify(cfg, null, 2);
+  return cfg;
+}
 
-  try{
-    const res = await apiFetch('/api/injetar', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify(cfg)
-    });
-
-    if(res.status === 'ok'){
-      log('[SUCESSO] ' + (res.msg||'JSON gravado'), 'ok');
-      if(res.path) log('[PATH] ' + res.path, 'ok');
-    } else {
-      log('[ERRO] ' + (res.msg||'falha'), 'err');
-      if(res.log) log('[DEBUG] ' + res.log.replace(/\n/g,' | '), 'warn');
-    }
-  }catch(e){
-    log('[ERRO] ' + (e.message||'servidor offline'), 'err');
+function baixarJSON(){
+  if(!ultimoJSON){
+    log('Gere o JSON primeiro clicando em INJETAR.', 'warn');
+    return;
   }
+  const blob = new Blob([ultimoJSON], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = 'lucroffz.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  log('[DOWNLOAD] lucroffz.json baixado.', 'ok');
+}
+
+/* ============================================================
+   ABRIR JOGO VIA INTENT (gesto do usuário)
+============================================================ */
+function abrirJogo(pkg){
+  const intentUrl =
+    `intent://#Intent;package=${pkg};scheme=freefire;` +
+    `S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+pkg)};end`;
+  const a = document.createElement('a');
+  a.href = intentUrl;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+/* ============================================================
+   INJETAR = gerar JSON + baixar + abrir jogo
+============================================================ */
+function injetar(jogo){
+  const cfg = gerarJSON(jogo);
+  log(`JSON gerado para ${jogo} (${cfg.package}).`, 'ok');
+  log('[PATH] ' + cfg.local.arquivo, 'warn');
+
+  baixarJSON();
+
+  setTimeout(()=>{
+    log(`Abrindo ${jogo}...`, 'ok');
+    abrirJogo(cfg.package);
+  }, 600);
 }
 
 /* PWA install */
