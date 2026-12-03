@@ -3,10 +3,10 @@
 #include <thread>
 
 void AplicarMods() {
-    // A DLL roda dentro do Free Fire e aplica as mods
     Sleep(2000);
-    // Exemplo: Ler o arquivo gerado e ativar
+    // Lógica da DLL para alterar memória
 }
+
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
     if (ul_reason_for_call == DLL_PROCESS_ATTACH) {
         std::thread(AplicarMods).detach();
