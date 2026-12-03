@@ -2,427 +2,402 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LucroFFZ 🇲🇦 auxílio</title>
-<meta name="theme-color" content="#0F0F0F">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LucroFFZ🇲🇦 auxílio</title>
 <style>
-:root{--primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;--text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;--success:#30D158;--danger:#F40009;--warn:#ffb020}
-*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(circle at top,#1a0b2e 0%,var(--bg-main) 70%);color:var(--text-main);display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
-.app-container{width:100%;max-width:480px;position:relative;min-height:100vh}
-.screen{display:none;animation:fadeIn .3s ease}
-.screen.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-#key-screen{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;background-image:linear-gradient(rgba(10,10,12,.85),rgba(10,10,12,.97)),url('https://i.pinimg.com/736x/28/15/22/281522a19e47a321c38c6a3b2c4a4b47.jpg');background-size:cover;background-position:center}
-.key-card{background:rgba(18,18,22,.9);border:1px solid var(--border-color);border-radius:24px;padding:30px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.8);backdrop-filter:blur(10px)}
-.key-icon{font-size:40px;margin-bottom:15px;color:var(--primary);text-shadow:0 0 15px rgba(180,50,255,.5)}
-.key-title{font-size:20px;font-weight:700;margin-bottom:20px}
-.key-input{width:100%;padding:15px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;color:#fff;font-size:16px;text-align:center;margin-bottom:15px;outline:none;font-weight:bold;letter-spacing:1px}
-.key-input:focus{border-color:var(--primary)}
-.key-input.ok{border-color:var(--success);box-shadow:0 0 12px rgba(48,209,88,.4)}
-.key-input.err{border-color:var(--danger);box-shadow:0 0 12px rgba(244,0,9,.4)}
-.key-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 4px 15px rgba(180,50,255,.3)}
-.key-btn:active{transform:scale(.96)}
-.key-error{color:var(--danger);font-size:13px;margin-bottom:10px;display:none;font-weight:bold}
-.key-hint{font-size:11px;color:var(--text-muted);margin-top:12px;word-break:break-all}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--bg-header);border-bottom:1px solid var(--border-color)}
-.logo{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
-.logo-icon{color:var(--primary);font-size:24px}
-.panel-layout{display:flex;height:calc(100vh - 70px)}
-.sidebar{width:80px;background:var(--bg-header);border-right:1px solid var(--border-color);display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:15px;flex-shrink:0;overflow-y:auto}
-.side-btn{width:50px;height:50px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;justify-content:center;align-items:center;font-size:22px;cursor:pointer;color:var(--text-muted);flex-shrink:0}
-.side-btn.active{background:rgba(180,50,255,.15);border-color:var(--primary);color:var(--primary);box-shadow:0 0 10px rgba(180,50,255,.2)}
-.content-area{flex:1;padding:20px;overflow-y:auto}
-.tab-content{display:none}
-.tab-content.active{display:block;animation:fadeIn .3s}
-.header-title{display:flex;align-items:center;gap:15px;margin-bottom:25px}
-.header-icon{font-size:24px;color:var(--primary)}
-.header-text h2{font-size:20px;color:var(--primary);font-weight:800;text-transform:uppercase}
-.header-text p{font-size:12px;color:var(--text-muted)}
-.option-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.option-card.active{border-color:var(--primary);background:rgba(180,50,255,.05)}
-.option-info h3{font-size:14px;font-weight:700;margin-bottom:4px;text-transform:uppercase}
-.option-info p{font-size:11px;color:var(--text-muted)}
-.toggle{width:44px;height:24px;background:#333;border-radius:12px;position:relative;cursor:pointer;transition:.3s;flex-shrink:0}
-.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.3s}
-.toggle.active{background:var(--primary)}
-.toggle.active::after{left:22px}
-.slider-container{margin-top:15px;width:100%}
-.slider-header{display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;font-weight:bold}
-input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(--border-color);border-radius:3px;outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer;box-shadow:0 0 10px var(--primary)}
-.btn-inject{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-bottom:10px;box-shadow:0 4px 15px rgba(180,50,255,.2)}
-.btn-inject:active{transform:scale(.98)}
-.btn-download{background:transparent;border:1px solid var(--success);color:var(--success)}
-.console-box{background:#050505;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-family:monospace;font-size:10px;color:#888;height:170px;overflow-y:auto;margin-top:15px}
-.console-line{margin-bottom:4px}
-.console-line .time{color:#555}
-.console-line .tag{color:var(--primary);font-weight:bold}
-.radio-select{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-color);display:flex;justify-content:center;align-items:center;flex-shrink:0}
-.option-card.active .radio-select{border-color:var(--primary)}
-.option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
-.note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;line-height:1.5}
-.resumo-arma{background:rgba(48,209,88,.08);border:1px solid var(--success);border-radius:14px;padding:12px;margin-bottom:15px;font-size:12px;color:var(--text-main);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.resumo-arma .badge{background:rgba(48,209,88,.2);color:var(--success);padding:4px 10px;border-radius:20px;font-weight:800;font-size:11px;white-space:nowrap}
-.resumo-arma .vazio{color:var(--text-muted);font-style:italic}
-.btn-todos{background:transparent;border:1px dashed var(--primary);color:var(--primary);width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px}
-.btn-todos:active{transform:scale(.98)}
-#admin-screen{min-height:100vh;padding:20px;display:flex;flex-direction:column;align-items:center;background:rgba(10,10,12,0.95)}
-.gen-card{background:var(--bg-card);border:1px solid var(--primary);border-radius:24px;padding:24px 20px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(180,50,255,.3);margin-top:20px}
-.gen-title{font-size:20px;font-weight:800;color:var(--primary);text-align:center;margin-bottom:6px;text-transform:uppercase}
-.gen-sub{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:20px}
-.gen-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
-.gen-opt{background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:.2s;font-size:13px;font-weight:700}
-.gen-opt.active{border-color:var(--primary);background:rgba(180,50,255,.15);color:var(--primary);box-shadow:0 0 12px rgba(180,50,255,.3)}
-.gen-opt small{display:block;font-size:10px;color:var(--text-muted);font-weight:400;margin-top:3px}
-.gen-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-top:10px;}
-.gen-result{background:#000;border:1px solid var(--success);border-radius:12px;padding:15px;margin-top:15px;text-align:center;display:none; max-height: 200px; overflow-y: auto;}
-.gen-result span{display:block;font-family:monospace;font-size:14px;color:var(--success);font-weight:bold;margin-bottom:5px;word-break:break-all; text-align: left;}
-.btn-download-html {background:var(--success); color:#000; border:none; padding:15px; border-radius:8px; font-weight:bold; width:100%; margin-top:15px; display:none; cursor:pointer;}
+  :root{
+    --bg:#0b0f14;
+    --card:#121820;
+    --card2:#182230;
+    --border:#243140;
+    --txt:#e6edf3;
+    --muted:#8b98a5;
+    --green:#2ecc71;
+    --red:#e74c3c;
+    --blue:#3498db;
+    --yellow:#f1c40f;
+    --accent:#ff4655;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(circle at 20% 0%, #17202b 0%, #0b0f14 55%);
+    color:var(--txt);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:1000px;margin:0 auto}
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:12px;margin-bottom:24px;
+  }
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .dot{
+    width:14px;height:14px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 16px var(--accent);
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  h1{font-size:22px;letter-spacing:.5px}
+  h1 span{color:var(--accent)}
+  .status{
+    font-size:13px;padding:6px 14px;border-radius:20px;
+    border:1px solid var(--border);color:var(--muted);
+    display:flex;align-items:center;gap:8px;
+  }
+  .status b{color:var(--txt);font-weight:600}
+  .status .st-dot{width:9px;height:9px;border-radius:50%;background:var(--red)}
+  .status .st-dot.ok{background:var(--green);box-shadow:0 0 10px var(--green)}
+
+  .grid{display:grid;gap:18px}
+  @media(min-width:820px){.grid{grid-template-columns:1fr 1fr}}
+
+  .card{
+    background:linear-gradient(180deg,var(--card) 0%, var(--card2) 100%);
+    border:1px solid var(--border);
+    border-radius:16px;padding:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .card h2{
+    font-size:15px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--muted);margin-bottom:16px;font-weight:600;
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2::before{
+    content:'';width:4px;height:16px;border-radius:2px;background:var(--accent);
+  }
+
+  .field{margin-bottom:14px}
+  label{
+    display:block;font-size:12px;color:var(--muted);
+    margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px;
+  }
+  input,select{
+    width:100%;padding:11px 13px;border-radius:10px;
+    border:1px solid var(--border);background:#0d1218;color:var(--txt);
+    font-size:14px;outline:none;transition:.2s;
+    font-family:inherit;
+  }
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,70,85,.15)}
+
+  .row{display:flex;gap:10px}
+  .row .field{flex:1;margin-bottom:0}
+
+  button{
+    cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;
+    border:none;border-radius:10px;padding:12px 18px;
+    transition:.18s;letter-spacing:.3px;
+  }
+  .btn-primary{background:var(--accent);color:#fff;width:100%}
+  .btn-primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-ghost{
+    background:transparent;color:var(--txt);
+    border:1px solid var(--border);width:100%;
+  }
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-sm{padding:8px 12px;font-size:12px;border-radius:8px;width:auto}
+  .btn-del{background:#2a1418;color:var(--red);border:1px solid #4a2028}
+  .btn-del:hover{background:var(--red);color:#fff;border-color:var(--red)}
+
+  .result{
+    margin-top:14px;padding:13px;border-radius:10px;
+    font-size:13px;font-family:'Consolas',monospace;
+    background:#0a0e13;border:1px solid var(--border);
+    white-space:pre-wrap;word-break:break-all;
+    max-height:220px;overflow:auto;
+    display:none;
+  }
+  .result.show{display:block}
+  .result.ok{border-color:rgba(46,204,113,.4);color:#a9f0c4}
+  .result.err{border-color:rgba(231,76,60,.4);color:#f5a9a2}
+
+  .keylist{max-height:340px;overflow:auto;margin-top:4px}
+  .keyitem{
+    background:#0d1218;border:1px solid var(--border);
+    border-radius:10px;padding:11px 13px;margin-bottom:9px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;font-size:13px;
+  }
+  .keyitem .kinfo{min-width:0}
+  .keyitem .kval{
+    font-family:'Consolas',monospace;color:var(--txt);
+    font-weight:600;word-break:break-all;
+  }
+  .keyitem .kmeta{font-size:11px;color:var(--muted);margin-top:3px}
+  .tag{
+    display:inline-block;font-size:10px;padding:2px 8px;
+    border-radius:20px;font-weight:700;letter-spacing:.5px;
+  }
+  .tag.ok{background:rgba(46,204,113,.15);color:var(--green)}
+  .tag.exp{background:rgba(231,76,60,.15);color:var(--red)}
+  .tag.perm{background:rgba(52,152,219,.15);color:var(--blue)}
+
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:20px}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+    background:#1c2734;color:var(--txt);padding:12px 22px;border-radius:12px;
+    border:1px solid var(--border);font-size:14px;
+    box-shadow:0 12px 40px rgba(0,0,0,.5);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:99;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.ok{border-color:var(--green)}
+  .toast.err{border-color:var(--red)}
+
+  .footer{
+    text-align:center;color:var(--muted);font-size:12px;
+    margin-top:30px;letter-spacing:.5px;
+  }
+
+  .flex-btns{display:flex;gap:10px;margin-top:6px}
+  .flex-btns button{flex:1}
+
+  .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
 </style>
 </head>
-<body onload="resetTela()">
-<div class="app-container">
+<body>
+<div class="wrap">
 
-  <div id="key-screen" class="screen active">
-    <div class="key-card">
-      <div class="key-icon">🔑</div>
-      <div class="key-title">LucroFFZ Acesso</div>
-      <div class="key-error" id="key-error">Key inválida ou expirada.</div>
-      <input type="text" id="key-input" class="key-input" placeholder="Digite sua Key" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-      <button type="button" class="key-btn" id="btn-key">Desbloquear</button>
-      <div class="key-hint" id="key-hint"></div>
+  <header>
+    <div class="logo">
+      <div class="dot"></div>
+      <h1>Lucro<span>FFZ</span> Painel</h1>
     </div>
+    <div class="status" id="statusBox">
+      <span class="st-dot" id="statusDot"></span>
+      <span id="statusText">Desconectado</span>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- VALIDAR KEY -->
+    <div class="card">
+      <h2>Validar Key</h2>
+      <div class="field">
+        <label>Key</label>
+        <input id="inpValidar" placeholder="Digite sua key...">
+      </div>
+      <button class="btn-primary" onclick="validar()">Validar</button>
+      <div class="result" id="resValidar"></div>
+    </div>
+
+    <!-- GERAR KEY -->
+    <div class="card">
+      <h2>Gerar Key</h2>
+      <div class="field">
+        <label>Auth (key gerador)</label>
+        <input id="inpAuth" placeholder="blatando tudo">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Duração (dias) — 0 = permanente</label>
+          <select id="inpDur">
+            <option value="1">1 dia</option>
+            <option value="7">7 dias</option>
+            <option value="30">30 dias</option>
+            <option value="90">90 dias</option>
+            <option value="0">Permanente</option>
+          </select>
+        </div>
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn-primary" onclick="gerar()">Gerar Key</button>
+      <div class="result" id="resGerar"></div>
+    </div>
+
+    <!-- LISTAR / REMOVER -->
+    <div class="card">
+      <h2>Gerenciar Keys</h2>
+      <div class="field">
+        <label>Auth (key gerador)</label>
+        <input id="inpAuthList" placeholder="blatando tudo">
+      </div>
+      <div class="flex-btns">
+        <button class="btn-ghost" onclick="listar()">Listar</button>
+        <button class="btn-ghost" style="border-color:#4a2028;color:var(--red)" onclick="limpar()">Limpar Tudo</button>
+      </div>
+      <div class="keylist" id="listaKeys">
+        <div class="empty">Nenhuma key carregada</div>
+      </div>
+    </div>
+
+    <!-- INJETAR -->
+    <div class="card">
+      <h2>Injetar Config</h2>
+      <div class="field">
+        <label>Jogo</label>
+        <select id="inpJogo">
+          <option value="Free Fire">Free Fire</option>
+          <option value="Free Fire Max">Free Fire Max</option>
+        </select>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>IP</label>
+          <input id="inpIp" value="127.0.0.1">
+        </div>
+        <div class="field">
+          <label>Porta</label>
+          <input id="inpPorta" value="5050">
+        </div>
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn-primary" onclick="injetar()">Gerar JSON</button>
+      <div class="result" id="resInjetar"></div>
+    </div>
+
   </div>
 
-  <div id="admin-screen" class="screen">
-    <div class="gen-card">
-      <div class="gen-title">👑 Painel do Dono</div>
-      <div class="gen-sub">Gere suas keys e baixe o app</div>
-      
-      <div class="gen-opts" id="gen-opts">
-        <div class="gen-opt" data-dur="1" onclick="selecionarDur(this)">1 dia<small>teste</small></div>
-        <div class="gen-opt" data-dur="5" onclick="selecionarDur(this)">5 dias<small>curta</small></div>
-        <div class="gen-opt" data-dur="7" onclick="selecionarDur(this)">7 dias<small>semana</small></div>
-        <div class="gen-opt" data-dur="30" onclick="selecionarDur(this)">30 dias<small>mensal</small></div>
-        <div class="gen-opt" data-dur="0" onclick="selecionarDur(this)">Permanente<small>vitalícia</small></div>
-      </div>
-
-      <div style="margin-bottom: 15px;">
-        <label style="font-size:12px; color:var(--text-muted);">Quantidade de keys:</label>
-        <input type="number" id="qtd-keys" value="1" min="1" max="100" style="width:100%; padding:12px; background:var(--bg-main); border:1px solid var(--border-color); border-radius:8px; color:#fff; font-size:16px; text-align:center; margin-top:5px;">
-      </div>
-
-      <button type="button" class="gen-btn" onclick="gerarKeyAdmin()">Gerar Key(s)</button>
-      
-      <div class="gen-result" id="gen-result">
-        <!-- As keys geradas vão aparecer aqui -->
-      </div>
-
-      <button type="button" class="btn-download-html" id="btn-baixar" onclick="baixarHTML()">💾 Baixar index.html Atualizado</button>
-
-      <div style="text-align:center; margin-top:20px;">
-        <button style="background:transparent; border:none; color:#7a7a85; font-size:12px; cursor:pointer;" onclick="sair()">← Voltar</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="main-screen" class="screen">
-    <header><div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div></header>
-    <div class="panel-layout">
-      <aside class="sidebar">
-        <div class="side-btn active" data-tab="tab-aimbot" onclick="mudarAba(this)">◎</div>
-        <div class="side-btn" data-tab="tab-otimizacao" onclick="mudarAba(this)">🛡️</div>
-        <div class="side-btn" data-tab="tab-boneco" onclick="mudarAba(this)">🧍</div>
-        <div class="side-btn" data-tab="tab-arma" onclick="mudarAba(this)">🎯</div>
-        <div class="side-btn" data-tab="tab-injector" onclick="mudarAba(this)">💉</div>
-      </aside>
-      <main class="content-area">
-
-        <div id="tab-aimbot" class="tab-content active">
-          <div class="header-title"><div class="header-icon">◎</div><div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div></div>
-          <div class="option-card" data-key="precision" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISION</h3><p>a mira não passa da cabeça do adversário</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-key="precisao" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-key="diminuir_recuo" onclick="toggleCard(this)"><div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div><div class="toggle"></div></div>
-          <div class="option-card" style="flex-direction:column;align-items:stretch;">
-            <div class="slider-container">
-              <div class="slider-header"><span>FOV</span><span id="fov-value">0</span></div>
-              <input type="range" id="fov-slider" min="0" max="100" value="0" oninput="document.getElementById('fov-value').innerText=this.value">
-            </div>
-          </div>
-        </div>
-
-        <div id="tab-otimizacao" class="tab-content">
-          <div class="header-title"><div class="header-icon">⚡</div><div class="header-text"><h2>OTIMIZAÇÃO</h2><p>Otimizações gerais</p></div></div>
-          <div class="option-card" data-key="otimizacao" onclick="toggleCard(this)"><div class="option-info"><h3>OTIMIZAÇÃO</h3><p>ajuste visual de desempenho</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-key="clear_graphics" onclick="toggleCard(this)"><div class="option-info"><h3>CLEAR GRAPHICS</h3><p>configuração demonstrativa</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-key="fps_120" onclick="toggleCard(this)"><div class="option-info"><h3>FORÇAR 120 FPS</h3><p>indicador visual de taxa</p></div><div class="toggle"></div></div>
-        </div>
-
-        <div id="tab-boneco" class="tab-content">
-          <div class="header-title"><div class="header-icon">🧍</div><div class="header-text"><h2>BONECO LENTO</h2><p>Ajuste a velocidade</p></div></div>
-          <div class="option-card" data-tempo="1.2" onclick="selecionarTempo(this,'1.2')"><div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div><div class="radio-select"></div></div>
-          <div class="option-card active" data-tempo="1.9" onclick="selecionarTempo(this,'1.9')"><div class="option-info"><h3>Médio 1,9s</h3><p>delay perfeito</p></div><div class="radio-select"></div></div>
-          <div class="option-card" data-tempo="2.3" onclick="selecionarTempo(this,'2.3')"><div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div><div class="radio-select"></div></div>
-        </div>
-
-        <div id="tab-arma" class="tab-content">
-          <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>ARMA</h2><p>Atributos acumulativos</p></div></div>
-          <div class="resumo-arma" id="resumo-arma"><span class="vazio">Nenhuma arma ativa</span></div>
-          <button type="button" class="btn-todos" onclick="toggleTodasArmas()">⚡ Ativar / Desativar todas</button>
-          <div class="option-card" data-weapon="UMP" onclick="toggleArma(this)"><div class="option-info"><h3>UMP</h3><p>+2 disparo • +1 precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-weapon="XM8" onclick="toggleArma(this)"><div class="option-info"><h3>XM8</h3><p>+1 disparo • +1 precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-weapon="DESERT" onclick="toggleArma(this)"><div class="option-info"><h3>DESERT</h3><p>+1 precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-weapon="MINI_UZI" onclick="toggleArma(this)"><div class="option-info"><h3>MINI UZI</h3><p>+1 velocidade de movimento</p></div><div class="toggle"></div></div>
-        </div>
-
-        <div id="tab-injector" class="tab-content">
-          <div class="header-title"><div class="header-icon">💉</div><div class="header-text"><h2>INJECTOR</h2><p>Gera JSON e abre o jogo</p></div></div>
-          <button type="button" class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
-          <button type="button" class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
-          <button type="button" class="btn-inject btn-download" onclick="baixarJSON()">💾 Baixar lucroffz.json</button>
-          <div class="note">Mova o JSON com o <b>ZArchiver</b> para a pasta do jogo.</div>
-          <div class="console-box" id="console"><div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div></div>
-        </div>
-
-      </main>
-    </div>
-  </div>
+  <div class="footer">LucroFFZ • API local em http://127.0.0.1:5050</div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-// ESSA FUNÇÃO É CHAMADA ASSIM QUE O CORPO DA PÁGINA CARREGA
-// ELA GARANTE QUE APENAS A TELA DE LOGIN FIQUE VISÍVEL
-function resetTela() {
-    document.getElementById('key-screen').classList.add('active');
-    document.getElementById('admin-screen').classList.remove('active');
-    document.getElementById('main-screen').classList.remove('active');
+const API = "http://127.0.0.1:5050";
+const resValidar = document.getElementById('resValidar');
+const resGerar   = document.getElementById('resGerar');
+const resInjetar = document.getElementById('resInjetar');
+const listaKeys  = document.getElementById('listaKeys');
+const statusDot  = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+let toastTimer;
+
+function toast(msg, type='ok'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2600);
 }
 
-const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
-const KEY_ADMIN = "blatando tudo";
-
-// AS SUAS KEYS FICAM AQUI
-let KEYS_EMBUTIDAS = [
-  {
-    "key": "LucroFFZ-HQWR-GPPA-DMGE",
-    "label": "1 dia",
-    "expira": 1796405446473
-  }
-]; 
-
-let tempoBoneco = "1.9";
-let ultimoJSON = null;
-let duracaoSelecionada = null;
-let keysGeradasNesteLote = [];
-
-const ARMAS = {
-  UMP: { nome:"UMP", atributos:{ velocidade_disparo:2, precisao:1 } },
-  XM8: { nome:"XM8", atributos:{ velocidade_disparo:1, precisao:1 } },
-  DESERT: { nome:"DESERT", atributos:{ precisao:1 } },
-  MINI_UZI: { nome:"MINI UZI", atributos:{ velocidade_movimento:1 } }
-};
-
-function log(msg, tipo){
-  const box = document.getElementById('console'); if(!box) return;
-  const t = new Date().toLocaleTimeString('pt-BR'); let color = '';
-  if(tipo === 'ok') color = 'color:var(--success);'; if(tipo === 'err') color = 'color:var(--danger);';
-  box.insertAdjacentHTML('beforeend', `<div class="console-line"><span class="time">[${t}]</span> <span class="tag" style="${color}">${msg}</span></div>`);
-  box.scrollTop = box.scrollHeight;
+function mostrar(el, txt, ok=true){
+  el.textContent = txt;
+  el.className = 'result show ' + (ok ? 'ok' : 'err');
 }
 
-function limparKey(s){ return (s||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim(); }
-
-function validarKey(){
-  const inputEl = document.getElementById('key-input');
-  const errEl = document.getElementById('key-error');
-  const hintEl = document.getElementById('key-hint');
-  const valor = limparKey(inputEl.value);
-  const low = valor.toLowerCase();
-
-  if(!valor){ errEl.textContent='Digite uma key.'; errEl.style.display='block'; inputEl.classList.add('err'); return; }
-
-  // ACESSO ADMIN
-  if(low === KEY_ADMIN.toLowerCase()){
-    inputEl.classList.remove('err'); inputEl.classList.add('ok'); errEl.style.display='none';
-    setTimeout(()=>{ document.getElementById('key-screen').classList.remove('active'); document.getElementById('admin-screen').classList.add('active'); },200);
-    return;
-  }
-
-  // ACESSO PERMANENTE
-  if(low === KEY_PERMANENTE.toLowerCase()){
-    inputEl.classList.remove('err'); inputEl.classList.add('ok'); errEl.style.display='none';
-    setTimeout(()=>{ document.getElementById('key-screen').classList.remove('active'); document.getElementById('main-screen').classList.add('active'); },200);
-    return;
-  }
-
-  // ACESSO CLIENTE (Verifica na lista de keys embutidas)
-  const reg = KEYS_EMBUTIDAS.find(k => k.key.toLowerCase() === low);
-  if(reg){
-    if(reg.expira !== null && Date.now() > reg.expira){
-      errEl.textContent='Key expirada.'; errEl.style.display='block'; inputEl.classList.add('err');
-      hintEl.textContent = 'Expirou em: ' + new Date(reg.expira).toLocaleString('pt-BR');
+async function ping(){
+  try{
+    const r = await fetch(API + '/api/ping');
+    if(r.ok){
+      statusDot.classList.add('ok');
+      statusText.innerHTML = 'Conectado <b>:' + 5050 + '</b>';
       return;
     }
-    inputEl.classList.remove('err'); inputEl.classList.add('ok'); errEl.style.display='none';
-    hintEl.textContent = 'Expira: ' + (reg.expira === null ? 'Nunca' : new Date(reg.expira).toLocaleString('pt-BR'));
-    setTimeout(()=>{ document.getElementById('key-screen').classList.remove('active'); document.getElementById('main-screen').classList.add('active'); },600);
+  }catch(e){}
+  statusDot.classList.remove('ok');
+  statusText.textContent = 'Desconectado';
+}
+
+async function post(rota, body){
+  const r = await fetch(API + rota, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  });
+  return await r.json();
+}
+
+async function validar(){
+  const key = document.getElementById('inpValidar').value.trim();
+  if(!key){ toast('Digite uma key','err'); return; }
+  const data = await post('/api/validar-key', {key});
+  if(data.status === 'ok'){
+    let extra = data.tipo === 'gerada'
+      ? `\nDuração: ${data.duracao} dias\nExpira: ${new Date(data.expira).toLocaleString('pt-BR')}`
+      : '';
+    mostrar(resValidar, `✓ VÁLIDA\nTipo: ${data.tipo}${extra}`, true);
+    toast('Key válida', 'ok');
+  } else {
+    mostrar(resValidar, `✗ ${data.status.toUpperCase()}\n${data.msg || ''}`, false);
+    toast('Key inválida','err');
+  }
+}
+
+async function gerar(){
+  const auth = document.getElementById('inpAuth').value.trim();
+  const dur  = document.getElementById('inpDur').value;
+  if(!auth){ toast('Informe a auth','err'); return; }
+  const data = await post('/api/gerar-key', {auth, duracao:dur});
+  if(data.status === 'ok'){
+    const exp = data.expira == -1 ? 'Nunca (permanente)' : new Date(data.expira).toLocaleString('pt-BR');
+    mostrar(resGerar, `✓ KEY GERADA\n\n${data.key}\n\nDuração: ${data.duracao} dias\nExpira: ${exp}`, true);
+    toast('Key gerada!','ok');
+  } else {
+    mostrar(resGerar, `✗ ERRO\n${data.msg}`, false);
+    toast(data.msg || 'Erro','err');
+  }
+}
+
+async function listar(){
+  const auth = document.getElementById('inpAuthList').value.trim();
+  if(!auth){ toast('Informe a auth','err'); return; }
+  const data = await post('/api/listar-keys', {auth});
+  if(data.status !== 'ok'){
+    listaKeys.innerHTML = `<div class="empty">${data.msg}</div>`;
+    toast(data.msg,'err');
     return;
   }
-
-  errEl.textContent='Key inválida ou não encontrada.'; errEl.style.display='block';
-  inputEl.classList.add('err'); setTimeout(()=>inputEl.classList.remove('err'),1800);
+  if(!data.keys.length){
+    listaKeys.innerHTML = '<div class="empty">Nenhuma key gerada ainda</div>';
+    return;
+  }
+  listaKeys.innerHTML = data.keys.map(k => {
+    const exp = k.expira == -1 ? 'Permanente' : new Date(k.expira).toLocaleDateString('pt-BR');
+    const cls = k.expirada ? 'exp' : (k.expira == -1 ? 'perm' : 'ok');
+    const label = k.expirada ? 'EXPIRADA' : (k.expira == -1 ? 'PERMANENTE' : 'ATIVA');
+    return `
+      <div class="keyitem">
+        <div class="kinfo">
+          <div class="kval">${k.key}</div>
+          <div class="kmeta">${k.duracao}d · ${label} · exp: ${exp}</div>
+        </div>
+        <button class="btn-sm btn-del" onclick="removerKey('${k.key}')">✕</button>
+      </div>`;
+  }).join('');
 }
 
-function sair() {
-    document.getElementById('admin-screen').classList.remove('active');
-    document.getElementById('main-screen').classList.remove('active');
-    document.getElementById('key-screen').classList.add('active');
-    document.getElementById('key-input').value = '';
-    document.getElementById('key-hint').textContent = '';
+async function removerKey(key){
+  const auth = document.getElementById('inpAuthList').value.trim();
+  if(!auth){ toast('Informe a auth','err'); return; }
+  if(!confirm('Remover ' + key + '?')) return;
+  const data = await post('/api/remover-key', {auth, key});
+  toast(data.msg || data.status, data.status === 'ok' ? 'ok' : 'err');
+  if(data.status === 'ok') listar();
 }
 
-/* ============================================================
-   GERADOR ADMIN
-============================================================ */
-function selecionarDur(el){
-  document.querySelectorAll('.gen-opt').forEach(o=>o.classList.remove('active'));
-  el.classList.add('active');
-  duracaoSelecionada = Number(el.dataset.dur);
+async function limpar(){
+  const auth = document.getElementById('inpAuthList').value.trim();
+  if(!auth){ toast('Informe a auth','err'); return; }
+  if(!confirm('Remover TODAS as keys?')) return;
+  const data = await post('/api/limpar-keys', {auth});
+  toast(data.msg || data.status, data.status === 'ok' ? 'ok' : 'err');
+  if(data.status === 'ok') listar();
 }
 
-function gerarSegmento(){
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let s = "";
-  for(let i=0;i<4;i++) s += chars[Math.floor(Math.random()*chars.length)];
-  return s;
+async function injetar(){
+  const jogo  = document.getElementById('inpJogo').value;
+  const ip    = document.getElementById('inpIp').value.trim();
+  const porta = document.getElementById('inpPorta').value.trim();
+  const data = await post('/api/injetar', {jogo, ip, porta});
+  if(data.status === 'ok'){
+    mostrar(resInjetar,
+      `✓ JSON CRIADO\n\nArquivo: ${data.path}\nPacote: ${data.pkg}\n\nDestino:\n${data.destino_manual}`,
+      true);
+    toast('JSON gerado!','ok');
+  } else {
+    mostrar(resInjetar, `✗ ERRO\n${data.msg}`, false);
+    toast(data.msg || 'Erro','err');
+  }
 }
 
-function gerarKeyAdmin() {
-    if(duracaoSelecionada === null) { alert("Escolha uma duração primeiro."); return; }
-    const qtd = parseInt(document.getElementById('qtd-keys').value) || 1;
-    
-    const durLabel = duracaoSelecionada === 0 ? "Permanente" : `${duracaoSelecionada} dia${duracaoSelecionada>1?'s':''}`;
-    const expira = duracaoSelecionada === 0 ? null : Date.now() + duracaoSelecionada*24*60*60*1000;
-    
-    const resultBox = document.getElementById('gen-result');
-    resultBox.innerHTML = '';
-    resultBox.style.display = 'block';
-    keysGeradasNesteLote = [];
-
-    for(let i=0; i<qtd; i++) {
-        const key = `LucroFFZ-${gerarSegmento()}-${gerarSegmento()}-${gerarSegmento()}`;
-        const item = { key: key, label: durLabel, expira: expira };
-        
-        KEYS_EMBUTIDAS.push(item); // Adiciona à memória
-        keysGeradasNesteLote.push(item);
-
-        resultBox.innerHTML += `<span>${key} (${durLabel})</span>`;
-    }
-
-    document.getElementById('btn-baixar').style.display = 'block';
-}
-
-function baixarHTML() {
-    // 1. Força o login a ficar ativo ANTES de salvar
-    document.getElementById('admin-screen').classList.remove('active');
-    document.getElementById('main-screen').classList.remove('active');
-    document.getElementById('key-screen').classList.add('active');
-
-    // 2. Transforma a lista de keys em texto JSON
-    const jsonString = JSON.stringify(KEYS_EMBUTIDAS, null, 2);
-    
-    // 3. Pega o código HTML (agora com o login ativo)
-    let htmlAtual = document.documentElement.outerHTML;
-    
-    // 4. Substitui a declaração original pelas keys novas
-    const regex = /let KEYS_EMBUTIDAS = \[[\s\S]*?\];/;
-    htmlAtual = htmlAtual.replace(regex, `let KEYS_EMBUTIDAS = ${jsonString};`);
-
-    // 5. Cria o arquivo e baixa
-    const blob = new Blob([htmlAtual], {type: 'text/html'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'index.html';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(()=>URL.revokeObjectURL(url), 2000);
-    
-    alert("App gerado com sucesso! O arquivo 'index.html' foi baixado. Suba ele no seu GitHub.");
-    
-    // 6. Volta para o painel admin na tela atual (para você não perder o que estava fazendo)
-    document.getElementById('key-screen').classList.remove('active');
-    document.getElementById('admin-screen').classList.add('active');
-}
-
-/* ============================================================
-   FUNÇÕES DO PAINEL (CLIENTE)
-============================================================ */
-function mudarAba(btn){
-  document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
-  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active')); document.getElementById(btn.dataset.tab).classList.add('active');
-}
-function toggleCard(card){ card.classList.toggle('active'); const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active'); }
-function selecionarTempo(card, tempo){ document.querySelectorAll('#tab-boneco .option-card').forEach(c=>c.classList.remove('active')); card.classList.add('active'); tempoBoneco = tempo; }
-function toggleArma(card){ card.classList.toggle('active'); const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active'); atualizarResumo(); }
-function toggleTodasArmas(){
-  const cards = document.querySelectorAll('#tab-arma .option-card[data-weapon]');
-  const todas = Array.from(cards).every(c=>c.classList.contains('active'));
-  cards.forEach(c=>{ c.classList.toggle('active', !todas); const t = c.querySelector('.toggle'); if(t) t.classList.toggle('active', !todas); });
-  atualizarResumo();
-}
-function armasAtivas(){ return Array.from(document.querySelectorAll('#tab-arma .option-card[data-weapon]')).filter(c=>c.classList.contains('active')).map(c=>c.dataset.weapon); }
-function somarAtributos(lista){
-  const total = { velocidade_disparo:0, precisao:0, velocidade_movimento:0 };
-  lista.forEach(k=>{ const a = ARMAS[k].atributos; Object.keys(a).forEach(at=>{ total[at] = (total[at]||0) + a[at]; }); });
-  return total;
-}
-function atualizarResumo(){
-  const box = document.getElementById('resumo-arma'); const lista = armasAtivas();
-  if(lista.length === 0){ box.innerHTML = '<span class="vazio">Nenhuma arma ativa</span>'; return; }
-  const total = somarAtributos(lista); const badges = [];
-  if(total.velocidade_disparo) badges.push(`<span class="badge">🔥 +${total.velocidade_disparo} disparo</span>`);
-  if(total.precisao) badges.push(`<span class="badge">🎯 +${total.precisao} precisão</span>`);
-  if(total.velocidade_movimento) badges.push(`<span class="badge">🏃 +${total.velocidade_movimento} movimento</span>`);
-  box.innerHTML = badges.join('') || '<span class="vazio">Nenhum atributo</span>';
-}
-function coletarConfig(jogo){
-  const pkg = jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth';
-  const lista = armasAtivas();
-  const cfg = {
-    cheat: "LucroFFZ", versao: "1.0", jogo, package: pkg,
-    local: { arquivo: `/data/data/${pkg}/files/lucroffz.json`, pasta: `/data/data/${pkg}/files` },
-    config: { precision: false, precisao: false, diminuir_recuo: false, fov: Number(document.getElementById('fov-slider').value), boneco_lento: Number(tempoBoneco), otimizacao: false, clear_graphics: false, fps_120: false },
-    armas: { ativas: lista, atributos: somarAtributos(lista) },
-    timestamp: Math.floor(Date.now()/1000)
-  };
-  document.querySelectorAll('#tab-aimbot .option-card[data-key]').forEach(c=>{ cfg.config[c.dataset.key] = c.classList.contains('active'); });
-  document.querySelectorAll('#tab-otimizacao .option-card[data-key]').forEach(c=>{ cfg.config[c.dataset.key] = c.classList.contains('active'); });
-  return cfg;
-}
-function gerarJSON(jogo){ const cfg = coletarConfig(jogo); ultimoJSON = JSON.stringify(cfg, null, 2); return cfg; }
-function baixarJSON(){
-  if(!ultimoJSON){ log('Gere o JSON primeiro.', 'warn'); return; }
-  const blob = new Blob([ultimoJSON], {type:'application/json'}); const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = 'lucroffz.json';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(()=>URL.revokeObjectURL(url), 2000);
-}
-function abrirJogo(pkg){
-  const intentUrl = `intent://#Intent;package=${pkg};scheme=freefire;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+pkg)};end`;
-  const a = document.createElement('a'); a.href = intentUrl; a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-}
-function injetar(jogo){
-  const cfg = gerarJSON(jogo); baixarJSON();
-  setTimeout(()=>{ abrirJogo(cfg.package); }, 600);
-}
-
-document.addEventListener('DOMContentLoaded', ()=>{
-  document.getElementById('btn-key').addEventListener('click', validarKey);
-  document.getElementById('key-input').addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); validarKey(); } });
-  atualizarResumo();
-});
+// auto-ping a cada 5s
+ping();
+setInterval(ping, 5000);
 </script>
 </body>
 </html>
