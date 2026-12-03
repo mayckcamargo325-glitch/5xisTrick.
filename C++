@@ -2,13 +2,13 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <ctime>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
 #include <cstdlib>
 #include <cstring>
 
-// ---------- helpers ----------
 static std::string json_get(const std::string& body, const std::string& chave){
     std::string tag = "\"" + chave + "\"";
     size_t p = body.find(tag);
@@ -54,17 +54,27 @@ static bool adb_ok(){
     return true;
 }
 
-// ---------- cria o JSON do mod no PC ----------
-static bool criar_json_local(const std::string& jogo, const std::string& pkg, const std::string& arquivo){
+// ---------- cria JSON com IP + local ----------
+static bool criar_json(const std::string& jogo, const std::string& pkg,
+                       const std::string& ip, int porta, const std::string& arquivo){
     std::ofstream f(arquivo);
     if(!f.is_open()) return false;
 
     f << "{\n";
     f << "  \"cheat\": \"LucroFFZ\",\n";
+    f << "  \"versao\": \"1.0\",\n";
     f << "  \"jogo\": \"" << jogo << "\",\n";
     f << "  \"package\": \"" << pkg << "\",\n";
-    f << "  \"versao\": \"1.0\",\n";
-    f << "  \"timestamp\": \"" << std::time(nullptr) << "\",\n";
+    f << "  \"servidor\": {\n";
+    f << "    \"ip\": \"" << ip << "\",\n";
+    f << "    \"porta\": " << porta << ",\n";
+    f << "    \"url\": \"http://" << ip << ":" << porta << "/api/injetar\"\n";
+    f << "  },\n";
+    f << "  \"local\": {\n";
+    f << "    \"arquivo\": \"/data/data/" << pkg << "/files/lucroffz.json\",\n";
+    f << "    \"pasta\": \"/data/data/" << pkg << "/files\",\n";
+    f << "    \"tmp\": \"/data/local/tmp/lucroffz.json\"\n";
+    f << "  },\n";
     f << "  \"config\": {\n";
     f << "    \"aimbot\": true,\n";
     f << "    \"precisao\": true,\n";
@@ -75,14 +85,14 @@ static bool criar_json_local(const std::string& jogo, const std::string& pkg, co
     f << "    \"clear_graphics\": true,\n";
     f << "    \"fps_120\": true\n";
     f << "  },\n";
-    f << "  \"caminho_destino\": \"/data/data/" << pkg << "/files/lucroffz.json\"\n";
+    f << "  \"timestamp\": " << std::time(nullptr) << "\n";
     f << "}\n";
     f.close();
     return true;
 }
 
-// ---------- injeção na pasta de dados ----------
-static std::string injetar(const std::string& jogo){
+// ---------- injeta ----------
+static std::string injetar(const std::string& jogo, const std::string& ip, int porta){
     std::string pkg = (jogo.find("Max") != std::string::npos)
         ? "com.dts.freefiremax"
         : "com.dts.freefireth";
@@ -90,58 +100,58 @@ static std::string injetar(const std::string& jogo){
     std::string arquivoLocal = "lucroffz.json";
     std::string dstTmp       = "/data/local/tmp/lucroffz.json";
     std::string dstJogo      = "/data/data/" + pkg + "/files/lucroffz.json";
+    std::string pastaJogo    = "/data/data/" + pkg + "/files";
 
-    // 1) cria JSON no PC
-    if(!criar_json_local(jogo, pkg, arquivoLocal)){
-        return "{\"status\":\"erro\",\"msg\":\"falha ao criar JSON local\"}";
+    // 1) cria JSON
+    if(!criar_json(jogo, pkg, ip, porta, arquivoLocal)){
+        return "{\"status\":\"erro\",\"msg\":\"falha ao criar JSON\"}";
     }
 
-    // 2) mata o jogo
     std::string out, log;
     exec_ok("adb shell am force-stop " + pkg, &out);
     log += "[force-stop] " + out;
 
-    // 3) push para /data/local/tmp
+    // 2) push pra /data/local/tmp
     out.clear();
     if(!exec_ok("adb push " + arquivoLocal + " " + dstTmp, &out)){
         return "{\"status\":\"erro\",\"msg\":\"push falhou: " + json_escape(out) + "\"}";
     }
     log += "[push] " + out;
 
-    // 4) tenta copiar para /data/data/<pkg>/files/
+    // 3) cria pasta e copia pro /data/data/<pkg>/files
     out.clear();
-    bool okCp = exec_ok("adb shell \"mkdir -p /data/data/" + pkg + "/files 2>&1\"", &out);
+    exec_ok("adb shell \"mkdir -p " + pastaJogo + " 2>&1\"", &out);
     log += "[mkdir] " + out;
 
     out.clear();
-    okCp = exec_ok("adb shell \"cp " + dstTmp + " " + dstJogo + " 2>&1\"", &out);
+    bool okCp = exec_ok("adb shell \"cp " + dstTmp + " " + dstJogo + " 2>&1\"", &out);
     log += "[cp] " + out;
 
-    // 5) fallback com run-as
     if(!okCp){
         out.clear();
         okCp = exec_ok("adb shell \"run-as " + pkg + " cp " + dstTmp + " " + dstJogo + " 2>&1\"", &out);
         log += "[run-as] " + out;
     }
 
-    // 6) confirma
+    // 4) confirma
     out.clear();
     bool existe = exec_ok("adb shell \"ls -l " + dstJogo + " 2>&1\"", &out);
     log += "[ls] " + out;
 
-    // 7) abre o jogo
+    // 5) abre jogo
     std::string out2;
     exec_ok("adb shell \"monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1\"", &out2);
     log += "[launch] " + out2;
 
-    // 8) resposta
     if(existe && okCp){
-        return "{\"status\":\"ok\",\"msg\":\"JSON gravado em " + dstJogo + "\","
+        return "{\"status\":\"ok\",\"msg\":\"JSON gravado\","
                "\"path\":\"" + dstJogo + "\","
                "\"pkg\":\"" + pkg + "\","
+               "\"ip\":\"" + ip + "\","
+               "\"porta\":" + std::to_string(porta) + ","
                "\"log\":\"" + json_escape(log) + "\"}";
     }
-    return "{\"status\":\"erro\",\"msg\":\"Nao foi possivel gravar em " + dstJogo + " (sem root/Shizuku). JSON ficou em " + dstTmp + "\","
+    return "{\"status\":\"erro\",\"msg\":\"Sem root/Shizuku: JSON ficou em " + dstTmp + "\","
            "\"path\":\"" + dstTmp + "\","
            "\"pkg\":\"" + pkg + "\","
            "\"log\":\"" + json_escape(log) + "\"}";
@@ -149,9 +159,7 @@ static std::string injetar(const std::string& jogo){
 
 // ---------- servidor ----------
 static void enviar(int fd, int code, const std::string& body){
-    std::string status =
-        (code == 200) ? "200 OK" :
-        (code == 204) ? "204 No Content" : "404 Not Found";
+    std::string status = (code == 200) ? "200 OK" : (code == 204) ? "204 No Content" : "404 Not Found";
     std::string resp =
         "HTTP/1.1 " + status + "\r\n"
         "Access-Control-Allow-Origin: *\r\n"
@@ -164,10 +172,8 @@ static void enviar(int fd, int code, const std::string& body){
 
 int main(){
     int sfd = socket(AF_INET, SOCK_STREAM, 0);
-    if(sfd < 0){ std::cerr << "socket falhou\n"; return 1; }
     int opt = 1;
     setsockopt(sfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
-
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = INADDR_ANY;
@@ -194,4 +200,36 @@ int main(){
             size_t cl = req.find("Content-Length:");
             if(cl != std::string::npos){
                 size_t cle = req.find("\r\n", cl);
-                long need = std::atol(req.substr(cl + 15, cle - cl - 15).c_str
+                long need = std::atol(req.substr(cl + 15, cle - cl - 15).c_str());
+                while((long)body.size() < need){
+                    ssize_t m = read(fd, buf, sizeof(buf)-1);
+                    if(m <= 0) break;
+                    buf[m] = '\0'; body += buf;
+                }
+            }
+        }
+
+        if(req.find("OPTIONS ") == 0){
+            enviar(fd, 204, "");
+        }
+        else if(req.find("GET /api/ping") != std::string::npos){
+            bool ok = adb_ok();
+            enviar(fd, 200,
+                std::string("{\"status\":\"ok\",\"adb\":") + (ok?"true":"false") + "}");
+        }
+        else if(req.find("POST /api/injetar") != std::string::npos){
+            std::string jogo = json_get(body, "jogo");
+            std::string ip   = json_get(body, "ip");
+            std::string porta= json_get(body, "porta");
+            if(jogo.empty())  jogo  = "Free Fire";
+            if(ip.empty())    ip    = "127.0.0.1";
+            int p = porta.empty() ? 5050 : std::atoi(porta.c_str());
+            enviar(fd, 200, injetar(jogo, ip, p));
+        }
+        else {
+            enviar(fd, 404, "{\"status\":\"erro\",\"msg\":\"rota desconhecida\"}");
+        }
+        close(fd);
+    }
+    return 0;
+}
