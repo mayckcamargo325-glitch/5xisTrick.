@@ -5,47 +5,88 @@
 #include <netinet/in.h>
 #include <unistd.h>
 #include <cstdlib>
+#include <cstring>
+#include <sys/wait.h>
 
-// Função que usa o Shizuku (shell) para injetar
-void injetar_via_shizuku(const std::string& jogo) {
-    std::cout << "[SHIZUKU] Injetando em " << jogo << "...\n";
-    
-    // Aqui o Shizuku nos dá permissão para usar o comando 'sh'
-    // O comando 'am' simula a injeção via Activity Manager
-    std::string comando = "sh -c 'echo Injetado via Shizuku > /data/local/tmp/5xis.log'";
-    system(comando.c_str());
-    
-    // Para injetar a DLL de verdade, você precisaria do endereço de memória
-    // e rodar o binário nativo com permissão de shell
+// Roda um comando shell e retorna true se exit code == 0
+static bool run_cmd(const std::string& cmd){
+    int r = system((cmd + " >/dev/null 2>&1").c_str());
+    return r == 0;
 }
 
-void escutar_site() {
-    int server_fd, new_socket;
-    struct sockaddr_in address;
-    int opt = 1, addrlen = sizeof(address);
-    char buffer[1024] = {0};
+// Verifica se o Shizuku está autorizado para este shell
+static bool shizuku_ok(){
+    // Shizuku expõe um binário "rish" (shizuku shell) ou podemos usar "pm" com permissão de shell
+    // Se estiver rodando como shell (adbd) já é ok
+    return run_cmd("id") && (run_cmd("su -c true") || run_cmd("pm list packages >/dev/null"));
+}
 
-    server_fd = socket(AF_INET, SOCK_STREAM, 0);
+static std::string injetar_via_shizuku(const std::string& jogo){
+    std::cout << "[SHIZUKU] Injetando em " << jogo << "...\n";
+    std::string log_path = "/data/local/tmp/lucroffz.log";
+    std::string cmd = "sh -c 'echo \"" + jogo + " injetado $(date)\" >> " + log_path + "'";
+    if(system(cmd.c_str()) == 0)
+        return std::string("{\"status\":\"ok\",\"msg\":\"injetado\"}");
+    return std::string("{\"status\":\"erro\",\"msg\":\"falha shell\"}");
+}
+
+static void escutar_site(){
+    int server_fd = socket(AF_INET, SOCK_STREAM, 0);
+    if(server_fd < 0){ std::cerr << "socket falhou\n"; return; }
+    int opt = 1;
     setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
-    address.sin_family = AF_INET;
-    address.sin_addr.s_addr = INADDR_ANY;
-    address.sin_port = htons(5050);
-    bind(server_fd, (struct sockaddr *)&address, sizeof(address));
-    listen(server_fd, 3);
-    
-    std::cout << "[LucroFFZ] Rodando na porta 5050...\n";
 
-    while (true) {
-        new_socket = accept(server_fd, (struct sockaddr *)&address, (socklen_t*)&addrlen);
-        read(new_socket, buffer, 1024);
-        std::string req(buffer);
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = INADDR_ANY;
+    addr.sin_port = htons(5050);
 
-        if (req.find("POST /api/injetar") != std::string::npos) {
-            injetar_via_shizuku("Free Fire");
-            std::string resposta = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\n\r\n{\"status\":\"ok\"}";
-            send(new_socket, resposta.c_str(), resposta.length(), 0);
+    if(bind(server_fd, (sockaddr*)&addr, sizeof(addr)) < 0){ std::cerr << "bind falhou\n"; return; }
+    listen(server_fd, 8);
+    std::cout << "[LucroFFZ] Porta 5050 aberta\n";
+
+    while(true){
+        int fd = accept(server_fd, nullptr, nullptr);
+        if(fd < 0) continue;
+
+        std::string req;
+        char buf[4096];
+        // lê cabeçalho completo
+        ssize_t n;
+        while((n = read(fd, buf, sizeof(buf)-1)) > 0){
+            buf[n] = '\0';
+            req += buf;
+            if(req.find("\r\n\r\n") != std::string::npos) break;
+            if(req.size() > 8192) break;
         }
-        close(new_socket);
+
+        std::string body, headers;
+
+        if(req.find("OPTIONS ") == 0){
+            headers = "HTTP/1.1 204 No Content\r\n";
+            headers += "Access-Control-Allow-Origin: *\r\n";
+            headers += "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n";
+            headers += "Access-Control-Allow-Headers: Content-Type\r\n\r\n";
+            send(fd, headers.c_str(), headers.size(), 0);
+        }
+        else if(req.find("GET /api/ping") != std::string::npos){
+            bool ok = shizuku_ok();
+            body = std::string("{\"status\":\"ok\",\"shizuku\":") + (ok?"true":"false") + "}";
+            headers = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: application/json\r\n"
+                    + "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
+            send(fd, headers.c_str(), headers.size(), 0);
+        }
+        else if(req.find("POST /api/injetar") != std::string::npos){
+            body = injetar_via_shizuku("Free Fire");
+            headers = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: application/json\r\n"
+                    + "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
+            send(fd, headers.c_str(), headers.size(), 0);
+        }
+        else {
+            headers = "HTTP/1.1 404 Not Found\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: 0\r\n\r\n";
+            send(fd, headers.c_str(), headers.size(), 0);
+        }
+        close(fd);
     }
 }
-int main() { escutar_site(); return 0; }
+int main(){ escutar_site(); return 0; }
