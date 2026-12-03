@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
+<html lang="pt-BR"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LucroFFZ 🇲🇦 auxílio</title>
+<title>gerador de key</title>
 <meta name="theme-color" content="#0F0F0F">
-<link rel="manifest" href="manifest.json">
 <style>
 :root{--primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;--text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;--success:#30D158;--danger:#F40009;--warn:#ffb020}
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -63,84 +60,81 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .option-card.active .radio-select{border-color:var(--primary)}
 .option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
 .note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;line-height:1.5}
-#install-btn{position:fixed;bottom:20px;right:20px;background:var(--primary);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(180,50,255,.5);cursor:pointer;display:none;z-index:9999}
 .resumo-arma{background:rgba(48,209,88,.08);border:1px solid var(--success);border-radius:14px;padding:12px;margin-bottom:15px;font-size:12px;color:var(--text-main);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .resumo-arma .badge{background:rgba(48,209,88,.2);color:var(--success);padding:4px 10px;border-radius:20px;font-weight:800;font-size:11px;white-space:nowrap}
 .resumo-arma .vazio{color:var(--text-muted);font-style:italic}
 .btn-todos{background:transparent;border:1px dashed var(--primary);color:var(--primary);width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px}
 .btn-todos:active{transform:scale(.98)}
-#generator-screen{min-height:100vh;padding:20px;display:flex;flex-direction:column;align-items:center}
-.gen-card{background:rgba(18,18,22,.95);border:1px solid var(--primary);border-radius:24px;padding:24px 20px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(180,50,255,.3);margin-top:20px}
+#admin-screen{min-height:100vh;padding:20px;display:flex;flex-direction:column;align-items:center;background:rgba(10,10,12,0.95)}
+.gen-card{background:var(--bg-card);border:1px solid var(--primary);border-radius:24px;padding:24px 20px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(180,50,255,.3);margin-top:20px}
 .gen-title{font-size:20px;font-weight:800;color:var(--primary);text-align:center;margin-bottom:6px;text-transform:uppercase}
 .gen-sub{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:20px}
 .gen-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
 .gen-opt{background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:.2s;font-size:13px;font-weight:700}
 .gen-opt.active{border-color:var(--primary);background:rgba(180,50,255,.15);color:var(--primary);box-shadow:0 0 12px rgba(180,50,255,.3)}
 .gen-opt small{display:block;font-size:10px;color:var(--text-muted);font-weight:400;margin-top:3px}
-.gen-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-top:10px;box-shadow:0 4px 15px rgba(180,50,255,.3)}
-.gen-btn:active{transform:scale(.98)}
-.gen-lista{margin-top:20px;max-height:340px;overflow-y:auto}
-.gen-item{background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;padding:12px;margin-bottom:8px;font-family:monospace;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.gen-item .key-txt{color:var(--success);font-weight:bold;flex:1;word-break:break-all;min-width:150px}
-.gen-item .key-dur{font-size:10px;color:var(--primary);background:rgba(180,50,255,.15);padding:3px 8px;border-radius:10px;white-space:nowrap}
-.gen-item .key-exp{font-size:10px;color:var(--text-muted);width:100%;margin-top:4px}
-.gen-item .copy-btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:10px;font-weight:700;cursor:pointer}
-.gen-item.expirada{border-color:var(--danger);opacity:.6}
-.gen-item.expirada .key-txt{text-decoration:line-through;color:var(--danger)}
-.gen-back{background:transparent;border:1px solid var(--border-color);color:var(--text-muted);padding:10px 20px;border-radius:12px;font-size:12px;cursor:pointer;margin-top:15px}
-.gen-extra{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.gen-extra button{background:transparent;border:1px solid var(--border-color);color:var(--text-muted);padding:10px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
-.gen-extra button:active{transform:scale(.97)}
+.gen-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-top:10px;}
+.gen-result{background:#000;border:1px solid var(--success);border-radius:12px;padding:15px;margin-top:15px;text-align:center;display:none; max-height: 200px; overflow-y: auto;}
+.gen-result span{display:block;font-family:monospace;font-size:14px;color:var(--success);font-weight:bold;margin-bottom:5px;word-break:break-all; text-align: left;}
+.btn-download-html {background:var(--success); color:#000; border:none; padding:15px; border-radius:8px; font-weight:bold; width:100%; margin-top:15px; display:none; cursor:pointer;}
 </style>
 </head>
 <body>
 <div class="app-container">
 
-  <div id="key-screen" class="screen active">
+  <!-- TELA DE LOGIN -->
+  <div id="key-screen" class="screen">
     <div class="key-card">
       <div class="key-icon">🔑</div>
       <div class="key-title">LucroFFZ Acesso</div>
-      <div class="key-error" id="key-error">Key inválida.</div>
-      <input type="text" id="key-input" class="key-input" placeholder="Digite sua Key"
-             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="key-error" id="key-error" style="display: none;">Key inválida ou expirada.</div>
+      <input type="text" id="key-input" class="key-input ok" placeholder="Digite sua Key" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <button type="button" class="key-btn" id="btn-key">Desbloquear</button>
       <div class="key-hint" id="key-hint"></div>
     </div>
   </div>
 
-  <div id="generator-screen" class="screen">
+  <!-- TELA DO GERADOR -->
+  <div id="admin-screen" class="screen active">
     <div class="gen-card">
-      <div class="gen-title">🔑 Gerador de Keys</div>
-      <div class="gen-sub">Escolha a duração e gere</div>
+      <div class="gen-title">👑 Painel do Dono</div>
+      <div class="gen-sub">Gere suas keys e baixe o app</div>
+      
       <div class="gen-opts" id="gen-opts">
-        <div class="gen-opt" data-dur="1" onclick="selecionarDur(this)">1 dia<small>teste</small></div>
+        <div class="gen-opt active" data-dur="1" onclick="selecionarDur(this)">1 dia<small>teste</small></div>
         <div class="gen-opt" data-dur="5" onclick="selecionarDur(this)">5 dias<small>curta</small></div>
         <div class="gen-opt" data-dur="7" onclick="selecionarDur(this)">7 dias<small>semana</small></div>
         <div class="gen-opt" data-dur="30" onclick="selecionarDur(this)">30 dias<small>mensal</small></div>
         <div class="gen-opt" data-dur="0" onclick="selecionarDur(this)">Permanente<small>vitalícia</small></div>
       </div>
-      <button type="button" class="gen-btn" onclick="gerarKey()">Gerar Key</button>
-      <div class="gen-extra">
-        <button onclick="exportarKeys()">📤 Exportar</button>
-        <button onclick="document.getElementById('import-file').click()">📥 Importar</button>
+
+      <div style="margin-bottom: 15px;">
+        <label style="font-size:12px; color:var(--text-muted);">Quantidade de keys:</label>
+        <input type="number" id="qtd-keys" value="1" min="1" max="100" style="width:100%; padding:12px; background:var(--bg-main); border:1px solid var(--border-color); border-radius:8px; color:#fff; font-size:16px; text-align:center; margin-top:5px;">
       </div>
-      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarKeys(event)">
-      <div class="gen-lista" id="gen-lista"></div>
-      <div style="text-align:center">
-        <button class="gen-back" onclick="voltarKey()">← Voltar</button>
+
+      <button type="button" class="gen-btn" onclick="gerarKeyAdmin()">Gerar Key(s)</button>
+      
+      <div class="gen-result" id="gen-result" style="display: block;"><span>LucroFFZ-HQWR-GPPA-DMGE (1 dia)</span></div>
+
+      <button type="button" class="btn-download-html" id="btn-baixar" onclick="baixarHTML()" style="display: block;">💾 Baixar index.html Atualizado</button>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button style="background:transparent; border:none; color:#7a7a85; font-size:12px; cursor:pointer;" onclick="sair()">← Voltar</button>
       </div>
     </div>
   </div>
 
+  <!-- PAINEL DO CHEAT -->
   <div id="main-screen" class="screen">
     <header><div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div></header>
     <div class="panel-layout">
       <aside class="sidebar">
-        <div class="side-btn active" data-tab="tab-aimbot"     onclick="mudarAba(this)">◎</div>
-        <div class="side-btn"        data-tab="tab-otimizacao" onclick="mudarAba(this)">🛡️</div>
-        <div class="side-btn"        data-tab="tab-boneco"     onclick="mudarAba(this)">🧍</div>
-        <div class="side-btn"        data-tab="tab-arma"       onclick="mudarAba(this)">🎯</div>
-        <div class="side-btn"        data-tab="tab-injector"   onclick="mudarAba(this)">💉</div>
+        <div class="side-btn active" data-tab="tab-aimbot" onclick="mudarAba(this)">◎</div>
+        <div class="side-btn" data-tab="tab-otimizacao" onclick="mudarAba(this)">🛡️</div>
+        <div class="side-btn" data-tab="tab-boneco" onclick="mudarAba(this)">🧍</div>
+        <div class="side-btn" data-tab="tab-arma" onclick="mudarAba(this)">🎯</div>
+        <div class="side-btn" data-tab="tab-injector" onclick="mudarAba(this)">💉</div>
       </aside>
       <main class="content-area">
 
@@ -186,15 +180,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
           <button type="button" class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
           <button type="button" class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
           <button type="button" class="btn-inject btn-download" onclick="baixarJSON()">💾 Baixar lucroffz.json</button>
-          <div class="note">
-            O JSON é gerado e baixado no celular.<br>
-            Mova com o <b>ZArchiver (root)</b> para:<br>
-            <code>/data/data/com.dts.freefireth/files/</code><br>
-            <code>/data/data/com.dts.freefiremax/files/</code>
-          </div>
-          <div class="console-box" id="console">
-            <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div>
-          </div>
+          <div class="note">Mova o JSON com o <b>ZArchiver</b> para a pasta do jogo.</div>
+          <div class="console-box" id="console"><div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div></div>
         </div>
 
       </main>
@@ -202,138 +189,91 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
   </div>
 </div>
 
-<button id="install-btn">📲 Instalar App</button>
-
 <script>
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
-const KEY_GERADOR    = "blatando tudo";
-const STORAGE_KEYS   = "lucroffz_keys_geradas";
+const KEY_ADMIN = "blatando tudo";
+
+// ESSA VARIÁVEL VAI SER SOBRESCRITA COM AS NOVAS KEYS QUANDO VOCÊ BAIXAR O ARQUIVO
+let KEYS_EMBUTIDAS = [
+  {
+    "key": "LucroFFZ-HQWR-GPPA-DMGE",
+    "label": "1 dia",
+    "expira": 1796405446473
+  }
+]; 
 
 let tempoBoneco = "1.9";
 let ultimoJSON = null;
 let duracaoSelecionada = null;
+let keysGeradasNesteLote = [];
 
 const ARMAS = {
-  UMP:      { nome:"UMP",      atributos:{ velocidade_disparo:2, precisao:1 } },
-  XM8:      { nome:"XM8",      atributos:{ velocidade_disparo:1, precisao:1 } },
-  DESERT:   { nome:"DESERT",   atributos:{ precisao:1 } },
+  UMP: { nome:"UMP", atributos:{ velocidade_disparo:2, precisao:1 } },
+  XM8: { nome:"XM8", atributos:{ velocidade_disparo:1, precisao:1 } },
+  DESERT: { nome:"DESERT", atributos:{ precisao:1 } },
   MINI_UZI: { nome:"MINI UZI", atributos:{ velocidade_movimento:1 } }
 };
 
 function log(msg, tipo){
-  const box = document.getElementById('console');
-  if(!box) return;
-  const t = new Date().toLocaleTimeString('pt-BR');
-  let color = '';
-  if(tipo === 'ok')   color = 'color:var(--success);';
-  if(tipo === 'err')  color = 'color:var(--danger);';
-  if(tipo === 'warn') color = 'color:var(--warn);';
-  box.insertAdjacentHTML('beforeend',
-    `<div class="console-line"><span class="time">[${t}]</span> <span class="tag" style="${color}">${msg}</span></div>`);
+  const box = document.getElementById('console'); if(!box) return;
+  const t = new Date().toLocaleTimeString('pt-BR'); let color = '';
+  if(tipo === 'ok') color = 'color:var(--success);'; if(tipo === 'err') color = 'color:var(--danger);';
+  box.insertAdjacentHTML('beforeend', `<div class="console-line"><span class="time">[${t}]</span> <span class="tag" style="${color}">${msg}</span></div>`);
   box.scrollTop = box.scrollHeight;
 }
 
 function limparKey(s){ return (s||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim(); }
 
-/* ============================================================
-   STORAGE DE KEYS
-============================================================ */
-function carregarKeys(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEYS);
-    return raw ? JSON.parse(raw) : [];
-  }catch(e){ return []; }
-}
-function salvarKeys(lista){
-  localStorage.setItem(STORAGE_KEYS, JSON.stringify(lista));
-}
-function buscarKey(key){
-  const alvo = key.toLowerCase();
-  return carregarKeys().find(k => k.key.toLowerCase() === alvo) || null;
-}
-function keyExpirada(reg){
-  if(!reg) return true;
-  if(reg.expira === null) return false;
-  return Date.now() > reg.expira;
-}
-function formatarData(ts){
-  if(ts === null) return "Nunca expira";
-  return new Date(ts).toLocaleString('pt-BR');
-}
-
-/* ============================================================
-   VALIDAÇÃO DE KEY
-============================================================ */
 function validarKey(){
   const inputEl = document.getElementById('key-input');
-  const errEl   = document.getElementById('key-error');
-  const hintEl  = document.getElementById('key-hint');
-  const valor   = limparKey(inputEl.value);
-  const low     = valor.toLowerCase();
+  const errEl = document.getElementById('key-error');
+  const hintEl = document.getElementById('key-hint');
+  const valor = limparKey(inputEl.value);
+  const low = valor.toLowerCase();
 
-  if(!valor){
-    errEl.textContent='Digite uma key.'; errEl.style.display='block';
-    inputEl.classList.remove('ok'); inputEl.classList.add('err'); return;
-  }
+  if(!valor){ errEl.textContent='Digite uma key.'; errEl.style.display='block'; inputEl.classList.add('err'); return; }
 
-  if(low === KEY_GERADOR.toLowerCase()){
-    inputEl.classList.remove('err'); inputEl.classList.add('ok');
-    errEl.style.display='none'; hintEl.textContent='';
-    setTimeout(()=>{
-      document.getElementById('key-screen').classList.remove('active');
-      document.getElementById('generator-screen').classList.add('active');
-      carregarKeysSalvas();
-    },200);
+  // ACESSO ADMIN
+  if(low === KEY_ADMIN.toLowerCase()){
+    inputEl.classList.remove('err'); inputEl.classList.add('ok'); errEl.style.display='none';
+    setTimeout(()=>{ document.getElementById('key-screen').classList.remove('active'); document.getElementById('admin-screen').classList.add('active'); },200);
     return;
   }
 
+  // ACESSO PERMANENTE
   if(low === KEY_PERMANENTE.toLowerCase()){
-    inputEl.classList.remove('err'); inputEl.classList.add('ok');
-    errEl.style.display='none'; hintEl.textContent='';
-    setTimeout(()=>{
-      document.getElementById('key-screen').classList.remove('active');
-      document.getElementById('main-screen').classList.add('active');
-    },200);
+    inputEl.classList.remove('err'); inputEl.classList.add('ok'); errEl.style.display='none';
+    setTimeout(()=>{ document.getElementById('key-screen').classList.remove('active'); document.getElementById('main-screen').classList.add('active'); },200);
     return;
   }
 
-  const regex = /^lucroffz-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/i;
-  if(regex.test(valor)){
-    const reg = buscarKey(valor);
-    if(!reg){
-      errEl.textContent='Key não encontrada. Gere uma nova.';
-      errEl.style.display='block';
-      inputEl.classList.remove('ok'); inputEl.classList.add('err');
-      setTimeout(()=>inputEl.classList.remove('err'),1800);
+  // ACESSO CLIENTE (Verifica na lista de keys embutidas)
+  const reg = KEYS_EMBUTIDAS.find(k => k.key.toLowerCase() === low);
+  if(reg){
+    if(reg.expira !== null && Date.now() > reg.expira){
+      errEl.textContent='Key expirada.'; errEl.style.display='block'; inputEl.classList.add('err');
+      hintEl.textContent = 'Expirou em: ' + new Date(reg.expira).toLocaleString('pt-BR');
       return;
     }
-    if(keyExpirada(reg)){
-      errEl.textContent='Key expirada. Gere uma nova.';
-      errEl.style.display='block';
-      hintEl.textContent = 'Expirou em: ' + formatarData(reg.expira);
-      inputEl.classList.remove('ok'); inputEl.classList.add('err');
-      setTimeout(()=>inputEl.classList.remove('err'),2500);
-      return;
-    }
-    inputEl.classList.remove('err'); inputEl.classList.add('ok');
-    errEl.style.display='none';
-    hintEl.textContent = 'Expira: ' + formatarData(reg.expira);
-    setTimeout(()=>{
-      document.getElementById('key-screen').classList.remove('active');
-      document.getElementById('main-screen').classList.add('active');
-    },600);
+    inputEl.classList.remove('err'); inputEl.classList.add('ok'); errEl.style.display='none';
+    hintEl.textContent = 'Expira: ' + (reg.expira === null ? 'Nunca' : new Date(reg.expira).toLocaleString('pt-BR'));
+    setTimeout(()=>{ document.getElementById('key-screen').classList.remove('active'); document.getElementById('main-screen').classList.add('active'); },600);
     return;
   }
 
-  errEl.textContent='Key inválida.';
-  errEl.style.display='block';
-  inputEl.classList.remove('ok'); inputEl.classList.add('err');
-  hintEl.textContent = `Recebido: "${valor}" (${valor.length} caracteres)`;
-  setTimeout(()=>inputEl.classList.remove('err'),1800);
+  errEl.textContent='Key inválida ou não encontrada.'; errEl.style.display='block';
+  inputEl.classList.add('err'); setTimeout(()=>inputEl.classList.remove('err'),1800);
+}
+
+function sair() {
+    document.getElementById('admin-screen').classList.remove('active');
+    document.getElementById('key-screen').classList.add('active');
+    document.getElementById('key-input').value = '';
+    document.getElementById('key-hint').textContent = '';
 }
 
 /* ============================================================
-   GERADOR
+   GERADOR ADMIN
 ============================================================ */
 function selecionarDur(el){
   document.querySelectorAll('.gen-opt').forEach(o=>o.classList.remove('active'));
@@ -348,288 +288,124 @@ function gerarSegmento(){
   return s;
 }
 
-function gerarKey(){
-  if(duracaoSelecionada === null){
-    alert("Escolha uma duração primeiro.");
-    return;
-  }
-  const key = `LucroFFZ-${gerarSegmento()}-${gerarSegmento()}-${gerarSegmento()}`;
-  const durLabel = duracaoSelecionada === 0 ? "Permanente" : `${duracaoSelecionada} dia${duracaoSelecionada>1?'s':''}`;
-  const item = {
-    key,
-    duracao: duracaoSelecionada,
-    label: durLabel,
-    criada: Date.now(),
-    expira: duracaoSelecionada === 0 ? null : Date.now() + duracaoSelecionada*24*60*60*1000
-  };
-  const lista = carregarKeys();
-  lista.push(item);
-  salvarKeys(lista);
-  document.getElementById('gen-lista').insertAdjacentHTML('afterbegin', renderItemKey(item));
-}
+function gerarKeyAdmin() {
+    if(duracaoSelecionada === null) { alert("Escolha uma duração primeiro."); return; }
+    const qtd = parseInt(document.getElementById('qtd-keys').value) || 1;
+    
+    const durLabel = duracaoSelecionada === 0 ? "Permanente" : `${duracaoSelecionada} dia${duracaoSelecionada>1?'s':''}`;
+    const expira = duracaoSelecionada === 0 ? null : Date.now() + duracaoSelecionada*24*60*60*1000;
+    
+    const resultBox = document.getElementById('gen-result');
+    resultBox.innerHTML = '';
+    resultBox.style.display = 'block';
+    keysGeradasNesteLote = [];
 
-function carregarKeysSalvas(){
-  const box = document.getElementById('gen-lista');
-  const lista = carregarKeys();
-  box.innerHTML = '';
-  if(lista.length === 0){
-    box.innerHTML = '<div style="color:#7a7a85;font-size:12px;text-align:center">Nenhuma key gerada ainda.</div>';
-    return;
-  }
-  lista.slice().reverse().forEach(k=>{
-    box.insertAdjacentHTML('beforeend', renderItemKey(k));
-  });
-}
+    for(let i=0; i<qtd; i++) {
+        const key = `LucroFFZ-${gerarSegmento()}-${gerarSegmento()}-${gerarSegmento()}`;
+        const item = { key: key, label: durLabel, expira: expira };
+        
+        KEYS_EMBUTIDAS.push(item); // Adiciona à memória
+        keysGeradasNesteLote.push(item);
 
-function renderItemKey(k){
-  const exp = k.expira === null ? 'Nunca expira' : new Date(k.expira).toLocaleString('pt-BR');
-  const expirada = keyExpirada(k);
-  const cls = expirada ? 'gen-item expirada' : 'gen-item';
-  return `<div class="${cls}">
-    <span class="key-txt">${k.key}</span>
-    <span class="key-dur">${k.label}</span>
-    <span class="key-exp">Expira: ${exp}</span>
-    <button class="copy-btn" onclick="copiarKey('${k.key}')">Copiar</button>
-  </div>`;
-}
-
-function copiarKey(key){
-  navigator.clipboard.writeText(key).then(()=>{
-    alert("Key copiada: " + key);
-  }).catch(()=>{
-    prompt("Copie a key:", key);
-  });
-}
-
-function exportarKeys(){
-  const lista = carregarKeys();
-  if(lista.length === 0){ alert("Nenhuma key pra exportar."); return; }
-  const blob = new Blob([JSON.stringify(lista, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'lucroffz_keys_backup.json';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(url), 2000);
-  alert("Backup exportado! Guarde o arquivo.");
-}
-
-function importarKeys(event){
-  const file = event.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = (e)=>{
-    try{
-      const lista = JSON.parse(e.target.result);
-      if(!Array.isArray(lista)) throw new Error("formato inválido");
-      const atual = carregarKeys();
-      const merged = [...atual, ...lista];
-      salvarKeys(merged);
-      alert(`${lista.length} keys importadas!`);
-      carregarKeysSalvas();
-    }catch(err){
-      alert("Arquivo inválido: " + err.message);
+        resultBox.innerHTML += `<span>${key} (${durLabel})</span>`;
     }
-  };
-  reader.readAsText(file);
+
+    document.getElementById('btn-baixar').style.display = 'block';
 }
 
-function voltarKey(){
-  document.getElementById('generator-screen').classList.remove('active');
-  document.getElementById('key-screen').classList.add('active');
-  document.getElementById('key-input').value = '';
-  document.getElementById('key-hint').textContent = '';
+function baixarHTML() {
+    // Pega o código HTML atual da página
+    let htmlAtual = document.documentElement.outerHTML;
+    
+    // Transforma a lista de keys em texto JSON
+    const jsonString = JSON.stringify(KEYS_EMBUTIDAS, null, 2);
+    
+    // Substitui a linha "let KEYS_EMBUTIDAS = [];" pelas keys reais no código
+    // A mágica acontece aqui: a gente procura a declaração e troca pelo array cheio
+    const regex = /let KEYS_EMBUTIDAS = \[\];/;
+    htmlAtual = htmlAtual.replace(regex, `let KEYS_EMBUTIDAS = ${jsonString};`);
+
+    // Cria o arquivo e baixa
+    const blob = new Blob([htmlAtual], {type: 'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'index.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    
+    alert("App gerado com sucesso! O arquivo 'index.html' foi baixado. Suba ele no seu GitHub.");
 }
 
 /* ============================================================
-   NAVEGAÇÃO
+   FUNÇÕES DO PAINEL (CLIENTE)
 ============================================================ */
 function mudarAba(btn){
-  document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
-  const target = document.getElementById(btn.dataset.tab);
-  if(target) target.classList.add('active');
+  document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active')); document.getElementById(btn.dataset.tab).classList.add('active');
 }
-
-function toggleCard(card){
-  card.classList.toggle('active');
-  const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active');
-}
-
-function selecionarTempo(card, tempo){
-  document.querySelectorAll('#tab-boneco .option-card').forEach(c=>c.classList.remove('active'));
-  card.classList.add('active'); tempoBoneco = tempo;
-}
-
-/* ============================================================
-   ARMAS
-============================================================ */
-function toggleArma(card){
-  card.classList.toggle('active');
-  const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active');
-  atualizarResumo();
-}
-
+function toggleCard(card){ card.classList.toggle('active'); const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active'); }
+function selecionarTempo(card, tempo){ document.querySelectorAll('#tab-boneco .option-card').forEach(c=>c.classList.remove('active')); card.classList.add('active'); tempoBoneco = tempo; }
+function toggleArma(card){ card.classList.toggle('active'); const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active'); atualizarResumo(); }
 function toggleTodasArmas(){
   const cards = document.querySelectorAll('#tab-arma .option-card[data-weapon]');
   const todas = Array.from(cards).every(c=>c.classList.contains('active'));
-  cards.forEach(c=>{
-    c.classList.toggle('active', !todas);
-    const t = c.querySelector('.toggle');
-    if(t) t.classList.toggle('active', !todas);
-  });
+  cards.forEach(c=>{ c.classList.toggle('active', !todas); const t = c.querySelector('.toggle'); if(t) t.classList.toggle('active', !todas); });
   atualizarResumo();
-  log(todas ? 'Todas as armas desativadas.' : 'Todas as armas ativadas.', 'ok');
 }
-
-function armasAtivas(){
-  return Array.from(document.querySelectorAll('#tab-arma .option-card[data-weapon]'))
-    .filter(c=>c.classList.contains('active'))
-    .map(c=>c.dataset.weapon);
-}
-
+function armasAtivas(){ return Array.from(document.querySelectorAll('#tab-arma .option-card[data-weapon]')).filter(c=>c.classList.contains('active')).map(c=>c.dataset.weapon); }
 function somarAtributos(lista){
   const total = { velocidade_disparo:0, precisao:0, velocidade_movimento:0 };
-  lista.forEach(k=>{
-    const a = ARMAS[k].atributos;
-    Object.keys(a).forEach(at=>{ total[at] = (total[at]||0) + a[at]; });
-  });
+  lista.forEach(k=>{ const a = ARMAS[k].atributos; Object.keys(a).forEach(at=>{ total[at] = (total[at]||0) + a[at]; }); });
   return total;
 }
-
 function atualizarResumo(){
-  const box = document.getElementById('resumo-arma');
-  const lista = armasAtivas();
-  if(lista.length === 0){
-    box.innerHTML = '<span class="vazio">Nenhuma arma ativa</span>';
-    return;
-  }
-  const total = somarAtributos(lista);
-  const badges = [];
-  if(total.velocidade_disparo)   badges.push(`<span class="badge">🔥 +${total.velocidade_disparo} disparo</span>`);
-  if(total.precisao)             badges.push(`<span class="badge">🎯 +${total.precisao} precisão</span>`);
+  const box = document.getElementById('resumo-arma'); const lista = armasAtivas();
+  if(lista.length === 0){ box.innerHTML = '<span class="vazio">Nenhuma arma ativa</span>'; return; }
+  const total = somarAtributos(lista); const badges = [];
+  if(total.velocidade_disparo) badges.push(`<span class="badge">🔥 +${total.velocidade_disparo} disparo</span>`);
+  if(total.precisao) badges.push(`<span class="badge">🎯 +${total.precisao} precisão</span>`);
   if(total.velocidade_movimento) badges.push(`<span class="badge">🏃 +${total.velocidade_movimento} movimento</span>`);
   box.innerHTML = badges.join('') || '<span class="vazio">Nenhum atributo</span>';
 }
-
-/* ============================================================
-   CONFIG → JSON
-============================================================ */
 function coletarConfig(jogo){
   const pkg = jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth';
   const lista = armasAtivas();
   const cfg = {
-    cheat: "LucroFFZ",
-    versao: "1.0",
-    jogo,
-    package: pkg,
-    local: {
-      arquivo: `/data/data/${pkg}/files/lucroffz.json`,
-      pasta:   `/data/data/${pkg}/files`
-    },
-    config: {
-      precision: false,
-      precisao: false,
-      diminuir_recuo: false,
-      fov: Number(document.getElementById('fov-slider').value),
-      boneco_lento: Number(tempoBoneco),
-      otimizacao: false,
-      clear_graphics: false,
-      fps_120: false
-    },
-    armas: {
-      ativas: lista,
-      atributos: somarAtributos(lista)
-    },
+    cheat: "LucroFFZ", versao: "1.0", jogo, package: pkg,
+    local: { arquivo: `/data/data/${pkg}/files/lucroffz.json`, pasta: `/data/data/${pkg}/files` },
+    config: { precision: false, precisao: false, diminuir_recuo: false, fov: Number(document.getElementById('fov-slider').value), boneco_lento: Number(tempoBoneco), otimizacao: false, clear_graphics: false, fps_120: false },
+    armas: { ativas: lista, atributos: somarAtributos(lista) },
     timestamp: Math.floor(Date.now()/1000)
   };
-  document.querySelectorAll('#tab-aimbot .option-card[data-key]').forEach(c=>{
-    cfg.config[c.dataset.key] = c.classList.contains('active');
-  });
-  document.querySelectorAll('#tab-otimizacao .option-card[data-key]').forEach(c=>{
-    cfg.config[c.dataset.key] = c.classList.contains('active');
-  });
+  document.querySelectorAll('#tab-aimbot .option-card[data-key]').forEach(c=>{ cfg.config[c.dataset.key] = c.classList.contains('active'); });
+  document.querySelectorAll('#tab-otimizacao .option-card[data-key]').forEach(c=>{ cfg.config[c.dataset.key] = c.classList.contains('active'); });
   return cfg;
 }
-
-function gerarJSON(jogo){
-  const cfg = coletarConfig(jogo);
-  ultimoJSON = JSON.stringify(cfg, null, 2);
-  return cfg;
-}
-
+function gerarJSON(jogo){ const cfg = coletarConfig(jogo); ultimoJSON = JSON.stringify(cfg, null, 2); return cfg; }
 function baixarJSON(){
-  if(!ultimoJSON){
-    log('Gere o JSON primeiro clicando em INJETAR.', 'warn');
-    return;
-  }
-  const blob = new Blob([ultimoJSON], {type:'application/json'});
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href = url;
-  a.download = 'lucroffz.json';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(url), 2000);
-  log('[DOWNLOAD] lucroffz.json baixado.', 'ok');
+  if(!ultimoJSON){ log('Gere o JSON primeiro.', 'warn'); return; }
+  const blob = new Blob([ultimoJSON], {type:'application/json'}); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'lucroffz.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(()=>URL.revokeObjectURL(url), 2000);
 }
-
 function abrirJogo(pkg){
-  const intentUrl =
-    `intent://#Intent;package=${pkg};scheme=freefire;` +
-    `S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+pkg)};end`;
-  const a = document.createElement('a');
-  a.href = intentUrl;
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  const intentUrl = `intent://#Intent;package=${pkg};scheme=freefire;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+pkg)};end`;
+  const a = document.createElement('a'); a.href = intentUrl; a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
-
 function injetar(jogo){
-  const cfg = gerarJSON(jogo);
-  log(`JSON gerado para ${jogo} (${cfg.package}).`, 'ok');
-  log('[PATH] ' + cfg.local.arquivo, 'warn');
-  if(cfg.armas.ativas.length) log('[ARMAS] ' + cfg.armas.ativas.join(' + '), 'ok');
-  baixarJSON();
-  setTimeout(()=>{
-    log(`Abrindo ${jogo}...`, 'ok');
-    abrirJogo(cfg.package);
-  }, 600);
-}
-
-/* PWA install */
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e)=>{
-  e.preventDefault(); deferredPrompt = e;
-  document.getElementById('install-btn').style.display = 'block';
-});
-document.getElementById('install-btn').addEventListener('click', async ()=>{
-  if(!deferredPrompt) return;
-  deferredPrompt.prompt(); await deferredPrompt.userChoice;
-  deferredPrompt = null; document.getElementById('install-btn').style.display = 'none';
-});
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .then(r => console.log('SW ok', r))
-      .catch(e => console.log('SW falhou', e));
-  });
+  const cfg = gerarJSON(jogo); baixarJSON();
+  setTimeout(()=>{ abrirJogo(cfg.package); }, 600);
 }
 
 document.addEventListener('DOMContentLoaded', ()=>{
   document.getElementById('btn-key').addEventListener('click', validarKey);
-  document.getElementById('key-input').addEventListener('keydown', (e)=>{
-    if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
-  });
-  try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
+  document.getElementById('key-input').addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); validarKey(); } });
   atualizarResumo();
 });
 </script>
-</body>
-</html>
+
+
+</body></html>
