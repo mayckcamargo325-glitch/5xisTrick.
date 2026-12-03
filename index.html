@@ -64,12 +64,30 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
 .note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;line-height:1.5}
 #install-btn{position:fixed;bottom:20px;right:20px;background:var(--primary);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(180,50,255,.5);cursor:pointer;display:none;z-index:9999}
-/* RESUMO DE ATRIBUTOS */
 .resumo-arma{background:rgba(48,209,88,.08);border:1px solid var(--success);border-radius:14px;padding:12px;margin-bottom:15px;font-size:12px;color:var(--text-main);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .resumo-arma .badge{background:rgba(48,209,88,.2);color:var(--success);padding:4px 10px;border-radius:20px;font-weight:800;font-size:11px;white-space:nowrap}
 .resumo-arma .vazio{color:var(--text-muted);font-style:italic}
 .btn-todos{background:transparent;border:1px dashed var(--primary);color:var(--primary);width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px}
 .btn-todos:active{transform:scale(.98)}
+#generator-screen{min-height:100vh;padding:20px;display:flex;flex-direction:column;align-items:center}
+.gen-card{background:rgba(18,18,22,.95);border:1px solid var(--primary);border-radius:24px;padding:24px 20px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(180,50,255,.3);margin-top:20px}
+.gen-title{font-size:20px;font-weight:800;color:var(--primary);text-align:center;margin-bottom:6px;text-transform:uppercase}
+.gen-sub{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:20px}
+.gen-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.gen-opt{background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:.2s;font-size:13px;font-weight:700}
+.gen-opt.active{border-color:var(--primary);background:rgba(180,50,255,.15);color:var(--primary);box-shadow:0 0 12px rgba(180,50,255,.3)}
+.gen-opt small{display:block;font-size:10px;color:var(--text-muted);font-weight:400;margin-top:3px}
+.gen-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-top:10px;box-shadow:0 4px 15px rgba(180,50,255,.3)}
+.gen-btn:active{transform:scale(.98)}
+.gen-lista{margin-top:20px;max-height:340px;overflow-y:auto}
+.gen-item{background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;padding:12px;margin-bottom:8px;font-family:monospace;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.gen-item .key-txt{color:var(--success);font-weight:bold;flex:1;word-break:break-all;min-width:150px}
+.gen-item .key-dur{font-size:10px;color:var(--primary);background:rgba(180,50,255,.15);padding:3px 8px;border-radius:10px;white-space:nowrap}
+.gen-item .key-exp{font-size:10px;color:var(--text-muted);width:100%;margin-top:4px}
+.gen-item .copy-btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:10px;font-weight:700;cursor:pointer}
+.gen-item.expirada{border-color:var(--danger);opacity:.6}
+.gen-item.expirada .key-txt{text-decoration:line-through;color:var(--danger)}
+.gen-back{background:transparent;border:1px solid var(--border-color);color:var(--text-muted);padding:10px 20px;border-radius:12px;font-size:12px;cursor:pointer;margin-top:15px}
 </style>
 </head>
 <body>
@@ -85,6 +103,30 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <button type="button" class="key-btn" id="btn-key">Desbloquear</button>
       <div class="key-hint" id="key-hint"></div>
+    </div>
+  </div>
+
+  <!-- GERADOR -->
+  <div id="generator-screen" class="screen">
+    <div class="gen-card">
+      <div class="gen-title">🔑 Gerador de Keys</div>
+      <div class="gen-sub">Escolha a duração e gere</div>
+
+      <div class="gen-opts" id="gen-opts">
+        <div class="gen-opt" data-dur="1" onclick="selecionarDur(this)">1 dia<small>teste</small></div>
+        <div class="gen-opt" data-dur="5" onclick="selecionarDur(this)">5 dias<small>curta</small></div>
+        <div class="gen-opt" data-dur="7" onclick="selecionarDur(this)">7 dias<small>semana</small></div>
+        <div class="gen-opt" data-dur="30" onclick="selecionarDur(this)">30 dias<small>mensal</small></div>
+        <div class="gen-opt" data-dur="0" onclick="selecionarDur(this)">Permanente<small>vitalícia</small></div>
+      </div>
+
+      <button type="button" class="gen-btn" onclick="gerarKey()">Gerar Key</button>
+
+      <div class="gen-lista" id="gen-lista"></div>
+
+      <div style="text-align:center">
+        <button class="gen-back" onclick="voltarKey()">← Voltar</button>
+      </div>
     </div>
   </div>
 
@@ -134,46 +176,26 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
         <!-- ARMA -->
         <div id="tab-arma" class="tab-content">
           <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>ARMA</h2><p>Atributos acumulativos</p></div></div>
-
-          <div class="resumo-arma" id="resumo-arma">
-            <span class="vazio">Nenhuma arma ativa</span>
-          </div>
-
+          <div class="resumo-arma" id="resumo-arma"><span class="vazio">Nenhuma arma ativa</span></div>
           <button type="button" class="btn-todos" onclick="toggleTodasArmas()">⚡ Ativar / Desativar todas</button>
-
-          <div class="option-card" data-weapon="UMP" onclick="toggleArma(this)">
-            <div class="option-info"><h3>UMP</h3><p>+2 disparo • +1 precisão</p></div>
-            <div class="toggle"></div>
-          </div>
-          <div class="option-card" data-weapon="XM8" onclick="toggleArma(this)">
-            <div class="option-info"><h3>XM8</h3><p>+1 disparo • +1 precisão</p></div>
-            <div class="toggle"></div>
-          </div>
-          <div class="option-card" data-weapon="DESERT" onclick="toggleArma(this)">
-            <div class="option-info"><h3>DESERT</h3><p>+1 precisão</p></div>
-            <div class="toggle"></div>
-          </div>
-          <div class="option-card" data-weapon="MINI_UZI" onclick="toggleArma(this)">
-            <div class="option-info"><h3>MINI UZI</h3><p>+1 velocidade de movimento</p></div>
-            <div class="toggle"></div>
-          </div>
+          <div class="option-card" data-weapon="UMP" onclick="toggleArma(this)"><div class="option-info"><h3>UMP</h3><p>+2 disparo • +1 precisão</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-weapon="XM8" onclick="toggleArma(this)"><div class="option-info"><h3>XM8</h3><p>+1 disparo • +1 precisão</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-weapon="DESERT" onclick="toggleArma(this)"><div class="option-info"><h3>DESERT</h3><p>+1 precisão</p></div><div class="toggle"></div></div>
+          <div class="option-card" data-weapon="MINI_UZI" onclick="toggleArma(this)"><div class="option-info"><h3>MINI UZI</h3><p>+1 velocidade de movimento</p></div><div class="toggle"></div></div>
         </div>
 
         <!-- INJECTOR -->
         <div id="tab-injector" class="tab-content">
           <div class="header-title"><div class="header-icon">💉</div><div class="header-text"><h2>INJECTOR</h2><p>Gera JSON e abre o jogo</p></div></div>
-
           <button type="button" class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
           <button type="button" class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
           <button type="button" class="btn-inject btn-download" onclick="baixarJSON()">💾 Baixar lucroffz.json</button>
-
           <div class="note">
             O JSON é gerado e baixado no celular.<br>
             Mova com o <b>ZArchiver (root)</b> para:<br>
             <code>/data/data/com.dts.freefireth/files/</code><br>
             <code>/data/data/com.dts.freefiremax/files/</code>
           </div>
-
           <div class="console-box" id="console">
             <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div>
           </div>
@@ -187,9 +209,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <button id="install-btn">📲 Instalar App</button>
 
 <script>
-const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
+/* ============================================================
+   CONFIG — AJUSTE O IP DO SERVIDOR AQUI
+============================================================ */
+const API_BASE = "http://127.0.0.1:5050";
+// Se o servidor estiver no PC, use: "http://192.168.0.10:5050"
+// (troque pelo IP do seu PC na rede Wi-Fi)
+
 let tempoBoneco = "1.9";
 let ultimoJSON = null;
+let duracaoSelecionada = null;
 
 const ARMAS = {
   UMP:      { nome:"UMP",      atributos:{ velocidade_disparo:2, precisao:1 } },
@@ -198,6 +227,9 @@ const ARMAS = {
   MINI_UZI: { nome:"MINI UZI", atributos:{ velocidade_movimento:1 } }
 };
 
+/* ============================================================
+   LOG
+============================================================ */
 function log(msg, tipo){
   const box = document.getElementById('console');
   if(!box) return;
@@ -213,30 +245,163 @@ function log(msg, tipo){
 
 function limparKey(s){ return (s||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim(); }
 
-function validarKey(){
+/* ============================================================
+   API
+============================================================ */
+async function apiPost(path, body){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 6000);
+  try{
+    const r = await fetch(API_BASE + path, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body || {}),
+      signal: ctrl.signal,
+      cache: 'no-store'
+    });
+    clearTimeout(timer);
+    return await r.json();
+  }catch(e){
+    clearTimeout(timer);
+    throw e;
+  }
+}
+
+/* ============================================================
+   VALIDAÇÃO DE KEY (via servidor)
+============================================================ */
+async function validarKey(){
   const inputEl = document.getElementById('key-input');
   const errEl   = document.getElementById('key-error');
   const hintEl  = document.getElementById('key-hint');
   const valor   = limparKey(inputEl.value);
+
   if(!valor){
     errEl.textContent='Digite uma key.'; errEl.style.display='block';
     inputEl.classList.remove('ok'); inputEl.classList.add('err'); return;
   }
-  if(valor.toLowerCase() === KEY_PERMANENTE.toLowerCase()){
-    inputEl.classList.remove('err'); inputEl.classList.add('ok');
-    errEl.style.display='none'; hintEl.textContent='';
-    setTimeout(()=>{
-      document.getElementById('key-screen').classList.remove('active');
-      document.getElementById('main-screen').classList.add('active');
-    },200);
-  } else {
-    errEl.textContent='Key incorreta.'; errEl.style.display='block';
+
+  try{
+    const res = await apiPost('/api/validar-key', { key: valor });
+
+    if(res.status === 'ok'){
+      inputEl.classList.remove('err'); inputEl.classList.add('ok');
+      errEl.style.display='none';
+      const exp = (res.expira === -1) ? 'Nunca expira' : new Date(res.expira).toLocaleString('pt-BR');
+      hintEl.textContent = `Tipo: ${res.tipo} • Expira: ${exp}`;
+
+      setTimeout(()=>{
+        document.getElementById('key-screen').classList.remove('active');
+        if(res.tipo === 'gerador'){
+          document.getElementById('generator-screen').classList.add('active');
+          carregarKeysSalvas();
+        } else {
+          document.getElementById('main-screen').classList.add('active');
+        }
+      }, 400);
+    }
+    else if(res.status === 'expirada'){
+      errEl.textContent='Key expirada. Gere uma nova.';
+      errEl.style.display='block';
+      hintEl.textContent = 'Expirou em: ' + new Date(res.expira).toLocaleString('pt-BR');
+      inputEl.classList.remove('ok'); inputEl.classList.add('err');
+      setTimeout(()=>inputEl.classList.remove('err'),2500);
+    }
+    else {
+      errEl.textContent='Key inválida.';
+      errEl.style.display='block';
+      inputEl.classList.remove('ok'); inputEl.classList.add('err');
+      setTimeout(()=>inputEl.classList.remove('err'),1800);
+    }
+  }
+  catch(e){
+    errEl.textContent='Servidor offline. Rode servidor.exe no PC.';
+    errEl.style.display='block';
     inputEl.classList.remove('ok'); inputEl.classList.add('err');
-    hintEl.textContent = `Recebido: "${valor}" (${valor.length} caracteres)`;
-    setTimeout(()=>inputEl.classList.remove('err'),1800);
   }
 }
 
+/* ============================================================
+   GERADOR DE KEYS (via servidor)
+============================================================ */
+function selecionarDur(el){
+  document.querySelectorAll('.gen-opt').forEach(o=>o.classList.remove('active'));
+  el.classList.add('active');
+  duracaoSelecionada = Number(el.dataset.dur);
+}
+
+async function gerarKey(){
+  if(duracaoSelecionada === null){
+    alert("Escolha uma duração primeiro.");
+    return;
+  }
+  try{
+    const res = await apiPost('/api/gerar-key', {
+      auth: "blatando tudo",
+      duracao: duracaoSelecionada
+    });
+    if(res.status === 'ok'){
+      document.getElementById('gen-lista').insertAdjacentHTML('afterbegin',
+        renderItemKey(res.key, res.duracao, res.expira, false));
+    } else {
+      alert("Erro: " + (res.msg || 'falha ao gerar'));
+    }
+  }catch(e){
+    alert("Servidor offline. Rode servidor.exe no PC.");
+  }
+}
+
+async function carregarKeysSalvas(){
+  const box = document.getElementById('gen-lista');
+  box.innerHTML = '<div style="color:#7a7a85;font-size:12px;text-align:center">Carregando...</div>';
+  try{
+    const res = await apiPost('/api/listar-keys', { auth: "blatando tudo" });
+    if(res.status === 'ok'){
+      box.innerHTML = '';
+      if(res.keys.length === 0){
+        box.innerHTML = '<div style="color:#7a7a85;font-size:12px;text-align:center">Nenhuma key gerada ainda.</div>';
+        return;
+      }
+      res.keys.slice().reverse().forEach(k=>{
+        box.insertAdjacentHTML('beforeend',
+          renderItemKey(k.key, k.duracao, k.expira, k.expirada));
+      });
+    }
+  }catch(e){
+    box.innerHTML = '<div style="color:#F40009;font-size:12px;text-align:center">Servidor offline.</div>';
+  }
+}
+
+function renderItemKey(key, duracao, expira, expirada){
+  const durLabel = duracao === 0 ? 'Permanente' : `${duracao} dia${duracao>1?'s':''}`;
+  const expLabel = expira === -1 ? 'Nunca expira' : new Date(expira).toLocaleString('pt-BR');
+  const cls = expirada ? 'gen-item expirada' : 'gen-item';
+  return `<div class="${cls}">
+    <span class="key-txt">${key}</span>
+    <span class="key-dur">${durLabel}</span>
+    <span class="key-exp">Expira: ${expLabel}</span>
+    <button class="copy-btn" onclick="copiarKey('${key}')">Copiar</button>
+  </div>`;
+}
+
+function copiarKey(key){
+  navigator.clipboard.writeText(key).then(()=>{
+    alert("Key copiada: " + key);
+  }).catch(()=>{
+    prompt("Copie a key:", key);
+  });
+}
+
+function voltarKey(){
+  document.getElementById('generator-screen').classList.remove('active');
+  document.getElementById('key-screen').classList.add('active');
+  document.getElementById('key-input').value = '';
+  document.getElementById('key-hint').textContent = '';
+}
+
+/* ============================================================
+   NAVEGAÇÃO
+============================================================ */
 function mudarAba(btn){
   document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
@@ -255,7 +420,9 @@ function selecionarTempo(card, tempo){
   card.classList.add('active'); tempoBoneco = tempo;
 }
 
-/* ===== ARMAS ACUMULATIVAS ===== */
+/* ============================================================
+   ARMAS
+============================================================ */
 function toggleArma(card){
   card.classList.toggle('active');
   const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active');
@@ -264,14 +431,14 @@ function toggleArma(card){
 
 function toggleTodasArmas(){
   const cards = document.querySelectorAll('#tab-arma .option-card[data-weapon]');
-  const todasAtivas = Array.from(cards).every(c=>c.classList.contains('active'));
+  const todas = Array.from(cards).every(c=>c.classList.contains('active'));
   cards.forEach(c=>{
-    c.classList.toggle('active', !todasAtivas);
+    c.classList.toggle('active', !todas);
     const t = c.querySelector('.toggle');
-    if(t) t.classList.toggle('active', !todasAtivas);
+    if(t) t.classList.toggle('active', !todas);
   });
   atualizarResumo();
-  log(todasAtivas ? 'Todas as armas desativadas.' : 'Todas as armas ativadas.', 'ok');
+  log(todas ? 'Todas as armas desativadas.' : 'Todas as armas ativadas.', 'ok');
 }
 
 function armasAtivas(){
@@ -292,132 +459,4 @@ function somarAtributos(lista){
 function atualizarResumo(){
   const box = document.getElementById('resumo-arma');
   const lista = armasAtivas();
-  if(lista.length === 0){
-    box.innerHTML = '<span class="vazio">Nenhuma arma ativa</span>';
-    return;
-  }
-  const total = somarAtributos(lista);
-  const badges = [];
-  if(total.velocidade_disparo)   badges.push(`<span class="badge">🔥 +${total.velocidade_disparo} disparo</span>`);
-  if(total.precisao)             badges.push(`<span class="badge">🎯 +${total.precisao} precisão</span>`);
-  if(total.velocidade_movimento) badges.push(`<span class="badge">🏃 +${total.velocidade_movimento} movimento</span>`);
-  box.innerHTML = badges.join('') || '<span class="vazio">Nenhum atributo</span>';
-}
-
-/* ===== CONFIG → JSON ===== */
-function coletarConfig(jogo){
-  const pkg = jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth';
-  const lista = armasAtivas();
-  const cfg = {
-    cheat: "LucroFFZ",
-    versao: "1.0",
-    jogo,
-    package: pkg,
-    local: {
-      arquivo: `/data/data/${pkg}/files/lucroffz.json`,
-      pasta:   `/data/data/${pkg}/files`
-    },
-    config: {
-      precision: false,
-      precisao: false,
-      diminuir_recuo: false,
-      fov: Number(document.getElementById('fov-slider').value),
-      boneco_lento: Number(tempoBoneco),
-      otimizacao: false,
-      clear_graphics: false,
-      fps_120: false
-    },
-    armas: {
-      ativas: lista,
-      atributos: somarAtributos(lista)
-    },
-    timestamp: Math.floor(Date.now()/1000)
-  };
-  document.querySelectorAll('#tab-aimbot .option-card[data-key]').forEach(c=>{
-    cfg.config[c.dataset.key] = c.classList.contains('active');
-  });
-  document.querySelectorAll('#tab-otimizacao .option-card[data-key]').forEach(c=>{
-    cfg.config[c.dataset.key] = c.classList.contains('active');
-  });
-  return cfg;
-}
-
-function gerarJSON(jogo){
-  const cfg = coletarConfig(jogo);
-  ultimoJSON = JSON.stringify(cfg, null, 2);
-  return cfg;
-}
-
-function baixarJSON(){
-  if(!ultimoJSON){
-    log('Gere o JSON primeiro clicando em INJETAR.', 'warn');
-    return;
-  }
-  const blob = new Blob([ultimoJSON], {type:'application/json'});
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href = url;
-  a.download = 'lucroffz.json';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(url), 2000);
-  log('[DOWNLOAD] lucroffz.json baixado.', 'ok');
-}
-
-function abrirJogo(pkg){
-  const intentUrl =
-    `intent://#Intent;package=${pkg};scheme=freefire;` +
-    `S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+pkg)};end`;
-  const a = document.createElement('a');
-  a.href = intentUrl;
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-}
-
-function injetar(jogo){
-  const cfg = gerarJSON(jogo);
-  log(`JSON gerado para ${jogo} (${cfg.package}).`, 'ok');
-  log('[PATH] ' + cfg.local.arquivo, 'warn');
-  if(cfg.armas.ativas.length) log('[ARMAS] ' + cfg.armas.ativas.join(' + '), 'ok');
-  baixarJSON();
-  setTimeout(()=>{
-    log(`Abrindo ${jogo}...`, 'ok');
-    abrirJogo(cfg.package);
-  }, 600);
-}
-
-/* PWA install */
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e)=>{
-  e.preventDefault(); deferredPrompt = e;
-  document.getElementById('install-btn').style.display = 'block';
-});
-document.getElementById('install-btn').addEventListener('click', async ()=>{
-  if(!deferredPrompt) return;
-  deferredPrompt.prompt(); await deferredPrompt.userChoice;
-  deferredPrompt = null; document.getElementById('install-btn').style.display = 'none';
-});
-
-/* SW */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .then(r => console.log('SW ok', r))
-      .catch(e => console.log('SW falhou', e));
-  });
-}
-
-document.addEventListener('DOMContentLoaded', ()=>{
-  document.getElementById('btn-key').addEventListener('click', validarKey);
-  document.getElementById('key-input').addEventListener('keydown', (e)=>{
-    if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
-  });
-  try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
-  atualizarResumo();
-});
-</script>
-</body>
-</html>
+  if(lista.length ===
