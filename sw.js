@@ -1,10 +1,5 @@
-const CACHE = 'lucroffz Auxílio';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './lucroffz.json'
-];
+const CACHE = 'lucroffz auxílio';
+const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -21,14 +16,8 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-
-  // Não intercepta chamadas ao servidor C++ (porta 5050) nem IPs locais
-  if (url.port === '5050') return;
   if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return;
-
-  // Só cacheia GET
   if (event.request.method !== 'GET') return;
-
   event.respondWith(
     fetch(event.request)
       .then((r) => {
