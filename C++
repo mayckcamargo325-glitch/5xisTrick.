@@ -9,7 +9,6 @@
 
 // ---------- helpers ----------
 static std::string json_get(const std::string& body, const std::string& chave){
-    // extrai "chave":"valor" simples (sem lib JSON)
     std::string tag = "\"" + chave + "\"";
     size_t p = body.find(tag);
     if(p == std::string::npos) return "";
@@ -35,40 +34,29 @@ static bool exec_ok(const std::string& cmd, std::string* out = nullptr){
 static bool adb_esta_conectado(){
     std::string out;
     if(!exec_ok("adb devices", &out)) return false;
-    // procura por um dispositivo listado como "device" (não "offline")
-    // adb devices -l output:
-    //   List of devices attached
-    //   192.168.0.10:5555   device
-    size_t p = out.find("device\n");
-    if(p == std::string::npos) p = out.find("device\r\n");
-    // heurística melhor: procura linha que termine com "device" (sem "offline")
+    // procura por dispositivo listado como "device" e NÃO offline
     size_t q = out.find("\tdevice");
     if(q == std::string::npos) return false;
-    // garante que não é "offline"
-    if(out.find("\toffline") != std::string::npos && q > out.find("\toffline")) return false;
+    size_t off = out.find("\toffline");
+    if(off != std::string::npos && off < q) return false;
     return true;
 }
 
-// ---------- injeção via adb ----------
 static std::string injetar_adb(const std::string& jogo){
     std::cout << "[ADB] Injetando em " << jogo << "...\n";
-
     std::string logf = "/data/local/tmp/lucroffz.log";
     std::string cmd =
         "adb shell \"echo \\\"" + jogo + " injetado $(date)\\\" >> " + logf + "\"";
-
-    if(exec_ok(cmd)){
-        return "{\"status\":\"ok\",\"msg\":\"injetado\"}";
-    }
+    if(exec_ok(cmd)) return "{\"status\":\"ok\",\"msg\":\"injetado\"}";
     return "{\"status\":\"erro\",\"msg\":\"falha adb shell\"}";
 }
 
 // ---------- servidor ----------
 static void enviar(int fd, int code, const std::string& body){
-    std::string status = (code == 200) ? "200 OK"
-                       : (code == 204) ? "204 No Content"
-                       : (code == 404) ? "404 Not Found"
-                       :                 "500 Internal Server Error";
+    std::string status =
+        (code == 200) ? "200 OK" :
+        (code == 204) ? "204 No Content" :
+        (code == 404) ? "404 Not Found" : "500 Internal Server Error";
     std::string resp =
         "HTTP/1.1 " + status + "\r\n"
         "Access-Control-Allow-Origin: *\r\n"
@@ -90,7 +78,9 @@ static void escutar(){
     addr.sin_addr.s_addr = INADDR_ANY;
     addr.sin_port = htons(5050);
 
-    if(bind(server_fd, (sockaddr*)&addr, sizeof(addr)) < 0){ std::cerr << "bind falhou\n"; return; }
+    if(bind(server_fd, (sockaddr*)&addr, sizeof(addr)) < 0){
+        std::cerr << "bind falhou\n"; return;
+    }
     listen(server_fd, 8);
     std::cout << "[LucroFFZ] Porta 5050 aberta (ADB Wi-Fi)\n";
 
@@ -113,7 +103,6 @@ static void escutar(){
         std::string body;
         if(header_end != std::string::npos){
             body = req.substr(header_end + 4);
-            // tenta ler resto do body se Content-Length indicar mais
             size_t cl_pos = req.find("Content-Length:");
             if(cl_pos != std::string::npos){
                 size_t cl_end = req.find("\r\n", cl_pos);
@@ -127,18 +116,19 @@ static void escutar(){
             }
         }
 
-        // -------- rotas --------
         if(req.find("OPTIONS ") == 0){
             enviar(fd, 204, "");
         }
         else if(req.find("GET /api/ping") != std::string::npos){
             bool ok = adb_esta_conectado();
-            enviar(fd, 200, std::string("{\"status\":\"ok\",\"adb\":") + (ok?"true":"false") + "}");
+            enviar(fd, 200,
+                std::string("{\"status\":\"ok\",\"adb\":") + (ok?"true":"false") + "}");
         }
         else if(req.find("POST /api/adb/connect") != std::string::npos){
             std::string ip = json_get(body, "ip");
-            if(ip.empty()){ enviar(fd, 200, "{\"status\":\"erro\",\"msg\":\"ip vazio\"}"); }
-            else {
+            if(ip.empty()){
+                enviar(fd, 200, "{\"status\":\"erro\",\"msg\":\"ip vazio\"}");
+            } else {
                 std::string out;
                 std::string cmd = "adb connect " + ip;
                 bool ok = exec_ok(cmd, &out);
