@@ -1,6 +1,5 @@
 #include <iostream>
 #include <fstream>
-#include <sstream>
 #include <string>
 #include <ctime>
 #include <sys/socket.h>
@@ -35,7 +34,7 @@ static std::string json_escape(const std::string& s){
     return o;
 }
 
-// ---------- cria o JSON no disco do PC ----------
+// ---------- gera o JSON no disco do PC ----------
 static bool criar_json(const std::string& jogo, const std::string& pkg,
                        const std::string& ip, int porta, const std::string& arquivo){
     std::ofstream f(arquivo);
@@ -54,7 +53,6 @@ static bool criar_json(const std::string& jogo, const std::string& pkg,
     f << "  \"local\": {\n";
     f << "    \"arquivo\": \"/data/data/" << pkg << "/files/lucroffz.json\",\n";
     f << "    \"pasta\": \"/data/data/" << pkg << "/files\",\n";
-    f << "    \"tmp\": \"/data/local/tmp/lucroffz.json\",\n";
     f << "    \"download\": \"lucroffz.json\"\n";
     f << "  },\n";
     f << "  \"config\": {\n";
@@ -86,7 +84,6 @@ static std::string injetar(const std::string& jogo, const std::string& ip, int p
         return "{\"status\":\"erro\",\"msg\":\"falha ao criar JSON\"}";
     }
 
-    // Sem ADB: o JSON fica no disco do PC e o usuário move manualmente
     return "{\"status\":\"ok\",\"msg\":\"JSON criado no PC\","
            "\"path\":\"" + json_escape(arquivoLocal) + "\","
            "\"destino_manual\":\"" + json_escape(dstJogo) + "\","
@@ -119,7 +116,7 @@ int main(){
     addr.sin_port = htons(5050);
     if(bind(sfd, (sockaddr*)&addr, sizeof(addr)) < 0){ std::cerr << "bind falhou\n"; return 1; }
     listen(sfd, 8);
-    std::cout << "[LucroFFZ] Porta 5050 aberta (sem ADB)\n";
+    std::cout << "[LucroFFZ] Porta 5050 aberta (sem ADB, so gera JSON)\n";
 
     while(true){
         int fd = accept(sfd, nullptr, nullptr);
