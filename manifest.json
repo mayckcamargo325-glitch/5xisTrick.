@@ -1,10 +1,11 @@
 {
-  "name": "5Xis — Sua evolução começa aqui",
-  "short_name": "5Xis",
+  "name": "LucroFFZ 🇲🇦 auxílio",
+  "short_name": "LucroFFZ",
+  "description": "Auxílio de injeção Shizuku.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0F0F0F",
-  "theme_color": "#F40009",
+  "background_color": "#0a0a0c",
+  "theme_color": "#b432ff",
   "icons": [
     {
       "src": "https://cdn-icons-png.flaticon.com/512/564/564619.png",
