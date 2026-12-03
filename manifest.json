@@ -1,7 +1,7 @@
 {
   "name": "LucroFFZ 🇲🇦 auxílio",
   "short_name": "LucroFFZ",
-  "description": "Painel de auxílio com injeção de JSON.",
+  "description": "Painel que gera JSON e abre o jogo.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -11,17 +11,7 @@
   "lang": "pt-BR",
   "categories": ["utilities", "games"],
   "icons": [
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/564/564619.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/564/564619.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    {"src": "https://cdn-icons-png.flaticon.com/512/564/564619.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "https://cdn-icons-png.flaticon.com/512/564/564619.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
   ]
 }
