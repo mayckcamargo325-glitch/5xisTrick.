@@ -98,7 +98,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
     <div class="key-card">
       <div class="key-icon">🔑</div>
       <div class="key-title">LucroFFZ Acesso</div>
-      <div class="key-error" id="key-error">Key incorreta.</div>
+      <div class="key-error" id="key-error">Key inválida.</div>
       <input type="text" id="key-input" class="key-input" placeholder="Digite sua Key"
              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <button type="button" class="key-btn" id="btn-key">Desbloquear</button>
@@ -121,9 +121,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
       </div>
 
       <button type="button" class="gen-btn" onclick="gerarKey()">Gerar Key</button>
-
       <div class="gen-lista" id="gen-lista"></div>
-
       <div style="text-align:center">
         <button class="gen-back" onclick="voltarKey()">← Voltar</button>
       </div>
@@ -143,7 +141,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
       </aside>
       <main class="content-area">
 
-        <!-- AIMBOT -->
         <div id="tab-aimbot" class="tab-content active">
           <div class="header-title"><div class="header-icon">◎</div><div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div></div>
           <div class="option-card" data-key="precision" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISION</h3><p>a mira não passa da cabeça do adversário</p></div><div class="toggle"></div></div>
@@ -157,7 +154,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
           </div>
         </div>
 
-        <!-- OTIMIZAÇÃO -->
         <div id="tab-otimizacao" class="tab-content">
           <div class="header-title"><div class="header-icon">⚡</div><div class="header-text"><h2>OTIMIZAÇÃO</h2><p>Otimizações gerais</p></div></div>
           <div class="option-card" data-key="otimizacao" onclick="toggleCard(this)"><div class="option-info"><h3>OTIMIZAÇÃO</h3><p>ajuste visual de desempenho</p></div><div class="toggle"></div></div>
@@ -165,7 +161,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
           <div class="option-card" data-key="fps_120" onclick="toggleCard(this)"><div class="option-info"><h3>FORÇAR 120 FPS</h3><p>indicador visual de taxa</p></div><div class="toggle"></div></div>
         </div>
 
-        <!-- BONECO -->
         <div id="tab-boneco" class="tab-content">
           <div class="header-title"><div class="header-icon">🧍</div><div class="header-text"><h2>BONECO LENTO</h2><p>Ajuste a velocidade</p></div></div>
           <div class="option-card" data-tempo="1.2" onclick="selecionarTempo(this,'1.2')"><div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div><div class="radio-select"></div></div>
@@ -173,7 +168,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
           <div class="option-card" data-tempo="2.3" onclick="selecionarTempo(this,'2.3')"><div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div><div class="radio-select"></div></div>
         </div>
 
-        <!-- ARMA -->
         <div id="tab-arma" class="tab-content">
           <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>ARMA</h2><p>Atributos acumulativos</p></div></div>
           <div class="resumo-arma" id="resumo-arma"><span class="vazio">Nenhuma arma ativa</span></div>
@@ -184,7 +178,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
           <div class="option-card" data-weapon="MINI_UZI" onclick="toggleArma(this)"><div class="option-info"><h3>MINI UZI</h3><p>+1 velocidade de movimento</p></div><div class="toggle"></div></div>
         </div>
 
-        <!-- INJECTOR -->
         <div id="tab-injector" class="tab-content">
           <div class="header-title"><div class="header-icon">💉</div><div class="header-text"><h2>INJECTOR</h2><p>Gera JSON e abre o jogo</p></div></div>
           <button type="button" class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
@@ -214,7 +207,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 ============================================================ */
 const API_BASE = "http://127.0.0.1:5050";
 // Se o servidor estiver no PC, use: "http://192.168.0.10:5050"
-// (troque pelo IP do seu PC na rede Wi-Fi)
 
 let tempoBoneco = "1.9";
 let ultimoJSON = null;
@@ -227,9 +219,6 @@ const ARMAS = {
   MINI_UZI: { nome:"MINI UZI", atributos:{ velocidade_movimento:1 } }
 };
 
-/* ============================================================
-   LOG
-============================================================ */
 function log(msg, tipo){
   const box = document.getElementById('console');
   if(!box) return;
@@ -322,7 +311,7 @@ async function validarKey(){
 }
 
 /* ============================================================
-   GERADOR DE KEYS (via servidor)
+   GERADOR
 ============================================================ */
 function selecionarDur(el){
   document.querySelectorAll('.gen-opt').forEach(o=>o.classList.remove('active'));
@@ -459,4 +448,150 @@ function somarAtributos(lista){
 function atualizarResumo(){
   const box = document.getElementById('resumo-arma');
   const lista = armasAtivas();
-  if(lista.length ===
+  if(lista.length === 0){
+    box.innerHTML = '<span class="vazio">Nenhuma arma ativa</span>';
+    return;
+  }
+  const total = somarAtributos(lista);
+  const badges = [];
+  if(total.velocidade_disparo)   badges.push(`<span class="badge">🔥 +${total.velocidade_disparo} disparo</span>`);
+  if(total.precisao)             badges.push(`<span class="badge">🎯 +${total.precisao} precisão</span>`);
+  if(total.velocidade_movimento) badges.push(`<span class="badge">🏃 +${total.velocidade_movimento} movimento</span>`);
+  box.innerHTML = badges.join('') || '<span class="vazio">Nenhum atributo</span>';
+}
+
+/* ============================================================
+   CONFIG → JSON
+============================================================ */
+function coletarConfig(jogo){
+  const pkg = jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth';
+  const lista = armasAtivas();
+  const cfg = {
+    cheat: "LucroFFZ",
+    versao: "1.0",
+    jogo,
+    package: pkg,
+    local: {
+      arquivo: `/data/data/${pkg}/files/lucroffz.json`,
+      pasta:   `/data/data/${pkg}/files`
+    },
+    config: {
+      precision: false,
+      precisao: false,
+      diminuir_recuo: false,
+      fov: Number(document.getElementById('fov-slider').value),
+      boneco_lento: Number(tempoBoneco),
+      otimizacao: false,
+      clear_graphics: false,
+      fps_120: false
+    },
+    armas: {
+      ativas: lista,
+      atributos: somarAtributos(lista)
+    },
+    timestamp: Math.floor(Date.now()/1000)
+  };
+  document.querySelectorAll('#tab-aimbot .option-card[data-key]').forEach(c=>{
+    cfg.config[c.dataset.key] = c.classList.contains('active');
+  });
+  document.querySelectorAll('#tab-otimizacao .option-card[data-key]').forEach(c=>{
+    cfg.config[c.dataset.key] = c.classList.contains('active');
+  });
+  return cfg;
+}
+
+function gerarJSON(jogo){
+  const cfg = coletarConfig(jogo);
+  ultimoJSON = JSON.stringify(cfg, null, 2);
+  return cfg;
+}
+
+function baixarJSON(){
+  if(!ultimoJSON){
+    log('Gere o JSON primeiro clicando em INJETAR.', 'warn');
+    return;
+  }
+  const blob = new Blob([ultimoJSON], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = 'lucroffz.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  log('[DOWNLOAD] lucroffz.json baixado.', 'ok');
+}
+
+function abrirJogo(pkg){
+  const intentUrl =
+    `intent://#Intent;package=${pkg};scheme=freefire;` +
+    `S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+pkg)};end`;
+  const a = document.createElement('a');
+  a.href = intentUrl;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function injetar(jogo){
+  const cfg = gerarJSON(jogo);
+  log(`JSON gerado para ${jogo} (${cfg.package}).`, 'ok');
+  log('[PATH] ' + cfg.local.arquivo, 'warn');
+  if(cfg.armas.ativas.length) log('[ARMAS] ' + cfg.armas.ativas.join(' + '), 'ok');
+  baixarJSON();
+  setTimeout(()=>{
+    log(`Abrindo ${jogo}...`, 'ok');
+    abrirJogo(cfg.package);
+  }, 600);
+}
+
+/* PWA install */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('install-btn').style.display = 'block';
+});
+document.getElementById('install-btn').addEventListener('click', async ()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt(); await deferredPrompt.userChoice;
+  deferredPrompt = null; document.getElementById('install-btn').style.display = 'none';
+});
+
+/* ============================================================
+   SERVICE WORKER — força atualização
+============================================================ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(reg => {
+        console.log('SW ok', reg);
+        reg.update();
+      })
+      .catch(e => console.log('SW falhou', e));
+  });
+
+  navigator.serviceWorker.getRegistrations().then(regs => {
+    regs.forEach(r => r.update());
+  });
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    window.location.reload();
+  });
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.getElementById('btn-key').addEventListener('click', validarKey);
+  document.getElementById('key-input').addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
+  });
+  try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
+  atualizarResumo();
+});
+</script>
+</body>
+</html>
