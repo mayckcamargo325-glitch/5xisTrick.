@@ -10,7 +10,7 @@
 :root{
   --primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;
   --text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;
-  --success:#30D158;--danger:#F40009;
+  --success:#30D158;--danger:#F40009;--warn:#ffb020;
 }
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:radial-gradient(circle at top,#1a0b2e 0%,var(--bg-main) 70%);color:var(--text-main);display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
@@ -67,7 +67,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 
 .btn-inject{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-bottom:10px;box-shadow:0 4px 15px rgba(180,50,255,.2)}
 .btn-inject:active{transform:scale(.98)}
-.btn-shizuku{background:transparent;border:1px solid var(--success);color:var(--success)}
+.btn-adb{background:transparent;border:1px solid var(--success);color:var(--success)}
 
 .console-box{background:#050505;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-family:monospace;font-size:10px;color:#888;height:150px;overflow-y:auto;margin-top:15px}
 .console-line{margin-bottom:4px}
@@ -78,13 +78,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .option-card.active .radio-select{border-color:var(--primary)}
 .option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
 
-.note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px}
+.note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;line-height:1.5}
+.ip-row{display:flex;gap:8px;margin-bottom:10px}
+.ip-input{flex:1;padding:12px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:10px;color:#fff;font-size:14px;text-align:center;outline:none;font-family:monospace}
+.ip-input:focus{border-color:var(--primary)}
 </style>
 </head>
 <body>
 <div class="app-container">
 
-  <!-- ===== TELA DE KEY ===== -->
+  <!-- ===== TELA DE KEY (SEMPRE APARECE) ===== -->
   <div id="key-screen" class="screen active">
     <div class="key-card">
       <div class="key-icon">🔑</div>
@@ -106,29 +109,29 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 
     <div class="panel-layout">
       <aside class="sidebar">
-        <div class="side-btn active" data-tab="tab-aimbot"      onclick="mudarAba(this)">◎</div>
-        <div class="side-btn"        data-tab="tab-otimizacao"  onclick="mudarAba(this)">🛡️</div>
-        <div class="side-btn"        data-tab="tab-boneco"      onclick="mudarAba(this)">🧍</div>
-        <div class="side-btn"        data-tab="tab-injector"    onclick="mudarAba(this)">💉</div>
+        <div class="side-btn active" data-tab="tab-aimbot"     onclick="mudarAba(this)">◎</div>
+        <div class="side-btn"        data-tab="tab-otimizacao" onclick="mudarAba(this)">🛡️</div>
+        <div class="side-btn"        data-tab="tab-boneco"     onclick="mudarAba(this)">🧍</div>
+        <div class="side-btn"        data-tab="tab-injector"   onclick="mudarAba(this)">💉</div>
       </aside>
 
       <main class="content-area">
 
-        <!-- ABA AIMBOT -->
+        <!-- AIMBOT -->
         <div id="tab-aimbot" class="tab-content active">
           <div class="header-title">
             <div class="header-icon">◎</div>
             <div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div>
           </div>
-          <div class="option-card" data-key="aimbot_legit" onclick="toggleCard(this)">
+          <div class="option-card" onclick="toggleCard(this)">
             <div class="option-info"><h3>AIMBOT LEGIT</h3><p>assistência de mira suave</p></div>
             <div class="toggle"></div>
           </div>
-          <div class="option-card" data-key="precisao" onclick="toggleCard(this)">
+          <div class="option-card" onclick="toggleCard(this)">
             <div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div>
             <div class="toggle"></div>
           </div>
-          <div class="option-card" data-key="recuo" onclick="toggleCard(this)">
+          <div class="option-card" onclick="toggleCard(this)">
             <div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div>
             <div class="toggle"></div>
           </div>
@@ -136,61 +139,71 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
             <div class="slider-container">
               <div class="slider-header"><span>FOV</span><span id="fov-value">0</span></div>
               <input type="range" id="fov-slider" min="0" max="100" value="0"
-                     oninput="document.getElementById('fov-value').innerText=this.value;salvarConfig()">
+                     oninput="document.getElementById('fov-value').innerText=this.value">
             </div>
           </div>
         </div>
 
-        <!-- ABA OTIMIZAÇÃO -->
+        <!-- OTIMIZAÇÃO -->
         <div id="tab-otimizacao" class="tab-content">
           <div class="header-title">
             <div class="header-icon">⚡</div>
             <div class="header-text"><h2>OTIMIZAÇÃO</h2><p>Otimizações gerais</p></div>
           </div>
-          <div class="option-card" data-key="otimizacao" onclick="toggleCard(this)">
+          <div class="option-card" onclick="toggleCard(this)">
             <div class="option-info"><h3>OTIMIZAÇÃO</h3><p>ajuste visual de desempenho</p></div>
             <div class="toggle"></div>
           </div>
-          <div class="option-card" data-key="clear_graphics" onclick="toggleCard(this)">
+          <div class="option-card" onclick="toggleCard(this)">
             <div class="option-info"><h3>CLEAR GRAPHICS</h3><p>configuração demonstrativa</p></div>
             <div class="toggle"></div>
           </div>
-          <div class="option-card" data-key="fps_120" onclick="toggleCard(this)">
+          <div class="option-card" onclick="toggleCard(this)">
             <div class="option-info"><h3>FORÇAR 120 FPS</h3><p>indicador visual de taxa</p></div>
             <div class="toggle"></div>
           </div>
         </div>
 
-        <!-- ABA BONECO -->
+        <!-- BONECO -->
         <div id="tab-boneco" class="tab-content">
           <div class="header-title">
             <div class="header-icon">🧍</div>
             <div class="header-text"><h2>BONECO LENTO</h2><p>Ajuste a velocidade</p></div>
           </div>
-          <div class="option-card" data-tempo="1.2" onclick="selecionarTempo(this,'1.2')">
+          <div class="option-card" onclick="selecionarTempo(this,'1.2')">
             <div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div>
             <div class="radio-select"></div>
           </div>
-          <div class="option-card active" data-tempo="1.9" onclick="selecionarTempo(this,'1.9')">
+          <div class="option-card active" onclick="selecionarTempo(this,'1.9')">
             <div class="option-info"><h3>Médio 1,9s</h3><p>delay perfeito</p></div>
             <div class="radio-select"></div>
           </div>
-          <div class="option-card" data-tempo="2.3" onclick="selecionarTempo(this,'2.3')">
+          <div class="option-card" onclick="selecionarTempo(this,'2.3')">
             <div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div>
             <div class="radio-select"></div>
           </div>
         </div>
 
-        <!-- ABA INJECTOR -->
+        <!-- INJECTOR -->
         <div id="tab-injector" class="tab-content">
           <div class="header-title">
             <div class="header-icon">💉</div>
-            <div class="header-text"><h2>INJECTOR</h2><p>Sistema de injeção</p></div>
+            <div class="header-text"><h2>INJECTOR</h2><p>Depuração sem fio (ADB Wi-Fi)</p></div>
           </div>
-          <button type="button" class="btn-inject btn-shizuku" onclick="pedirShizuku()">🛡️ Permitir via Shizuku</button>
+
+          <div class="ip-row">
+            <input type="text" id="adb-ip" class="ip-input" placeholder="IP:porta (ex: 192.168.0.10:5555)"
+                   autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <button type="button" class="btn-inject btn-adb" onclick="conectarADB()">📶 Conectar via ADB Wi-Fi</button>
           <button type="button" class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
           <button type="button" class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
-          <div class="note">⚠️ O Shizuku é obrigatório para injetar.</div>
+
+          <div class="note">
+            ⚠️ Ative <b>Depuração sem fio</b> nas opções de desenvolvedor.<br>
+            Digite o IP:porta mostrado lá e conecte antes de injetar.
+          </div>
+
           <div class="console-box" id="console">
             <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div>
           </div>
@@ -206,15 +219,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
    CONFIG
 ============================================================ */
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
-const STORAGE_AUTH   = 'lucroffz_auth';
-const STORAGE_CFG    = 'lucroffz_cfg';
 
-let shizukuAutorizado = false;
-let tempoBoneco = "1.9";
-let checandoShizuku = false;
+let adbConectado = false;
+let tempoBoneco   = "1.9";
+let checandoADB   = false;
 
 /* ============================================================
-   LOG HELPER
+   LOG
 ============================================================ */
 function log(msg, tipo){
   const box = document.getElementById('console');
@@ -223,20 +234,17 @@ function log(msg, tipo){
   let color = '';
   if(tipo === 'ok')   color = 'color:var(--success);';
   if(tipo === 'err')  color = 'color:var(--danger);';
-  if(tipo === 'warn') color = 'color:#ffb020;';
+  if(tipo === 'warn') color = 'color:var(--warn);';
   box.insertAdjacentHTML('beforeend',
     `<div class="console-line"><span class="time">[${t}]</span> <span class="tag" style="${color}">${msg}</span></div>`);
   box.scrollTop = box.scrollHeight;
 }
 
 /* ============================================================
-   SISTEMA DE KEY
+   KEY — sempre pedida, nunca salva
 ============================================================ */
 function limparKey(s){
-  // remove zero-width, espaços e normaliza
-  return (s || '')
-    .replace(/[\u200B-\u200D\uFEFF]/g, '')
-    .trim();
+  return (s || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
 }
 
 function validarKey(){
@@ -253,17 +261,13 @@ function validarKey(){
     return;
   }
 
-  const ok = valor.toLowerCase() === KEY_PERMANENTE.toLowerCase();
-
-  if(ok){
-    localStorage.setItem(STORAGE_AUTH, 'true');
+  if(valor.toLowerCase() === KEY_PERMANENTE.toLowerCase()){
     inputEl.classList.remove('err'); inputEl.classList.add('ok');
     errEl.style.display = 'none';
     hintEl.textContent = '';
     setTimeout(()=>{
       document.getElementById('key-screen').classList.remove('active');
       document.getElementById('main-screen').classList.add('active');
-      inicializar();
     }, 250);
   } else {
     errEl.textContent = 'Key incorreta.';
@@ -274,7 +278,7 @@ function validarKey(){
   }
 }
 
-// Enter no input dispara validação
+/* Enter envia */
 document.addEventListener('DOMContentLoaded', ()=>{
   const ki = document.getElementById('key-input');
   if(ki){
@@ -282,12 +286,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
       if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
     });
   }
-  // se já autenticado
-  if(localStorage.getItem(STORAGE_AUTH) === 'true'){
-    document.getElementById('key-screen').classList.remove('active');
-    document.getElementById('main-screen').classList.add('active');
-  }
-  inicializar();
+
+  // Se a página recarregar, limpa qualquer auth antiga e volta pra key
+  try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
+  document.getElementById('key-screen').classList.add('active');
+  document.getElementById('main-screen').classList.remove('active');
 });
 
 /* ============================================================
@@ -301,127 +304,67 @@ function mudarAba(btn){
   if(target) target.classList.add('active');
 }
 
-/* ============================================================
-   TOGGLES + PERSISTÊNCIA
-============================================================ */
 function toggleCard(card){
   card.classList.toggle('active');
   const t = card.querySelector('.toggle');
   if(t) t.classList.toggle('active');
-  salvarConfig();
 }
 
 function selecionarTempo(card, tempo){
   document.querySelectorAll('#tab-boneco .option-card').forEach(c=>c.classList.remove('active'));
   card.classList.add('active');
   tempoBoneco = tempo;
-  salvarConfig();
-}
-
-function salvarConfig(){
-  const cfg = { toggles:{}, fov:0, tempo:tempoBoneco };
-  document.querySelectorAll('.option-card[data-key]').forEach(c=>{
-    cfg.toggles[c.dataset.key] = c.classList.contains('active');
-  });
-  const fov = document.getElementById('fov-slider');
-  if(fov) cfg.fov = Number(fov.value);
-  localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
-}
-
-function carregarConfig(){
-  try{
-    const raw = localStorage.getItem(STORAGE_CFG);
-    if(!raw) return;
-    const cfg = JSON.parse(raw);
-    if(cfg.toggles){
-      Object.entries(cfg.toggles).forEach(([k, v])=>{
-        const el = document.querySelector(`.option-card[data-key="${k}"]`);
-        if(!el) return;
-        el.classList.toggle('active', !!v);
-        const t = el.querySelector('.toggle');
-        if(t) t.classList.toggle('active', !!v);
-      });
-    }
-    if(cfg.tempo){
-      tempoBoneco = cfg.tempo;
-      document.querySelectorAll('#tab-boneco .option-card').forEach(c=>{
-        c.classList.toggle('active', c.dataset.tempo === cfg.tempo);
-      });
-    }
-    if(typeof cfg.fov === 'number'){
-      const fov = document.getElementById('fov-slider');
-      const lbl = document.getElementById('fov-value');
-      if(fov) fov.value = cfg.fov;
-      if(lbl) lbl.innerText = cfg.fov;
-    }
-  }catch(e){ console.warn('cfg', e); }
 }
 
 /* ============================================================
-   INIT
-============================================================ */
-function inicializar(){
-  carregarConfig();
-}
-
-/* ============================================================
-   SHIZUKU
+   ADB WI-FI
 ============================================================ */
 function pingServidor(){
-  return fetch('http://127.0.0.1:5050/api/ping', {cache:'no-store'})
-    .then(r=>r.json());
+  return fetch('http://127.0.0.1:5050/api/ping', {cache:'no-store'}).then(r=>r.json());
 }
 
-function pedirShizuku(){
-  log('Abrindo Shizuku Manager...', 'warn');
+async function conectarADB(){
+  const ipEl = document.getElementById('adb-ip');
+  const ip   = (ipEl.value || '').trim();
 
-  // 1) Tenta abrir o Shizuku Manager
-  const intentShizuku =
-    'intent://#Intent;package=moe.shizuku.privileged.api;' +
-    'action=android.intent.action.MAIN;' +
-    'category=android.intent.category.LAUNCHER;' +
-    'S.browser_fallback_url=' +
-    encodeURIComponent('https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api') +
-    ';end';
+  if(!ip || !ip.includes(':')){
+    alert("Digite o IP:porta (ex: 192.168.0.10:5555)");
+    return;
+  }
 
-  try { window.location.href = intentShizuku; } catch(e){}
+  log(`Conectando ADB em ${ip}...`, 'warn');
 
-  // 2) Depois de voltar, tenta pingar o servidor local
-  if(checandoShizuku) return;
-  checandoShizuku = true;
-  setTimeout(()=>{
-    pingServidor()
-      .then(res=>{
-        if(res && res.shizuku === true){
-          shizukuAutorizado = true;
-          log('[SUCESSO] Shizuku autorizado.', 'ok');
-        } else if(res && res.status === 'ok'){
-          log('[AVISO] Servidor OK, mas Shizuku não autorizado.', 'warn');
-        } else {
-          log('[AVISO] Resposta inesperada do servidor.', 'warn');
-        }
-      })
-      .catch(()=>{
-        log('[ERRO] Servidor local offline. Rode o executável C++.', 'err');
-      })
-      .finally(()=>{ checandoShizuku = false; });
-  }, 3000);
+  try{
+    const r = await fetch('http://127.0.0.1:5050/api/adb/connect', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ ip })
+    });
+    const res = await r.json();
+    if(res.status === 'ok' && res.conectado){
+      adbConectado = true;
+      log('[SUCESSO] ADB conectado.', 'ok');
+    } else {
+      log('[ERRO] ' + (res.msg || 'falha ao conectar.'), 'err');
+    }
+  }catch(e){
+    log('[ERRO] Servidor local offline. Rode o executável C++.', 'err');
+  }
 }
 
 /* ============================================================
    INJEÇÃO
 ============================================================ */
 async function injetar(jogo){
-  if(!shizukuAutorizado){
-    // tenta verificar de novo antes de bloquear
-    log('Verificando Shizuku...', 'warn');
+  if(!adbConectado){
+    log('Verificando conexão ADB...', 'warn');
     try{
       const res = await pingServidor();
-      if(res && res.shizuku === true){
-        shizukuAutorizado = true;
-        log('[SUCESSO] Shizuku autorizado.', 'ok');
+      if(res && res.adb === true){
+        adbConectado = true;
+        log('[SUCESSO] ADB ativo.', 'ok');
       } else {
-        alert("Autorize o Shizuku primeiro.");
+        alert("Conecte via ADB Wi-Fi primeiro.");
         return;
       }
     }catch(e){
@@ -443,7 +386,7 @@ async function injetar(jogo){
     });
     const res = await response.json();
     if(res.status === 'ok'){
-      log('[SUCESSO] DLL injetada!', 'ok');
+      log('[SUCESSO] Injeção concluída!', 'ok');
       const pkg = jogo === 'Free Fire' ? 'com.dts.freefireth' : 'com.dts.freefiremax';
       window.location.href =
         `intent://#Intent;package=${pkg};scheme=freefire;` +
