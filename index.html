@@ -222,7 +222,6 @@ const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
 
 let adbConectado = false;
 let tempoBoneco   = "1.9";
-let checandoADB   = false;
 
 /* ============================================================
    LOG
@@ -278,7 +277,7 @@ function validarKey(){
   }
 }
 
-/* Enter envia */
+/* Enter envia + limpa qualquer auth antiga ao carregar */
 document.addEventListener('DOMContentLoaded', ()=>{
   const ki = document.getElementById('key-input');
   if(ki){
@@ -286,8 +285,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
       if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
     });
   }
-
-  // Se a página recarregar, limpa qualquer auth antiga e volta pra key
   try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
   document.getElementById('key-screen').classList.add('active');
   document.getElementById('main-screen').classList.remove('active');
