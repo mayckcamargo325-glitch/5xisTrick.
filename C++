@@ -6,31 +6,80 @@
 #include <unistd.h>
 #include <cstdlib>
 #include <cstring>
-#include <sys/wait.h>
 
-// Roda um comando shell e retorna true se exit code == 0
-static bool run_cmd(const std::string& cmd){
-    int r = system((cmd + " >/dev/null 2>&1").c_str());
-    return r == 0;
+// ---------- helpers ----------
+static std::string json_get(const std::string& body, const std::string& chave){
+    // extrai "chave":"valor" simples (sem lib JSON)
+    std::string tag = "\"" + chave + "\"";
+    size_t p = body.find(tag);
+    if(p == std::string::npos) return "";
+    p = body.find(':', p + tag.size());
+    if(p == std::string::npos) return "";
+    p++;
+    while(p < body.size() && (body[p]==' '||body[p]=='"')) p++;
+    size_t end = p;
+    while(end < body.size() && body[end] != '"' && body[end] != ',' && body[end] != '}') end++;
+    return body.substr(p, end - p);
 }
 
-// Verifica se o Shizuku está autorizado para este shell
-static bool shizuku_ok(){
-    // Shizuku expõe um binário "rish" (shizuku shell) ou podemos usar "pm" com permissão de shell
-    // Se estiver rodando como shell (adbd) já é ok
-    return run_cmd("id") && (run_cmd("su -c true") || run_cmd("pm list packages >/dev/null"));
+static bool exec_ok(const std::string& cmd, std::string* out = nullptr){
+    FILE* f = popen((cmd + " 2>&1").c_str(), "r");
+    if(!f) return false;
+    std::string s; char buf[256];
+    while(fgets(buf, sizeof(buf), f)) s += buf;
+    int rc = pclose(f);
+    if(out) *out = s;
+    return rc == 0;
 }
 
-static std::string injetar_via_shizuku(const std::string& jogo){
-    std::cout << "[SHIZUKU] Injetando em " << jogo << "...\n";
-    std::string log_path = "/data/local/tmp/lucroffz.log";
-    std::string cmd = "sh -c 'echo \"" + jogo + " injetado $(date)\" >> " + log_path + "'";
-    if(system(cmd.c_str()) == 0)
-        return std::string("{\"status\":\"ok\",\"msg\":\"injetado\"}");
-    return std::string("{\"status\":\"erro\",\"msg\":\"falha shell\"}");
+static bool adb_esta_conectado(){
+    std::string out;
+    if(!exec_ok("adb devices", &out)) return false;
+    // procura por um dispositivo listado como "device" (não "offline")
+    // adb devices -l output:
+    //   List of devices attached
+    //   192.168.0.10:5555   device
+    size_t p = out.find("device\n");
+    if(p == std::string::npos) p = out.find("device\r\n");
+    // heurística melhor: procura linha que termine com "device" (sem "offline")
+    size_t q = out.find("\tdevice");
+    if(q == std::string::npos) return false;
+    // garante que não é "offline"
+    if(out.find("\toffline") != std::string::npos && q > out.find("\toffline")) return false;
+    return true;
 }
 
-static void escutar_site(){
+// ---------- injeção via adb ----------
+static std::string injetar_adb(const std::string& jogo){
+    std::cout << "[ADB] Injetando em " << jogo << "...\n";
+
+    std::string logf = "/data/local/tmp/lucroffz.log";
+    std::string cmd =
+        "adb shell \"echo \\\"" + jogo + " injetado $(date)\\\" >> " + logf + "\"";
+
+    if(exec_ok(cmd)){
+        return "{\"status\":\"ok\",\"msg\":\"injetado\"}";
+    }
+    return "{\"status\":\"erro\",\"msg\":\"falha adb shell\"}";
+}
+
+// ---------- servidor ----------
+static void enviar(int fd, int code, const std::string& body){
+    std::string status = (code == 200) ? "200 OK"
+                       : (code == 204) ? "204 No Content"
+                       : (code == 404) ? "404 Not Found"
+                       :                 "500 Internal Server Error";
+    std::string resp =
+        "HTTP/1.1 " + status + "\r\n"
+        "Access-Control-Allow-Origin: *\r\n"
+        "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+        "Access-Control-Allow-Headers: Content-Type\r\n"
+        "Content-Type: application/json\r\n"
+        "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
+    send(fd, resp.c_str(), resp.size(), 0);
+}
+
+static void escutar(){
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
     if(server_fd < 0){ std::cerr << "socket falhou\n"; return; }
     int opt = 1;
@@ -43,7 +92,7 @@ static void escutar_site(){
 
     if(bind(server_fd, (sockaddr*)&addr, sizeof(addr)) < 0){ std::cerr << "bind falhou\n"; return; }
     listen(server_fd, 8);
-    std::cout << "[LucroFFZ] Porta 5050 aberta\n";
+    std::cout << "[LucroFFZ] Porta 5050 aberta (ADB Wi-Fi)\n";
 
     while(true){
         int fd = accept(server_fd, nullptr, nullptr);
@@ -51,42 +100,71 @@ static void escutar_site(){
 
         std::string req;
         char buf[4096];
-        // lê cabeçalho completo
         ssize_t n;
+        size_t header_end = std::string::npos;
         while((n = read(fd, buf, sizeof(buf)-1)) > 0){
             buf[n] = '\0';
             req += buf;
-            if(req.find("\r\n\r\n") != std::string::npos) break;
-            if(req.size() > 8192) break;
+            header_end = req.find("\r\n\r\n");
+            if(header_end != std::string::npos) break;
+            if(req.size() > 16384) break;
         }
 
-        std::string body, headers;
+        std::string body;
+        if(header_end != std::string::npos){
+            body = req.substr(header_end + 4);
+            // tenta ler resto do body se Content-Length indicar mais
+            size_t cl_pos = req.find("Content-Length:");
+            if(cl_pos != std::string::npos){
+                size_t cl_end = req.find("\r\n", cl_pos);
+                long need = std::atol(req.substr(cl_pos + 15, cl_end - cl_pos - 15).c_str());
+                while((long)body.size() < need){
+                    ssize_t m = read(fd, buf, sizeof(buf)-1);
+                    if(m <= 0) break;
+                    buf[m] = '\0';
+                    body += buf;
+                }
+            }
+        }
 
+        // -------- rotas --------
         if(req.find("OPTIONS ") == 0){
-            headers = "HTTP/1.1 204 No Content\r\n";
-            headers += "Access-Control-Allow-Origin: *\r\n";
-            headers += "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n";
-            headers += "Access-Control-Allow-Headers: Content-Type\r\n\r\n";
-            send(fd, headers.c_str(), headers.size(), 0);
+            enviar(fd, 204, "");
         }
         else if(req.find("GET /api/ping") != std::string::npos){
-            bool ok = shizuku_ok();
-            body = std::string("{\"status\":\"ok\",\"shizuku\":") + (ok?"true":"false") + "}";
-            headers = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: application/json\r\n"
-                    + "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
-            send(fd, headers.c_str(), headers.size(), 0);
+            bool ok = adb_esta_conectado();
+            enviar(fd, 200, std::string("{\"status\":\"ok\",\"adb\":") + (ok?"true":"false") + "}");
+        }
+        else if(req.find("POST /api/adb/connect") != std::string::npos){
+            std::string ip = json_get(body, "ip");
+            if(ip.empty()){ enviar(fd, 200, "{\"status\":\"erro\",\"msg\":\"ip vazio\"}"); }
+            else {
+                std::string out;
+                std::string cmd = "adb connect " + ip;
+                bool ok = exec_ok(cmd, &out);
+                bool conectado = adb_esta_conectado();
+                std::string safe = out;
+                for(char& c : safe) if(c=='\n'||c=='\r'||c=='"') c=' ';
+                enviar(fd, 200,
+                    std::string("{\"status\":\"") + (ok?"ok":"erro") +
+                    "\",\"conectado\":" + (conectado?"true":"false") +
+                    ",\"msg\":\"" + safe + "\"}");
+            }
         }
         else if(req.find("POST /api/injetar") != std::string::npos){
-            body = injetar_via_shizuku("Free Fire");
-            headers = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: application/json\r\n"
-                    + "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
-            send(fd, headers.c_str(), headers.size(), 0);
+            std::string jogo = json_get(body, "jogo");
+            if(jogo.empty()) jogo = "Free Fire";
+            enviar(fd, 200, injetar_adb(jogo));
         }
         else {
-            headers = "HTTP/1.1 404 Not Found\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: 0\r\n\r\n";
-            send(fd, headers.c_str(), headers.size(), 0);
+            enviar(fd, 404, "{\"status\":\"erro\",\"msg\":\"rota desconhecida\"}");
         }
+
         close(fd);
     }
 }
-int main(){ escutar_site(); return 0; }
+
+int main(){
+    escutar();
+    return 0;
+}
