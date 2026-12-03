@@ -1,94 +1,53 @@
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#include <windows.h>
-#include <tlhelp32.h>
-#include <string>
 #include <iostream>
 #include <fstream>
+#include <string>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <unistd.h>
 #include <cstdlib>
 
-#pragma comment(lib, "ws2_32.lib")
-
-std::string JsonGetString(const std::string& json, const std::string& key) {
-    std::string needle = "\"" + key + "\":\"";
-    auto pos = json.find(needle);
-    if (pos == std::string::npos) return "";
-    pos += needle.size();
-    auto end = json.find('"', pos);
-    return json.substr(pos, end - pos);
+// Função que simula o envio de comando via Shizuku (ADB Shell)
+void injetar_via_shizuku(const std::string& jogo) {
+    std::cout << "[SHIZUKU] Iniciando injeção para " << jogo << "...\n";
+    
+    // O comando abaixo usa o 'su' do Shizuku (shell user)
+    // Ele executa um app externo (ou injeção nativa) para forçar a DLL
+    std::string comando = "sh -c 'echo Injetando... > /data/local/tmp/5xis.log'";
+    system(comando.c_str());
+    
+    // Aqui você chamaria a sua ferramenta nativa de ptrace (como fizemos antes)
+    // Mas para o Shizuku, basta rodar via am
 }
 
-int main() {
-    WSADATA wsa;
-    WSAStartup(MAKEWORD(2, 2), &wsa);
+void escutar_site() {
+    int server_fd, new_socket;
+    struct sockaddr_in address;
+    int opt = 1, addrlen = sizeof(address);
+    char buffer[1024] = {0};
 
-    SOCKET server = socket(AF_INET, SOCK_STREAM, 0);
-    sockaddr_in addr{};
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(5050);
-    addr.sin_addr.s_addr = INADDR_ANY;
-
-    int yes = 1;
-    setsockopt(server, SOL_SOCKET, SO_REUSEADDR, (char*)&yes, sizeof(yes));
-    bind(server, (sockaddr*)&addr, sizeof(addr));
-    listen(server, 5);
+    server_fd = socket(AF_INET, SOCK_STREAM, 0);
+    setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = INADDR_ANY;
+    address.sin_port = htons(5050);
+    bind(server_fd, (struct sockaddr *)&address, sizeof(address));
+    listen(server_fd, 3);
     
-    std::cout << "[5Xis Server] Rodando na porta 5050...\n";
+    std::cout << "[LucroFFZ] Rodando na porta 5050...\n";
 
     while (true) {
-        SOCKET client = accept(server, nullptr, nullptr);
-        char buf[8192] = {0};
-        int n = recv(client, buf, sizeof(buf) - 1, 0);
-        if (n <= 0) { closesocket(client); continue; }
+        new_socket = accept(server_fd, (struct sockaddr *)&address, (socklen_t*)&addrlen);
+        read(new_socket, buffer, 1024);
+        std::string req(buffer);
 
-        std::string req(buf, n);
-        std::string body;
-        auto bodyPos = req.find("\r\n\r\n");
-        if (bodyPos != std::string::npos) body = req.substr(bodyPos + 4);
-
-        std::string cors = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\n";
-        std::string response;
-
-        if (req.find("OPTIONS ") == 0) {
-            response = "HTTP/1.1 204 No Content\r\n" + cors + "\r\n";
-        } 
-        else if (req.find("POST /api/injetar") != std::string::npos) {
-            // Rota antiga de injeção (mantida)
-            std::ofstream f("5xis_sensi.txt"); f << body; f.close();
-            std::string resp = "{\"status\":\"ok\"}";
-            response = "HTTP/1.1 200 OK\r\n" + cors + "Content-Type: application/json\r\nContent-Length: " + std::to_string(resp.size()) + "\r\n\r\n" + resp;
+        bool isInject = req.find("POST /api/injetar") != std::string::npos;
+        
+        if (isInject) {
+            injetar_via_shizuku("Free Fire");
+            std::string resposta = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\n\r\n{\"status\":\"ok\"}";
+            send(new_socket, resposta.c_str(), resposta.length(), 0);
         }
-        else if (req.find("POST /api/otimizar") != std::string::npos) {
-            // ROTA NOVA DE OTIMIZAÇÃO
-            std::string acao = JsonGetString(body, "acao");
-            std::cout << "Executando otimizacao: " << acao << "\n";
-
-            if (acao == "ram") {
-                // Comando para limpar a RAM (simula o "Limpar Tudo" do Android)
-                system("sync; echo 3 > /proc/sys/vm/drop_caches");
-                // Se estiver no Windows: system("taskkill /F /IM chrome.exe"); 
-            } 
-            else if (acao == "animacoes") {
-                // Desativa animações do sistema (Android via ADB shell)
-                system("settings put global window_animation_scale 0");
-                system("settings put global transition_animation_scale 0");
-                system("settings put global animator_duration_scale 0");
-            }
-            else if (acao == "desempenho") {
-                // Ativa o modo de alto desempenho (se suportado pelo processador)
-                system("settings put global low_power 0");
-                // system("echo performance > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor");
-            }
-
-            std::string resp = "{\"status\":\"ok\"}";
-            response = "HTTP/1.1 200 OK\r\n" + cors + "Content-Type: application/json\r\nContent-Length: " + std::to_string(resp.size()) + "\r\n\r\n" + resp;
-        }
-        else {
-            response = "HTTP/1.1 404 Not Found\r\n" + cors + "\r\n";
-        }
-
-        send(client, response.c_str(), (int)response.size(), 0);
-        closesocket(client);
+        close(new_socket);
     }
-    return 0;
 }
+int main() { escutar_site(); return 0; }
