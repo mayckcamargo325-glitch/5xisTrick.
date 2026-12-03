@@ -64,12 +64,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
 .note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;line-height:1.5}
 #install-btn{position:fixed;bottom:20px;right:20px;background:var(--primary);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(180,50,255,.5);cursor:pointer;display:none;z-index:9999}
-.weapon-page{display:none;margin-top:15px;background:rgba(180,50,255,.05);border:1px solid var(--primary);border-radius:16px;padding:16px;animation:fadeIn .3s}
-.weapon-page.active{display:block}
-.weapon-page h3{font-size:16px;color:var(--primary);margin-bottom:12px;text-transform:uppercase}
-.weapon-attr{background:var(--bg-main);border:1px solid var(--border-color);border-radius:10px;padding:12px;margin-bottom:8px;font-size:13px;display:flex;align-items:center;gap:8px}
-.weapon-attr span{color:var(--success);font-weight:800}
-.weapon-close{background:transparent;border:1px solid var(--border-color);color:var(--text-muted);padding:8px 16px;border-radius:10px;font-size:12px;cursor:pointer;margin-top:8px}
+/* RESUMO DE ATRIBUTOS */
+.resumo-arma{background:rgba(48,209,88,.08);border:1px solid var(--success);border-radius:14px;padding:12px;margin-bottom:15px;font-size:12px;color:var(--text-main);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.resumo-arma .badge{background:rgba(48,209,88,.2);color:var(--success);padding:4px 10px;border-radius:20px;font-weight:800;font-size:11px;white-space:nowrap}
+.resumo-arma .vazio{color:var(--text-muted);font-style:italic}
+.btn-todos{background:transparent;border:1px dashed var(--primary);color:var(--primary);width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px}
+.btn-todos:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -133,47 +133,29 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 
         <!-- ARMA -->
         <div id="tab-arma" class="tab-content">
-          <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>ARMA</h2><p>Atributos por arma</p></div></div>
+          <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>ARMA</h2><p>Atributos acumulativos</p></div></div>
 
-          <div class="option-card" data-weapon="UMP" onclick="selecionarArma('UMP')">
+          <div class="resumo-arma" id="resumo-arma">
+            <span class="vazio">Nenhuma arma ativa</span>
+          </div>
+
+          <button type="button" class="btn-todos" onclick="toggleTodasArmas()">⚡ Ativar / Desativar todas</button>
+
+          <div class="option-card" data-weapon="UMP" onclick="toggleArma(this)">
             <div class="option-info"><h3>UMP</h3><p>+2 disparo • +1 precisão</p></div>
-            <div class="radio-select"></div>
+            <div class="toggle"></div>
           </div>
-          <div class="option-card" data-weapon="XM8" onclick="selecionarArma('XM8')">
+          <div class="option-card" data-weapon="XM8" onclick="toggleArma(this)">
             <div class="option-info"><h3>XM8</h3><p>+1 disparo • +1 precisão</p></div>
-            <div class="radio-select"></div>
+            <div class="toggle"></div>
           </div>
-          <div class="option-card" data-weapon="DESERT" onclick="selecionarArma('DESERT')">
+          <div class="option-card" data-weapon="DESERT" onclick="toggleArma(this)">
             <div class="option-info"><h3>DESERT</h3><p>+1 precisão</p></div>
-            <div class="radio-select"></div>
+            <div class="toggle"></div>
           </div>
-          <div class="option-card" data-weapon="MINI_UZI" onclick="selecionarArma('MINI_UZI')">
+          <div class="option-card" data-weapon="MINI_UZI" onclick="toggleArma(this)">
             <div class="option-info"><h3>MINI UZI</h3><p>+1 velocidade de movimento</p></div>
-            <div class="radio-select"></div>
-          </div>
-
-          <!-- MINI PÁGINAS -->
-          <div id="page-UMP" class="weapon-page">
-            <h3>UMP — Atributos</h3>
-            <div class="weapon-attr">🔥 <span>+2</span> velocidade de disparo</div>
-            <div class="weapon-attr">🎯 <span>+1</span> precisão</div>
-            <button class="weapon-close" onclick="fecharArma()">Fechar</button>
-          </div>
-          <div id="page-XM8" class="weapon-page">
-            <h3>XM8 — Atributos</h3>
-            <div class="weapon-attr">🔥 <span>+1</span> velocidade de disparo</div>
-            <div class="weapon-attr">🎯 <span>+1</span> precisão</div>
-            <button class="weapon-close" onclick="fecharArma()">Fechar</button>
-          </div>
-          <div id="page-DESERT" class="weapon-page">
-            <h3>DESERT — Atributos</h3>
-            <div class="weapon-attr">🎯 <span>+1</span> precisão</div>
-            <button class="weapon-close" onclick="fecharArma()">Fechar</button>
-          </div>
-          <div id="page-MINI_UZI" class="weapon-page">
-            <h3>MINI UZI — Atributos</h3>
-            <div class="weapon-attr">🏃 <span>+1</span> velocidade de movimento</div>
-            <button class="weapon-close" onclick="fecharArma()">Fechar</button>
+            <div class="toggle"></div>
           </div>
         </div>
 
@@ -207,14 +189,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <script>
 const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
 let tempoBoneco = "1.9";
-let armaSelecionada = null;
 let ultimoJSON = null;
 
 const ARMAS = {
-  UMP:      { nome:"UMP",      atributos:[{icon:"🔥", label:"velocidade de disparo", valor:2},{icon:"🎯", label:"precisão", valor:1}] },
-  XM8:      { nome:"XM8",      atributos:[{icon:"🔥", label:"velocidade de disparo", valor:1},{icon:"🎯", label:"precisão", valor:1}] },
-  DESERT:   { nome:"DESERT",   atributos:[{icon:"🎯", label:"precisão", valor:1}] },
-  MINI_UZI: { nome:"MINI UZI", atributos:[{icon:"🏃", label:"velocidade de movimento", valor:1}] }
+  UMP:      { nome:"UMP",      atributos:{ velocidade_disparo:2, precisao:1 } },
+  XM8:      { nome:"XM8",      atributos:{ velocidade_disparo:1, precisao:1 } },
+  DESERT:   { nome:"DESERT",   atributos:{ precisao:1 } },
+  MINI_UZI: { nome:"MINI UZI", atributos:{ velocidade_movimento:1 } }
 };
 
 function log(msg, tipo){
@@ -274,24 +255,59 @@ function selecionarTempo(card, tempo){
   card.classList.add('active'); tempoBoneco = tempo;
 }
 
-/* ===== ARMA ===== */
-function selecionarArma(arma){
-  armaSelecionada = arma;
-  document.querySelectorAll('#tab-arma .option-card').forEach(c=>{
-    c.classList.toggle('active', c.dataset.weapon === arma);
-  });
-  document.querySelectorAll('.weapon-page').forEach(p=>p.classList.remove('active'));
-  const page = document.getElementById('page-' + arma);
-  if(page) page.classList.add('active');
-  log(`Arma selecionada: ${ARMAS[arma].nome}`, 'ok');
+/* ===== ARMAS ACUMULATIVAS ===== */
+function toggleArma(card){
+  card.classList.toggle('active');
+  const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active');
+  atualizarResumo();
 }
-function fecharArma(){
-  document.querySelectorAll('.weapon-page').forEach(p=>p.classList.remove('active'));
+
+function toggleTodasArmas(){
+  const cards = document.querySelectorAll('#tab-arma .option-card[data-weapon]');
+  const todasAtivas = Array.from(cards).every(c=>c.classList.contains('active'));
+  cards.forEach(c=>{
+    c.classList.toggle('active', !todasAtivas);
+    const t = c.querySelector('.toggle');
+    if(t) t.classList.toggle('active', !todasAtivas);
+  });
+  atualizarResumo();
+  log(todasAtivas ? 'Todas as armas desativadas.' : 'Todas as armas ativadas.', 'ok');
+}
+
+function armasAtivas(){
+  return Array.from(document.querySelectorAll('#tab-arma .option-card[data-weapon]'))
+    .filter(c=>c.classList.contains('active'))
+    .map(c=>c.dataset.weapon);
+}
+
+function somarAtributos(lista){
+  const total = { velocidade_disparo:0, precisao:0, velocidade_movimento:0 };
+  lista.forEach(k=>{
+    const a = ARMAS[k].atributos;
+    Object.keys(a).forEach(at=>{ total[at] = (total[at]||0) + a[at]; });
+  });
+  return total;
+}
+
+function atualizarResumo(){
+  const box = document.getElementById('resumo-arma');
+  const lista = armasAtivas();
+  if(lista.length === 0){
+    box.innerHTML = '<span class="vazio">Nenhuma arma ativa</span>';
+    return;
+  }
+  const total = somarAtributos(lista);
+  const badges = [];
+  if(total.velocidade_disparo)   badges.push(`<span class="badge">🔥 +${total.velocidade_disparo} disparo</span>`);
+  if(total.precisao)             badges.push(`<span class="badge">🎯 +${total.precisao} precisão</span>`);
+  if(total.velocidade_movimento) badges.push(`<span class="badge">🏃 +${total.velocidade_movimento} movimento</span>`);
+  box.innerHTML = badges.join('') || '<span class="vazio">Nenhum atributo</span>';
 }
 
 /* ===== CONFIG → JSON ===== */
 function coletarConfig(jogo){
   const pkg = jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth';
+  const lista = armasAtivas();
   const cfg = {
     cheat: "LucroFFZ",
     versao: "1.0",
@@ -311,10 +327,10 @@ function coletarConfig(jogo){
       clear_graphics: false,
       fps_120: false
     },
-    arma: armaSelecionada ? {
-      nome: ARMAS[armaSelecionada].nome,
-      atributos: ARMAS[armaSelecionada].atributos
-    } : null,
+    armas: {
+      ativas: lista,
+      atributos: somarAtributos(lista)
+    },
     timestamp: Math.floor(Date.now()/1000)
   };
   document.querySelectorAll('#tab-aimbot .option-card[data-key]').forEach(c=>{
@@ -365,7 +381,7 @@ function injetar(jogo){
   const cfg = gerarJSON(jogo);
   log(`JSON gerado para ${jogo} (${cfg.package}).`, 'ok');
   log('[PATH] ' + cfg.local.arquivo, 'warn');
-  if(cfg.arma) log('[ARMA] ' + cfg.arma.nome, 'ok');
+  if(cfg.armas.ativas.length) log('[ARMAS] ' + cfg.armas.ativas.join(' + '), 'ok');
   baixarJSON();
   setTimeout(()=>{
     log(`Abrindo ${jogo}...`, 'ok');
@@ -400,6 +416,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
   });
   try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
+  atualizarResumo();
 });
 </script>
 </body>
