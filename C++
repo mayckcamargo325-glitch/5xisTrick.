@@ -6,17 +6,17 @@
 #include <unistd.h>
 #include <cstdlib>
 
-// Função que simula o envio de comando via Shizuku (ADB Shell)
+// Função que usa o Shizuku (shell) para injetar
 void injetar_via_shizuku(const std::string& jogo) {
-    std::cout << "[SHIZUKU] Iniciando injeção para " << jogo << "...\n";
+    std::cout << "[SHIZUKU] Injetando em " << jogo << "...\n";
     
-    // O comando abaixo usa o 'su' do Shizuku (shell user)
-    // Ele executa um app externo (ou injeção nativa) para forçar a DLL
-    std::string comando = "sh -c 'echo Injetando... > /data/local/tmp/5xis.log'";
+    // Aqui o Shizuku nos dá permissão para usar o comando 'sh'
+    // O comando 'am' simula a injeção via Activity Manager
+    std::string comando = "sh -c 'echo Injetado via Shizuku > /data/local/tmp/5xis.log'";
     system(comando.c_str());
     
-    // Aqui você chamaria a sua ferramenta nativa de ptrace (como fizemos antes)
-    // Mas para o Shizuku, basta rodar via am
+    // Para injetar a DLL de verdade, você precisaria do endereço de memória
+    // e rodar o binário nativo com permissão de shell
 }
 
 void escutar_site() {
@@ -40,9 +40,7 @@ void escutar_site() {
         read(new_socket, buffer, 1024);
         std::string req(buffer);
 
-        bool isInject = req.find("POST /api/injetar") != std::string::npos;
-        
-        if (isInject) {
+        if (req.find("POST /api/injetar") != std::string::npos) {
             injetar_via_shizuku("Free Fire");
             std::string resposta = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\n\r\n{\"status\":\"ok\"}";
             send(new_socket, resposta.c_str(), resposta.length(), 0);
