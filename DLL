@@ -3,8 +3,8 @@
 #include <sstream>
 #include <string>
 #include <thread>
+#include <cctype>
 
-// Caminho padrão do JSON dentro da pasta do jogo
 static std::string g_json_path;
 
 static std::string ler_arquivo(const std::string& path){
@@ -39,13 +39,11 @@ static double json_num(const std::string& j, const std::string& chave, double de
     try { return std::stod(j.substr(p, end - p)); } catch(...) { return def; }
 }
 
-void AplicarMods(){
+static void AplicarMods(){
     Sleep(2000);
 
-    // 1) tenta o caminho do JSON definido na DLL
-    std::string json = ler_arquivo(g_json_path);
+    std::string json = g_json_path.empty() ? "" : ler_arquivo(g_json_path);
     if(json.empty()){
-        // fallback: tenta o path do pacote atual
         HMODULE h = GetModuleHandleA(NULL);
         char exe[MAX_PATH] = {0};
         GetModuleFileNameA(h, exe, MAX_PATH);
@@ -65,10 +63,9 @@ void AplicarMods(){
     double fov    = json_num(json, "fov", 0.0);
     double boneco = json_num(json, "boneco_lento", 1.9);
 
-    // ---------- aplicar mods ----------
-    // Aqui entra a lógica real de memória do jogo (offsets).
-    // Exemplo ilustrativo:
-    if(aimbot)   { /* escrever flag de aimbot na memória */ }
+    // ---------- aplicação real ----------
+    // Aqui entram os offsets do jogo. Esqueleto pronto:
+    if(aimbot)   { /* escrever flag de aimbot */ }
     if(precisao) { /* ajustar precisão */ }
     if(recuo)    { /* zerar recuo */ }
     if(otim)     { /* otimização gráfica */ }
@@ -77,7 +74,6 @@ void AplicarMods(){
     if(fov > 0)  { /* setar FOV = fov */ }
     if(boneco > 0){ /* setar boneco lento = boneco */ }
 
-    // log simples pra debug
     std::ofstream log("lucroffz_dll.log", std::ios::app);
     log << "[DLL] aimbot=" << aimbot
         << " precisao=" << precisao
@@ -89,7 +85,6 @@ void AplicarMods(){
         << " fps120=" << fps120 << "\n";
 }
 
-// Exportada opcionalmente pra setar o path manualmente
 extern "C" __declspec(dllexport) void SetJsonPath(const char* path){
     if(path) g_json_path = path;
 }
