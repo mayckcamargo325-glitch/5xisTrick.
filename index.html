@@ -22,12 +22,17 @@
         body { background-color: var(--bg-main); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden; background: radial-gradient(circle at top, #1a0b2e 0%, var(--bg-main) 70%); }
         .app-container { width: 100%; max-width: 480px; background-color: transparent; position: relative; min-height: 100vh; }
         
+        /* ✅ CONTROLE DE TELAS — login SEMPRE primeiro */
         .screen { display: none; animation: fadeIn 0.3s ease; }
         .screen.active { display: block; }
+        #login-screen { display: none; }
+        #login-screen.active { display: flex; }
+        #main-screen { display: none; }
+        #main-screen.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
         /* --- TELA DE LOGIN --- */
-        #login-screen { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; background: var(--bg-main); }
+        #login-screen { height: 100vh; flex-direction: column; justify-content: center; align-items: center; padding: 20px; background: var(--bg-main); }
         .login-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 30px 20px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
         .login-icon { width: 80px; height: 80px; background: rgba(180, 50, 255, 0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 20px auto; font-size: 40px; color: var(--primary); text-shadow: 0 0 15px var(--primary); border: 1px solid rgba(180, 50, 255, 0.3); }
         .login-title { font-size: 22px; font-weight: 800; margin-bottom: 5px; }
@@ -114,6 +119,7 @@
         <div id="main-screen" class="screen">
             <header>
                 <div class="logo"><div class="logo-icon">🚶</div> Lucroffz Optimizer</div>
+                <button onclick="logout()" style="background:transparent;border:1px solid var(--border-color);color:var(--text-muted);padding:8px 12px;border-radius:8px;font-size:12px;cursor:pointer;">Sair</button>
             </header>
             
             <div class="panel-layout">
@@ -240,22 +246,37 @@
     </div>
 
     <script>
-        // --- SISTEMA DE SENHA ---
+        // --- SISTEMA DE SENHA (SEMPRE EXIGE A KEY) ---
         const SENHA_CORRETA = "Lucro7";
-        if(localStorage.getItem('lucroffz_logado') === 'true') {
-            document.getElementById('login-screen').classList.remove('active');
-            document.getElementById('main-screen').classList.add('active');
-        }
+
+        // ✅ Ao carregar, FORÇA a tela de login (limpa qualquer sessão antiga)
+        window.addEventListener('DOMContentLoaded', () => {
+            localStorage.removeItem('lucroffz_logado');
+            sessionStorage.removeItem('lucroffz_logado');
+
+            const loginScreen = document.getElementById('login-screen');
+            const mainScreen = document.getElementById('main-screen');
+
+            loginScreen.classList.add('active');
+            mainScreen.classList.remove('active');
+        });
+
         function validarSenha() {
-            const input = document.getElementById('login-input').value;
+            const input = document.getElementById('login-input').value.trim();
             if (input === SENHA_CORRETA) {
-                localStorage.setItem('lucroffz_logado', 'true');
+                sessionStorage.setItem('lucroffz_logado', 'true');
                 document.getElementById('login-screen').classList.remove('active');
                 document.getElementById('main-screen').classList.add('active');
             } else {
                 document.getElementById('login-error').style.display = 'block';
                 setTimeout(() => document.getElementById('login-error').style.display = 'none', 3000);
             }
+        }
+
+        function logout() {
+            sessionStorage.removeItem('lucroffz_logado');
+            localStorage.removeItem('lucroffz_logado');
+            location.reload();
         }
 
         // --- NAVEGAÇÃO ---
@@ -286,18 +307,16 @@
             grid.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             item.classList.add('active');
 
-            // Sensi base do famoso (X e Y originais)
-            // Aqui você pode colocar os valores reais de cada um
             const valoresBase = {
-                x: Math.floor(Math.random() * 40) + 60, // 60-100
+                x: Math.floor(Math.random() * 40) + 60,
                 y: Math.floor(Math.random() * 40) + 60
             };
 
             // ✅ INVERTE X e Y
             sensiAtual = {
                 nome: item.textContent.trim(),
-                x: valoresBase.y, // Y original vira X
-                y: valoresBase.x  // X original vira Y
+                x: valoresBase.y,
+                y: valoresBase.x
             };
 
             console.log(`[SENSI] ${sensiAtual.nome} → X=${sensiAtual.x} | Y=${sensiAtual.y} (invertido)`);
@@ -321,7 +340,7 @@
             if(nivel === 1) boneco.classList.add('anim-lento-1');
             if(nivel === 2) boneco.classList.add('anim-lento-2');
             if(nivel === 3) boneco.classList.add('anim-lento-3');
-            if(nivel === 4) boneco.classList.add('anim-normal'); // ✅ Normal
+            if(nivel === 4) boneco.classList.add('anim-normal');
         }
 
         window.onload = () => { document.getElementById('boneco-visual').classList.add('anim-lento-1'); };
