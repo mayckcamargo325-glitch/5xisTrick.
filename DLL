@@ -1,48 +1,23 @@
-#include <iostream>
+#include <windows.h>
 #include <fstream>
-#include <string>
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <unistd.h>
-#include <cstdlib>
+#include <thread>
 
-// Função que usa o Shizuku para injetar o binário
-void injetar_via_shizuku(const std::string& jogo) {
-    std::cout << "[LUCROFFZ] Injetando em " << jogo << " via Shizuku...\n";
+void AplicarMods() {
+    Sleep(2000); // Espera o jogo carregar
     
-    // O comando abaixo simula a injeção via shell do Shizuku (permissão de ADB)
-    // Substitua o caminho da biblioteca pelo local real
-    std::string comando = "sh -c 'export LD_PRELOAD=/data/local/tmp/lucroffz.so; am start -n com.dts.freefireth/com.dts.freefireth.MainActivity'";
-    system(comando.c_str());
+    // AQUI ENTRAM OS ENDEREÇOS DE MEMÓRIA DO FREE FIRE
+    // Exemplo: Alterar a precisão
+    // DWORD enderecoPrecisao = 0x00A1B2C3;
+    // float valorPrecisao = 100.0f;
+    // WriteProcessMemory(...);
+    
+    // Para as opções visuais do painel, você faria um hook (gancho) no 
+    // motor gráfico para desenhar, ou apenas ativaria os booleanos aqui.
 }
 
-void escutar_site() {
-    int server_fd, new_socket;
-    struct sockaddr_in address;
-    int opt = 1, addrlen = sizeof(address);
-    char buffer[1024] = {0};
-
-    server_fd = socket(AF_INET, SOCK_STREAM, 0);
-    setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
-    address.sin_family = AF_INET;
-    address.sin_addr.s_addr = INADDR_ANY;
-    address.sin_port = htons(5050);
-    bind(server_fd, (struct sockaddr *)&address, sizeof(address));
-    listen(server_fd, 3);
-    
-    std::cout << "[Lucroffz Server] Rodando na porta 5050...\n";
-
-    while (true) {
-        new_socket = accept(server_fd, (struct sockaddr *)&address, (socklen_t*)&addrlen);
-        read(new_socket, buffer, 1024);
-        std::string req(buffer);
-
-        if (req.find("POST /api/injetar") != std::string::npos) {
-            injetar_via_shizuku("Free Fire");
-            std::string resposta = "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\n\r\n{\"status\":\"ok\"}";
-            send(new_socket, resposta.c_str(), resposta.length(), 0);
-        }
-        close(new_socket);
+BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
+    if (ul_reason_for_call == DLL_PROCESS_ATTACH) {
+        std::thread(AplicarMods).detach();
     }
+    return TRUE;
 }
-int main() { escutar_site(); return 0; }
