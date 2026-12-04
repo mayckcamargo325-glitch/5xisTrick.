@@ -201,85 +201,36 @@
 
                         <div id="step-opcoes" class="hidden" style="margin-top:15px;">
                             <div class="step-title">3️⃣ Opções</div>
+
+                            <!-- ANDROID: só taxa de quadros -->
                             <div id="opcoes-android" class="hidden">
                                 <div class="list-title">Taxa de quadros</div>
                                 <div class="grid-list">
                                     <div class="grid-item" onclick="setFps('sem', this)">Sem taxa</div>
                                     <div class="grid-item active" onclick="setFps('com', this)">Com taxa</div>
                                 </div>
-                                <div class="list-title">Modo de jogo</div>
-                                <div class="grid-list">
-                                    <div class="grid-item" onclick="setModo('geral', this)">Geral</div>
-                                    <div class="grid-item" onclick="setModo('pv', this)">PV</div>
-                                    <div class="grid-item" onclick="setModo('2x', this)">2x</div>
-                                    <div class="grid-item active" onclick="setModo('4x', this)">4x</div>
-                                </div>
-                                <div class="list-title">Resolução da tela</div>
-                                <div class="grid-list">
-                                    <div class="grid-item" onclick="setRes('HD', this)">HD</div>
-                                    <div class="grid-item" onclick="setRes('FHD', this)">FHD</div>
-                                    <div class="grid-item" onclick="setRes('QHD', this)">QHD</div>
-                                    <div class="grid-item active" onclick="setRes('4K', this)">4K</div>
-                                </div>
-                                <div class="list-title">DPI</div>
-                                <div class="grid-list">
-                                    <div class="grid-item" onclick="setDpi('320', this)">320</div>
-                                    <div class="grid-item" onclick="setDpi('400', this)">400</div>
-                                    <div class="grid-item" onclick="setDpi('480', this)">480</div>
-                                    <div class="grid-item active" onclick="setDpi('540', this)">540</div>
-                                </div>
-                                <div class="list-title">Botão de atirar</div>
-                                <div class="dpi-box">
-                                    <div class="dpi-header"><h3>Botão</h3><span class="dpi-value" id="btn-fire-value">45%</span></div>
-                                    <input type="range" class="dpi-slider" id="btn-fire" min="15" max="64" step="1" value="45" oninput="setBotaoFire(this.value)">
-                                    <div class="dpi-info"><span>15%</span><span>64%</span></div>
-                                </div>
+                                <p style="font-size:11px;color:var(--text-muted);margin-top:10px;">
+                                    💡 Geral, PV, 2x, 4x, DPI e resolução serão gerados automaticamente.
+                                </p>
                             </div>
+
+                            <!-- IPHONE: só taxa de quadros -->
                             <div id="opcoes-iphone" class="hidden">
                                 <div class="list-title">Taxa de quadros</div>
                                 <div class="grid-list">
                                     <div class="grid-item" onclick="setFps('sem', this)">Sem taxa</div>
                                     <div class="grid-item active" onclick="setFps('com', this)">Com taxa</div>
                                 </div>
-                                <div class="list-title">Modo de jogo</div>
-                                <div class="grid-list">
-                                    <div class="grid-item" onclick="setModo('geral', this)">Geral</div>
-                                    <div class="grid-item" onclick="setModo('pv', this)">PV</div>
-                                    <div class="grid-item" onclick="setModo('2x', this)">2x</div>
-                                    <div class="grid-item active" onclick="setModo('4x', this)">4x</div>
-                                </div>
-                                <div class="list-title">Botão de atirar</div>
-                                <div class="dpi-box">
-                                    <div class="dpi-header"><h3>Botão</h3><span class="dpi-value" id="btn-fire-ios-value">45%</span></div>
-                                    <input type="range" class="dpi-slider" id="btn-fire-ios" min="15" max="64" step="1" value="45" oninput="setBotaoFireIOS(this.value)">
-                                    <div class="dpi-info"><span>15%</span><span>64%</span></div>
-                                </div>
-                                <div class="list-title">Ciclos</div>
-                                <div class="dpi-box">
-                                    <div class="dpi-header"><h3>Ciclos</h3><span class="dpi-value" id="ciclos-value">5</span></div>
-                                    <input type="range" class="dpi-slider" id="ciclos" min="1" max="10" step="1" value="5" oninput="setCiclos(this.value)">
-                                    <div class="dpi-info"><span>1</span><span>10</span></div>
-                                </div>
+                                <p style="font-size:11px;color:var(--text-muted);margin-top:10px;">
+                                    💡 Geral, PV, 2x, 4x, botão e ciclos serão gerados automaticamente.
+                                </p>
                             </div>
+
+                            <!-- EMULADOR: só informativo -->
                             <div id="opcoes-emulador" class="hidden">
-                                <div class="list-title">Sensibilidade X e Y (base)</div>
-                                <div class="grid-list">
-                                    <div class="grid-item" onclick="setEmulSensi('baixa', this)">Baixa</div>
-                                    <div class="grid-item active" onclick="setEmulSensi('media', this)">Média</div>
-                                    <div class="grid-item" onclick="setEmulSensi('alta', this)">Alta</div>
-                                </div>
-                                <div class="list-title">DPI do Mouse</div>
-                                <div class="dpi-box">
-                                    <div class="dpi-header"><h3>Mouse</h3><span class="dpi-value" id="emul-mouse-value">800</span></div>
-                                    <input type="range" class="dpi-slider" id="emul-mouse" min="100" max="3000" step="50" value="800" oninput="setEmulDpi('mouse', this.value)">
-                                    <div class="dpi-info"><span>100</span><span>3000</span></div>
-                                </div>
-                                <div class="list-title">DPI do Emulador</div>
-                                <div class="dpi-box">
-                                    <div class="dpi-header"><h3>Emulador</h3><span class="dpi-value" id="emul-emu-value">400</span></div>
-                                    <input type="range" class="dpi-slider" id="emul-emu" min="100" max="2000" step="25" value="400" oninput="setEmulDpi('emu', this.value)">
-                                    <div class="dpi-info"><span>100</span><span>2000</span></div>
-                                </div>
+                                <p style="font-size:11px;color:var(--text-muted);">
+                                    💡 Sensi X/Y, DPI do mouse e DPI do emulador serão gerados automaticamente.
+                                </p>
                             </div>
                         </div>
 
@@ -296,7 +247,7 @@
                         <div id="sensi-result" class="sensi-result hidden"></div>
 
                         <button class="btn-action" onclick="aplicarSensiFinal()">Aplicar Sensibilidade</button>
-                        <div class="console-box" id="sensi-console"><div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Configure famoso → plataforma → modelo → opções → nível</span></div></div>
+                        <div class="console-box" id="sensi-console"><div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Famoso → Plataforma → Modelo → Taxa → Nível</span></div></div>
                     </div>
 
                     <!-- BONECO -->
@@ -330,24 +281,6 @@
                             <div class="dpi-header"><h3>💻 DPI do Emulador</h3><span class="dpi-value" id="dpi-emulador-value">400</span></div>
                             <input type="range" class="dpi-slider" id="dpi-emulador" min="100" max="2000" step="25" value="400" oninput="atualizarDpi('emulador',this.value)">
                             <div class="dpi-info"><span>100</span><span>2000</span></div>
-                        </div>
-                        <div class="list-title">Presets — Mouse</div>
-                        <div class="grid-list">
-                            <div class="grid-item" onclick="presetDpi('mouse',400)">400</div>
-                            <div class="grid-item active" onclick="presetDpi('mouse',800)">800</div>
-                            <div class="grid-item" onclick="presetDpi('mouse',1200)">1200</div>
-                            <div class="grid-item" onclick="presetDpi('mouse',1600)">1600</div>
-                            <div class="grid-item" onclick="presetDpi('mouse',2400)">2400</div>
-                            <div class="grid-item" onclick="presetDpi('mouse',3000)">3000</div>
-                        </div>
-                        <div class="list-title">Presets — Emulador</div>
-                        <div class="grid-list">
-                            <div class="grid-item" onclick="presetDpi('emulador',200)">200</div>
-                            <div class="grid-item" onclick="presetDpi('emulador',320)">320</div>
-                            <div class="grid-item active" onclick="presetDpi('emulador',400)">400</div>
-                            <div class="grid-item" onclick="presetDpi('emulador',600)">600</div>
-                            <div class="grid-item" onclick="presetDpi('emulador',800)">800</div>
-                            <div class="grid-item" onclick="presetDpi('emulador',1200)">1200</div>
                         </div>
                         <button class="btn-action" onclick="aplicarDpi()">Aplicar DPI</button>
                     </div>
@@ -384,11 +317,7 @@
                 setTimeout(() => document.getElementById('login-error').style.display = 'none', 3000);
             }
         }
-        function logout() {
-            sessionStorage.clear();
-            localStorage.clear();
-            location.reload();
-        }
+        function logout() { sessionStorage.clear(); localStorage.clear(); location.reload(); }
 
         // --- NAVEGAÇÃO ---
         function mudarAba(btn, tabId) {
@@ -409,7 +338,6 @@
         }
 
         // --- ESTILO DOS FAMOSOS ---
-        // Cada famoso tem um estilo que define a faixa base da sensi
         const estilosFamosos = {
             'Dini FF': { estilo: 'agressivo', desc: 'Rushador, joga na cara' },
             'Steike': { estilo: 'agressivo', desc: 'Agressivo, entra de cabeça' },
@@ -443,30 +371,24 @@
         let famosoSelecionado = null;
         let plataformaSelecionada = null;
         let modeloSelecionado = null;
-        let opcoes = {
-            fps: 'com', modo: '4x', res: '4K', dpi: '540',
-            btnFire: 45, btnFireIOS: 45, ciclos: 5,
-            emulSensi: 'media', emulMouse: 800, emulEmu: 400
-        };
+        let taxaEscolhida = 'com'; // só isso o usuário escolhe
         let sensiGerada = null;
 
-        // --- SELEÇÃO DO FAMOSO ---
         function selecionarFamoso(item) {
             const grid = item.parentElement;
             grid.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             item.classList.add('active');
             famosoSelecionado = item.textContent.trim();
-            const estilo = estilosFamosos[famoscoSelecionado] || { estilo: 'equilibrado', desc: 'Equilibrado' };
-            logSensi(`Famoso: <b>${famosoSelecionado}</b> — Estilo: ${estilo.estilo}`);
+            logSensi(`Famoso: <b>${famosoSelecionado}</b>`);
         }
 
-        // --- PLATAFORMA ---
         function setPlataforma(plat, el) {
             plataformaSelecionada = plat;
-            document.querySelectorAll('#tab-sensi > .grid-list:nth-of-type(2) .grid-item').forEach(i => i.classList.remove('active'));
+            const grids = document.querySelectorAll('#tab-sensi .grid-list');
+            // o 2º grid-list é o da plataforma
+            grids[1].querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             el.classList.add('active');
 
-            // limpa modelo e opções
             modeloSelecionado = null;
             document.getElementById('search-modelo').value = '';
             document.getElementById('resultado-modelos').innerHTML = '';
@@ -474,23 +396,21 @@
             document.getElementById('step-nivel').classList.add('hidden');
             document.getElementById('sensi-result').classList.add('hidden');
 
-            // mostra busca de modelo
             document.getElementById('step-modelo').classList.remove('hidden');
             const titulo = document.getElementById('step-modelo-title');
             const input = document.getElementById('search-modelo');
             if (plat === 'android') {
-                titulo.textContent = '2️⃣ Digite o Android (ex: Samsung S23)';
-                input.placeholder = 'Ex: Samsung S23, Xiaomi Redmi...';
+                titulo.textContent = '2️⃣ Digite o Android';
+                input.placeholder = 'Ex: Samsung S23, Xiaomi...';
             } else if (plat === 'iphone') {
-                titulo.textContent = '2️⃣ Digite o iPhone (ex: iPhone 14)';
+                titulo.textContent = '2️⃣ Digite o iPhone';
                 input.placeholder = 'Ex: iPhone 14, iPhone 13...';
             } else {
-                titulo.textContent = '2️⃣ Digite o Emulador (ex: BlueStacks)';
+                titulo.textContent = '2️⃣ Digite o Emulador';
                 input.placeholder = 'Ex: BlueStacks, LDPlayer...';
             }
         }
 
-        // --- BUSCA DE MODELOS ---
         const modelos = {
             android: ['Samsung S23', 'Samsung S22', 'Samsung A54', 'Xiaomi Redmi Note 12', 'Xiaomi Poco X5', 'Motorola Edge 40', 'Realme 11 Pro', 'Asus ROG Phone 7', 'OnePlus 11', 'Google Pixel 7'],
             iphone: ['iPhone 15', 'iPhone 14', 'iPhone 13', 'iPhone 12', 'iPhone 11', 'iPhone SE', 'iPhone XR', 'iPhone XS', 'iPhone 8'],
@@ -507,7 +427,6 @@
             const filtrados = lista.filter(m => m.toLowerCase().includes(busca));
 
             if (filtrados.length === 0) {
-                // permite digitar qualquer modelo
                 const div = document.createElement('div');
                 div.className = 'result-item';
                 div.textContent = `Usar: "${document.getElementById('search-modelo').value}"`;
@@ -530,7 +449,6 @@
             document.getElementById('resultado-modelos').innerHTML = '';
             document.getElementById('step-opcoes').classList.remove('hidden');
 
-            // mostra opções da plataforma
             document.getElementById('opcoes-android').classList.add('hidden');
             document.getElementById('opcoes-iphone').classList.add('hidden');
             document.getElementById('opcoes-emulador').classList.add('hidden');
@@ -544,82 +462,83 @@
         function atualizarEstiloInfo() {
             const info = document.getElementById('estilo-info');
             if (!famosoSelecionado) {
-                info.textContent = '⚠️ Selecione um famoso primeiro para a sensi ser baseada no estilo dele.';
+                info.textContent = '⚠️ Selecione um famoso primeiro.';
                 return;
             }
             const estilo = estilosFamosos[famoscoSelecionado] || { estilo: 'equilibrado', desc: 'Equilibrado' };
             info.textContent = `🎮 Estilo de ${famosoSelecionado}: ${estilo.estilo} — ${estilo.desc}`;
         }
 
-        // --- OPÇÕES ---
-        function setFps(v, el) { opcoes.fps = v; marcarGrid(el); }
-        function setModo(v, el) { opcoes.modo = v; marcarGrid(el); }
-        function setRes(v, el) { opcoes.res = v; marcarGrid(el); }
-        function setDpi(v, el) { opcoes.dpi = v; marcarGrid(el); }
-        function setBotaoFire(v) { opcoes.btnFire = parseInt(v); document.getElementById('btn-fire-value').textContent = v + '%'; }
-        function setBotaoFireIOS(v) { opcoes.btnFireIOS = parseInt(v); document.getElementById('btn-fire-ios-value').textContent = v + '%'; }
-        function setCiclos(v) { opcoes.ciclos = parseInt(v); document.getElementById('ciclos-value').textContent = v; }
-        function setEmulSensi(v, el) { opcoes.emulSensi = v; marcarGrid(el); }
-        function setEmulDpi(tipo, v) {
-            if (tipo === 'mouse') { opcoes.emulMouse = parseInt(v); document.getElementById('emul-mouse-value').textContent = v; }
-            else { opcoes.emulEmu = parseInt(v); document.getElementById('emul-emu-value').textContent = v; }
-        }
-        function marcarGrid(el) {
+        function setFps(v, el) {
+            taxaEscolhida = v;
             el.parentElement.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             el.classList.add('active');
         }
 
-        // --- GERAR SENSI BASEADA NO ESTILO ---
+        // --- GERAR SENSI (GERAL/PV/2X/4X juntos + DPI aleatório) ---
         function gerarSensi(nivel, el) {
-            if (!famosoSelecionado) {
-                alert('Selecione um famoso primeiro!');
-                return;
-            }
-            if (!modeloSelecionado) {
-                alert('Digite o modelo do aparelho/emulador primeiro!');
-                return;
-            }
+            if (!famosoSelecionado) { alert('Selecione um famoso primeiro!'); return; }
+            if (!modeloSelecionado) { alert('Digite o modelo do aparelho/emulador primeiro!'); return; }
 
-            marcarGrid(el);
+            el.parentElement.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+
             const estilo = estilosFamosos[famoscoSelecionado] || { estilo: 'equilibrado' };
 
-            // Faixas base por nível
             let faixaMin, faixaMax;
             if (nivel === 'baixa') { faixaMin = 30; faixaMax = 100; }
             else if (nivel === 'media') { faixaMin = 101; faixaMax = 142; }
             else { faixaMin = 142; faixaMax = 200; }
 
-            // Ajuste pelo estilo do famoso
             let ajuste = 0;
-            if (estilo.estilo === 'agressivo') ajuste = 0.15;  // puxa pra cima
-            else if (estilo.estilo === 'preciso') ajuste = -0.1; // puxa pra baixo
-            // equilibrado = 0
+            if (estilo.estilo === 'agressivo') ajuste = 0.15;
+            else if (estilo.estilo === 'preciso') ajuste = -0.1;
 
             const range = faixaMax - faixaMin;
-            let base = faixaMin + Math.random() * range;
-            base = base + (range * ajuste);
+            const gerarValor = () => {
+                let v = faixaMin + Math.random() * range;
+                v += range * ajuste;
+                v = Math.max(faixaMin, Math.min(faixaMax, v));
+                return Math.round(v);
+            };
 
-            // garante dentro da faixa
-            base = Math.max(faixaMin, Math.min(faixaMax, base));
+            // Gera os 4 modos juntos
+            const geral = gerarValor();
+            const pv = gerarValor();
+            const x2 = gerarValor();
+            const x4 = gerarValor();
 
-            const sensiBase = Math.round(base);
+            // Eixo X e Y (invertidos) a partir da média
+            const media = Math.round((geral + pv + x2 + x4) / 4);
+            const x = media;
+            const y = Math.max(faixaMin, Math.min(faixaMax, media + Math.round((Math.random() - 0.5) * 10)));
 
-            // Regra: Android com sensi baixa → DPI e resolução mais alta
+            // DPI aleatório
+            const dpiAleatorio = (Math.floor(Math.random() * 20) + 1) * 25; // 25 a 500
+            // Resolução aleatória
+            const resOpcoes = ['HD', 'FHD', 'QHD', '4K'];
+            let resolucao = resOpcoes[Math.floor(Math.random() * resOpcoes.length)];
+            // Botão de atirar aleatório 15–64
+            const btnFire = Math.floor(Math.random() * 50) + 15;
+            const btnFireIOS = Math.floor(Math.random() * 50) + 15;
+            // Ciclos aleatório 1–10
+            let ciclos = Math.floor(Math.random() * 10) + 1;
+            // Emulador DPI
+            const emulMouse = (Math.floor(Math.random() * 30) + 4) * 50;
+            const emulEmu = (Math.floor(Math.random() * 20) + 4) * 25;
+
+            // Regras automáticas
             if (plataformaSelecionada === 'android' && nivel === 'baixa') {
-                opcoes.dpi = '540';
-                opcoes.res = '4K';
-                logSensi('⚡ Android + sensi baixa → DPI 540 e 4K aplicados');
+                resolucao = '4K';
+                // DPI mais alto
+                // (já é aleatório, mas garantimos alto)
+                if (dpiAleatorio < 400) dpiAleatorio = 540;
+                logSensi('⚡ Android + sensi baixa → resolução 4K e DPI alto');
             }
-
-            // Regra: iOS → ciclos mais alto
             if (plataformaSelecionada === 'iphone') {
-                opcoes.ciclos = 10;
-                logSensi('⚡ iOS → ciclos 10 aplicados');
+                ciclos = 10;
+                logSensi('⚡ iOS → ciclos 10');
             }
-
-            // Gera X e Y (invertidos)
-            const x = sensiBase;
-            const y = Math.max(faixaMin, Math.min(faixaMax, sensiBase + Math.round((Math.random() - 0.5) * 10)));
 
             sensiGerada = {
                 famoso: famosoSelecionado,
@@ -627,13 +546,20 @@
                 plataforma: plataformaSelecionada,
                 modelo: modeloSelecionado,
                 nivel: nivel,
-                x: x,
-                y: y,
-                opcoes: { ...opcoes }
+                taxa: taxaEscolhida,
+                geral, pv, x2, x4,
+                x, y,
+                dpi: dpiAleatorio,
+                resolucao,
+                btnFire,
+                btnFireIOS,
+                ciclos,
+                emulMouse,
+                emulEmu
             };
 
             mostrarResultado(sensiGerada);
-            logSensi(`Sensi gerada: X=${x} Y=${y} (${nivel} • ${estilo.estilo})`);
+            logSensi(`Sensi gerada: G=${geral} PV=${pv} 2x=${x2} 4x=${x4} (${nivel})`);
         }
 
         function mostrarResultado(s) {
@@ -646,42 +572,39 @@
                 <div class="sensi-row"><span>Plataforma</span><span>${s.plataforma}</span></div>
                 <div class="sensi-row"><span>Modelo</span><span>${s.modelo}</span></div>
                 <div class="sensi-row"><span>Nível</span><span>${s.nivel.toUpperCase()}</span></div>
+                <div class="sensi-row"><span>Geral</span><span>${s.geral}</span></div>
+                <div class="sensi-row"><span>PV</span><span>${s.pv}</span></div>
+                <div class="sensi-row"><span>2x</span><span>${s.x2}</span></div>
+                <div class="sensi-row"><span>4x</span><span>${s.x4}</span></div>
                 <div class="sensi-row"><span>Sensi X</span><span>${s.x}</span></div>
                 <div class="sensi-row"><span>Sensi Y</span><span>${s.y}</span></div>
             `;
 
             if (s.plataforma === 'android') {
                 linhas += `
-                    <div class="sensi-row"><span>Taxa de quadros</span><span>${s.opcoes.fps}</span></div>
-                    <div class="sensi-row"><span>Modo</span><span>${s.opcoes.modo}</span></div>
-                    <div class="sensi-row"><span>Resolução</span><span>${s.opcoes.res}</span></div>
-                    <div class="sensi-row"><span>DPI</span><span>${s.opcoes.dpi}</span></div>
-                    <div class="sensi-row"><span>Botão de atirar</span><span>${s.opcoes.btnFire}%</span></div>
+                    <div class="sensi-row"><span>Taxa de quadros</span><span>${s.taxa}</span></div>
+                    <div class="sensi-row"><span>Resolução</span><span>${s.resolucao}</span></div>
+                    <div class="sensi-row"><span>DPI</span><span>${s.dpi}</span></div>
+                    <div class="sensi-row"><span>Botão de atirar</span><span>${s.btnFire}%</span></div>
                 `;
             } else if (s.plataforma === 'iphone') {
                 linhas += `
-                    <div class="sensi-row"><span>Taxa de quadros</span><span>${s.opcoes.fps}</span></div>
-                    <div class="sensi-row"><span>Modo</span><span>${s.opcoes.modo}</span></div>
-                    <div class="sensi-row"><span>Botão de atirar</span><span>${s.opcoes.btnFireIOS}%</span></div>
-                    <div class="sensi-row"><span>Ciclos</span><span>${s.opcoes.ciclos}</span></div>
+                    <div class="sensi-row"><span>Taxa de quadros</span><span>${s.taxa}</span></div>
+                    <div class="sensi-row"><span>Botão de atirar</span><span>${s.btnFireIOS}%</span></div>
+                    <div class="sensi-row"><span>Ciclos</span><span>${s.ciclos}</span></div>
                 `;
             } else {
                 linhas += `
-                    <div class="sensi-row"><span>Sensi base</span><span>${s.opcoes.emulSensi}</span></div>
-                    <div class="sensi-row"><span>DPI Mouse</span><span>${s.opcoes.emulMouse}</span></div>
-                    <div class="sensi-row"><span>DPI Emulador</span><span>${s.opcoes.emulEmu}</span></div>
+                    <div class="sensi-row"><span>DPI Mouse</span><span>${s.emulMouse}</span></div>
+                    <div class="sensi-row"><span>DPI Emulador</span><span>${s.emulEmu}</span></div>
                 `;
             }
 
             box.innerHTML = `<h4>📋 Sensi Gerada — ${s.nivel.toUpperCase()}</h4>${linhas}`;
         }
 
-        // --- APLICAR SENSI FINAL ---
         async function aplicarSensiFinal() {
-            if (!sensiGerada) {
-                alert('Gere uma sensi primeiro (selecione famoso, modelo e nível)!');
-                return;
-            }
+            if (!sensiGerada) { alert('Gere uma sensi primeiro!'); return; }
 
             const payload = { ...sensiGerada };
             logSensi(`Enviando sensi de <b>${payload.famoso}</b> (${payload.nivel})...`);
@@ -695,13 +618,11 @@
                 const res = await response.json();
                 if (res.status === 'ok') {
                     logSensi(`<span style="color:var(--success)">✔ Sensi aplicada no jogo!</span>`);
-                    alert(`✅ Sensi aplicada!\n\nFamoso: ${payload.famoso}\nEstilo: ${payload.estilo}\nNível: ${payload.nivel}\nX: ${payload.x} | Y: ${payload.y}`);
-                } else {
-                    throw new Error(res.msg);
-                }
+                    alert(`✅ Sensi aplicada!\n\nFamoso: ${payload.famoso}\nNível: ${payload.nivel}\nGeral: ${payload.geral}\nPV: ${payload.pv}\n2x: ${payload.x2}\n4x: ${payload.x4}`);
+                } else { throw new Error(res.msg); }
             } catch (e) {
-                logSensi(`<span style="color:#F40009">✖ Backend offline — sensi NÃO aplicada no jogo</span>`);
-                alert(`⚠️ Backend não respondeu!\n\nSensi gerada:\nFamoso: ${payload.famoso}\nEstilo: ${payload.estilo}\nNível: ${payload.nivel}\nX: ${payload.x} | Y: ${payload.y}\n\nSem backend em 127.0.0.1:5050 a sensi não chega ao jogo.`);
+                logSensi(`<span style="color:#F40009">✖ Backend offline — sensi NÃO aplicada</span>`);
+                alert(`⚠️ Backend não respondeu!\n\nFamoso: ${payload.famoso}\nNível: ${payload.nivel}\nGeral: ${payload.geral}\nPV: ${payload.pv}\n2x: ${payload.x2}\n4x: ${payload.x4}\n\nSem backend em 127.0.0.1:5050 a sensi não chega ao jogo.`);
             }
         }
 
@@ -726,16 +647,11 @@
         }
         window.onload = () => { document.getElementById('boneco-visual').classList.add('anim-lento-1'); };
 
-        // --- DPI (AJUSTES) ---
+        // --- DPI ---
         let dpiValores = { mouse: 800, emulador: 400 };
         function atualizarDpi(tipo, valor) {
             dpiValores[tipo] = parseInt(valor);
             document.getElementById(`dpi-${tipo}-value`).textContent = valor;
-        }
-        function presetDpi(tipo, valor) {
-            const slider = document.getElementById(`dpi-${tipo}`);
-            slider.value = valor;
-            atualizarDpi(tipo, valor);
         }
         function aplicarDpi() {
             alert(`DPI Aplicado!\n\n🖱️ Mouse: ${dpiValores.mouse}\n💻 Emulador: ${dpiValores.emulador}`);
