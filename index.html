@@ -22,7 +22,7 @@
         body { background-color: var(--bg-main); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden; background: radial-gradient(circle at top, #1a0b2e 0%, var(--bg-main) 70%); }
         .app-container { width: 100%; max-width: 480px; background-color: transparent; position: relative; min-height: 100vh; }
         
-        /* ✅ CONTROLE DE TELAS — login SEMPRE primeiro */
+        /* ✅ CONTROLE DE TELAS */
         .screen { display: none; animation: fadeIn 0.3s ease; }
         .screen.active { display: block; }
         #login-screen { display: none; }
@@ -95,7 +95,17 @@
         .radio-btn { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-color); display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
         .option-card.active .radio-btn { border-color: var(--primary); }
         .option-card.active .radio-btn::after { content: ''; width: 10px; height: 10px; background: var(--primary); border-radius: 50%; }
-        
+
+        /* --- ✅ AJUSTES / DPI --- */
+        .dpi-box { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 18px; margin-bottom: 15px; }
+        .dpi-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .dpi-header h3 { font-size: 14px; font-weight: 700; }
+        .dpi-value { font-size: 20px; font-weight: 900; color: var(--primary); font-family: monospace; text-shadow: 0 0 8px rgba(180, 50, 255, 0.4); }
+        .dpi-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--primary), #8A2BE2); outline: none; margin: 10px 0; }
+        .dpi-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--primary); cursor: pointer; box-shadow: 0 0 10px rgba(180, 50, 255, 0.6); }
+        .dpi-slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--primary); cursor: pointer; }
+        .dpi-info { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); font-family: monospace; }
+
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
     </style>
@@ -130,6 +140,7 @@
                     <div class="side-btn" onclick="mudarAba(this, 'tab-sensi')">⚙️</div>
                     <div class="side-btn" onclick="mudarAba(this, 'tab-boneco')">🚶</div>
                     <div class="side-btn" onclick="mudarAba(this, 'tab-armas')">😮‍💨🖕</div>
+                    <div class="side-btn" onclick="mudarAba(this, 'tab-ajustes')">🔧</div>
                     <div class="side-btn" onclick="mudarAba(this, 'tab-injetar')">🇲🇦</div>
                 </aside>
 
@@ -146,6 +157,8 @@
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Recuo Zerado</h3><p>Remove o recuo das armas</p></div><div class="toggle"></div></div>
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Efeito Ímã no Alvo</h3><p>Atrai a mira para o inimigo</p></div><div class="toggle"></div></div>
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mira Centralizada</h3><p>Centraliza no alvo selecionado</p></div><div class="toggle"></div></div>
+                        <!-- ✅ NOVO: MIRA DESCOLA PÉ -->
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mira Descola Pé</h3><p>Não gruda no peito nem no pé</p></div><div class="toggle"></div></div>
 
                         <div class="list-title">Alvo da Mira</div>
                         <div class="option-card active" onclick="selecionarUnico(this)"><div class="option-info"><h3>Cabeça</h3></div><div class="radio-btn"></div></div>
@@ -165,7 +178,7 @@
 
                     <!-- ABA SENSIBILIDADE -->
                     <div id="tab-sensi" class="tab-content">
-                        <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade de Famosos (X ↔ Y Invertido)</p></div></div>
+                        <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade de Famosos (X ↔ Y Invertido • Máx 2)</p></div></div>
                         <div class="grid-list">
                             <div class="grid-item" onclick="selecionarGrid(this)">Dini FF</div>
                             <div class="grid-item" onclick="selecionarGrid(this)">Steike</div>
@@ -186,12 +199,14 @@
                             <div class="grid-item" onclick="selecionarGrid(this)">Fzn Fps</div>
                             <div class="grid-item" onclick="selecionarGrid(this)">Ruok</div>
                             <div class="grid-item" onclick="selecionarGrid(this)">Bak</div>
-                            <!-- ✅ NOVOS ADICIONADOS -->
                             <div class="grid-item" onclick="selecionarGrid(this)">Nov1zada</div>
                             <div class="grid-item" onclick="selecionarGrid(this)">Kaue FF</div>
                             <div class="grid-item" onclick="selecionarGrid(this)">Spidmcx</div>
                             <div class="grid-item" onclick="selecionarGrid(this)">Almeidaffz</div>
                             <div class="grid-item" onclick="selecionarGrid(this)">Diego Vidarasa</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Mandela Fov</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Zina FF</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Diamondffz</div>
                         </div>
                         <button class="btn-action" onclick="aplicarSensi()">Aplicar Sensibilidade</button>
                     </div>
@@ -203,7 +218,6 @@
                         <div class="option-card active" onclick="selecionarBoneco(this, 1)"><div class="option-info"><h3>Atraso Mínimo 1,2s</h3><p>Mira clean</p></div><div class="radio-btn"></div></div>
                         <div class="option-card" onclick="selecionarBoneco(this, 2)"><div class="option-info"><h3>Atraso Médio 1,9s</h3><p>Recomendado para APK</p></div><div class="radio-btn"></div></div>
                         <div class="option-card" onclick="selecionarBoneco(this, 3)"><div class="option-info"><h3>Atraso Alto 2,5s</h3><p>Roubadão</p></div><div class="radio-btn"></div></div>
-                        <!-- ✅ NOVO: NORMAL -->
                         <div class="option-card" onclick="selecionarBoneco(this, 4)"><div class="option-info"><h3>Normal</h3><p>Sem atraso — velocidade padrão</p></div><div class="radio-btn"></div></div>
                     </div>
 
@@ -232,6 +246,55 @@
                         </div>
                     </div>
 
+                    <!-- ABA AJUSTES (DPI) -->
+                    <div id="tab-ajustes" class="tab-content">
+                        <div class="header-title"><div class="header-icon">🔧</div><div class="header-text"><h2>Ajustes</h2><p>DPI do Mouse e Emulador</p></div></div>
+
+                        <!-- DPI DO MOUSE -->
+                        <div class="dpi-box">
+                            <div class="dpi-header">
+                                <h3>🖱️ DPI do Mouse</h3>
+                                <span class="dpi-value" id="dpi-mouse-value">800</span>
+                            </div>
+                            <input type="range" class="dpi-slider" id="dpi-mouse" min="100" max="3000" step="50" value="800" oninput="atualizarDpi('mouse', this.value)">
+                            <div class="dpi-info"><span>100</span><span>3000</span></div>
+                        </div>
+
+                        <!-- DPI DO EMULADOR -->
+                        <div class="dpi-box">
+                            <div class="dpi-header">
+                                <h3>💻 DPI do Emulador</h3>
+                                <span class="dpi-value" id="dpi-emulador-value">400</span>
+                            </div>
+                            <input type="range" class="dpi-slider" id="dpi-emulador" min="100" max="2000" step="25" value="400" oninput="atualizarDpi('emulador', this.value)">
+                            <div class="dpi-info"><span>100</span><span>2000</span></div>
+                        </div>
+
+                        <!-- PRESETS RÁPIDOS DO MOUSE -->
+                        <div class="list-title">Presets — Mouse</div>
+                        <div class="grid-list">
+                            <div class="grid-item" onclick="presetDpi('mouse', 400)">400</div>
+                            <div class="grid-item active" onclick="presetDpi('mouse', 800)">800</div>
+                            <div class="grid-item" onclick="presetDpi('mouse', 1200)">1200</div>
+                            <div class="grid-item" onclick="presetDpi('mouse', 1600)">1600</div>
+                            <div class="grid-item" onclick="presetDpi('mouse', 2400)">2400</div>
+                            <div class="grid-item" onclick="presetDpi('mouse', 3000)">3000</div>
+                        </div>
+
+                        <!-- PRESETS RÁPIDOS DO EMULADOR -->
+                        <div class="list-title">Presets — Emulador</div>
+                        <div class="grid-list">
+                            <div class="grid-item" onclick="presetDpi('emulador', 200)">200</div>
+                            <div class="grid-item" onclick="presetDpi('emulador', 320)">320</div>
+                            <div class="grid-item active" onclick="presetDpi('emulador', 400)">400</div>
+                            <div class="grid-item" onclick="presetDpi('emulador', 600)">600</div>
+                            <div class="grid-item" onclick="presetDpi('emulador', 800)">800</div>
+                            <div class="grid-item" onclick="presetDpi('emulador', 1200)">1200</div>
+                        </div>
+
+                        <button class="btn-action" onclick="aplicarDpi()">Aplicar DPI</button>
+                    </div>
+
                     <!-- ABA INJETAR -->
                     <div id="tab-injetar" class="tab-content">
                         <div class="header-title"><div class="header-icon">🇲🇦</div><div class="header-text"><h2>Injetar</h2><p>Injeção no jogo</p></div></div>
@@ -246,10 +309,9 @@
     </div>
 
     <script>
-        // --- SISTEMA DE SENHA (SEMPRE EXIGE A KEY) ---
+        // --- SISTEMA DE SENHA ---
         const SENHA_CORRETA = "Lucro7";
 
-        // ✅ Ao carregar, FORÇA a tela de login (limpa qualquer sessão antiga)
         window.addEventListener('DOMContentLoaded', () => {
             localStorage.removeItem('lucroffz_logado');
             sessionStorage.removeItem('lucroffz_logado');
@@ -299,7 +361,7 @@
             card.classList.add('active');
         }
 
-        // --- SENSIBILIDADE (X ↔ Y INVERTIDO) ---
+        // --- SENSIBILIDADE (X ↔ Y INVERTIDO • MÁX 2) ---
         let sensiAtual = null;
 
         function selecionarGrid(item) {
@@ -307,19 +369,16 @@
             grid.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             item.classList.add('active');
 
-            const valoresBase = {
-                x: Math.floor(Math.random() * 40) + 60,
-                y: Math.floor(Math.random() * 40) + 60
-            };
+            const valX = parseFloat((Math.random() * 2).toFixed(1));
+            const valY = parseFloat((Math.random() * 2).toFixed(1));
 
-            // ✅ INVERTE X e Y
             sensiAtual = {
                 nome: item.textContent.trim(),
-                x: valoresBase.y,
-                y: valoresBase.x
+                x: valY,
+                y: valX
             };
 
-            console.log(`[SENSI] ${sensiAtual.nome} → X=${sensiAtual.x} | Y=${sensiAtual.y} (invertido)`);
+            console.log(`[SENSI] ${sensiAtual.nome} → X=${sensiAtual.x} | Y=${sensiAtual.y} (invertido, máx 2)`);
         }
 
         function aplicarSensi() {
@@ -327,7 +386,7 @@
                 alert('Selecione um famoso primeiro!');
                 return;
             }
-            alert(`Sensibilidade de ${sensiAtual.nome} aplicada!\n\nX: ${sensiAtual.x}\nY: ${sensiAtual.y}\n\n(X e Y invertidos)`);
+            alert(`Sensibilidade de ${sensiAtual.nome} aplicada!\n\nX: ${sensiAtual.x}\nY: ${sensiAtual.y}\n\n(X e Y invertidos • máx 2)`);
         }
 
         // --- BONECO LENTO ---
@@ -344,6 +403,36 @@
         }
 
         window.onload = () => { document.getElementById('boneco-visual').classList.add('anim-lento-1'); };
+
+        // --- AJUSTES (DPI) ---
+        let dpiValores = { mouse: 800, emulador: 400 };
+
+        function atualizarDpi(tipo, valor) {
+            dpiValores[tipo] = parseInt(valor);
+            document.getElementById(`dpi-${tipo}-value`).textContent = valor;
+            console.log(`[DPI] ${tipo} = ${valor}`);
+        }
+
+        function presetDpi(tipo, valor) {
+            const slider = document.getElementById(`dpi-${tipo}`);
+            slider.value = valor;
+            atualizarDpi(tipo, valor);
+
+            const presetsBox = slider.closest('.dpi-box').nextElementSibling;
+            if(presetsBox) {
+                const grid = presetsBox.nextElementSibling;
+                if(grid) {
+                    grid.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
+                    [...grid.querySelectorAll('.grid-item')].forEach(item => {
+                        if(parseInt(item.textContent) === valor) item.classList.add('active');
+                    });
+                }
+            }
+        }
+
+        function aplicarDpi() {
+            alert(`DPI Aplicado!\n\n🖱️ Mouse: ${dpiValores.mouse}\n💻 Emulador: ${dpiValores.emulador}`);
+        }
 
         // --- INJEÇÃO ---
         async function injetar(jogo) {
