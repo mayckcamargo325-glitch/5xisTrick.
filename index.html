@@ -84,6 +84,7 @@
         .anim-lento-1 { animation: andar 4s infinite linear; }
         .anim-lento-2 { animation: andar 6s infinite linear; }
         .anim-lento-3 { animation: andar 8s infinite linear; }
+        .anim-normal { animation: andar 2s infinite linear; }
         @keyframes andar { 0% { transform: translateX(-100px) scaleX(1); } 49% { transform: translateX(100px) scaleX(1); } 50% { transform: translateX(100px) scaleX(-1); } 99% { transform: translateX(-100px) scaleX(-1); } 100% { transform: translateX(-100px) scaleX(1); } }
 
         .radio-btn { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-color); display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
@@ -158,7 +159,7 @@
 
                     <!-- ABA SENSIBILIDADE -->
                     <div id="tab-sensi" class="tab-content">
-                        <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade de Famosos</p></div></div>
+                        <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade de Famosos (X ↔ Y Invertido)</p></div></div>
                         <div class="grid-list">
                             <div class="grid-item" onclick="selecionarGrid(this)">Dini FF</div>
                             <div class="grid-item" onclick="selecionarGrid(this)">Steike</div>
@@ -179,8 +180,14 @@
                             <div class="grid-item" onclick="selecionarGrid(this)">Fzn Fps</div>
                             <div class="grid-item" onclick="selecionarGrid(this)">Ruok</div>
                             <div class="grid-item" onclick="selecionarGrid(this)">Bak</div>
+                            <!-- ✅ NOVOS ADICIONADOS -->
+                            <div class="grid-item" onclick="selecionarGrid(this)">Nov1zada</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Kaue FF</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Spidmcx</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Almeidaffz</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Diego Vidarasa</div>
                         </div>
-                        <button class="btn-action" onclick="alert('Sensibilidade aplicada com sucesso!')">Aplicar Sensibilidade</button>
+                        <button class="btn-action" onclick="aplicarSensi()">Aplicar Sensibilidade</button>
                     </div>
 
                     <!-- ABA BONECO LENTO -->
@@ -190,6 +197,8 @@
                         <div class="option-card active" onclick="selecionarBoneco(this, 1)"><div class="option-info"><h3>Atraso Mínimo 1,2s</h3><p>Mira clean</p></div><div class="radio-btn"></div></div>
                         <div class="option-card" onclick="selecionarBoneco(this, 2)"><div class="option-info"><h3>Atraso Médio 1,9s</h3><p>Recomendado para APK</p></div><div class="radio-btn"></div></div>
                         <div class="option-card" onclick="selecionarBoneco(this, 3)"><div class="option-info"><h3>Atraso Alto 2,5s</h3><p>Roubadão</p></div><div class="radio-btn"></div></div>
+                        <!-- ✅ NOVO: NORMAL -->
+                        <div class="option-card" onclick="selecionarBoneco(this, 4)"><div class="option-info"><h3>Normal</h3><p>Sem atraso — velocidade padrão</p></div><div class="radio-btn"></div></div>
                     </div>
 
                     <!-- ABA ATRIBUTOS DE ARMAS -->
@@ -269,12 +278,40 @@
             card.classList.add('active');
         }
 
+        // --- SENSIBILIDADE (X ↔ Y INVERTIDO) ---
+        let sensiAtual = null;
+
         function selecionarGrid(item) {
             const grid = item.parentElement;
             grid.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             item.classList.add('active');
+
+            // Sensi base do famoso (X e Y originais)
+            // Aqui você pode colocar os valores reais de cada um
+            const valoresBase = {
+                x: Math.floor(Math.random() * 40) + 60, // 60-100
+                y: Math.floor(Math.random() * 40) + 60
+            };
+
+            // ✅ INVERTE X e Y
+            sensiAtual = {
+                nome: item.textContent.trim(),
+                x: valoresBase.y, // Y original vira X
+                y: valoresBase.x  // X original vira Y
+            };
+
+            console.log(`[SENSI] ${sensiAtual.nome} → X=${sensiAtual.x} | Y=${sensiAtual.y} (invertido)`);
         }
 
+        function aplicarSensi() {
+            if(!sensiAtual) {
+                alert('Selecione um famoso primeiro!');
+                return;
+            }
+            alert(`Sensibilidade de ${sensiAtual.nome} aplicada!\n\nX: ${sensiAtual.x}\nY: ${sensiAtual.y}\n\n(X e Y invertidos)`);
+        }
+
+        // --- BONECO LENTO ---
         function selecionarBoneco(card, nivel) {
             const parent = card.parentElement;
             parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('active'));
@@ -284,6 +321,7 @@
             if(nivel === 1) boneco.classList.add('anim-lento-1');
             if(nivel === 2) boneco.classList.add('anim-lento-2');
             if(nivel === 3) boneco.classList.add('anim-lento-3');
+            if(nivel === 4) boneco.classList.add('anim-normal'); // ✅ Normal
         }
 
         window.onload = () => { document.getElementById('boneco-visual').classList.add('anim-lento-1'); };
