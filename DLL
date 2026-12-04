@@ -1,18 +1,9 @@
 #include <windows.h>
-#include <fstream>
 #include <thread>
 
 void AplicarMods() {
-    Sleep(2000); // Espera o jogo carregar
-    
-    // AQUI ENTRAM OS ENDEREÇOS DE MEMÓRIA DO FREE FIRE
-    // Exemplo: Alterar a precisão
-    // DWORD enderecoPrecisao = 0x00A1B2C3;
-    // float valorPrecisao = 100.0f;
-    // WriteProcessMemory(...);
-    
-    // Para as opções visuais do painel, você faria um hook (gancho) no 
-    // motor gráfico para desenhar, ou apenas ativaria os booleanos aqui.
+    Sleep(2000); 
+    // Aqui entram as chamadas de WriteProcessMemory para aplicar as funções no Free Fire
 }
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
