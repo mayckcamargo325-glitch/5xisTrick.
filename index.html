@@ -1,635 +1,305 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LucroFFZ 🇲🇦 auxílio</title>
-<meta name="theme-color" content="#0F0F0F">
-<link rel="manifest" href="manifest.json">
-<style>
-:root{--primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;--text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;--success:#30D158;--danger:#F40009;--warn:#ffb020}
-*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(circle at top,#1a0b2e 0%,var(--bg-main) 70%);color:var(--text-main);display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
-.app-container{width:100%;max-width:480px;position:relative;min-height:100vh}
-.screen{display:none;animation:fadeIn .3s ease}
-.screen.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-#key-screen{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;background-image:linear-gradient(rgba(10,10,12,.85),rgba(10,10,12,.97)),url('https://i.pinimg.com/736x/28/15/22/281522a19e47a321c38c6a3b2c4a4b47.jpg');background-size:cover;background-position:center}
-.key-card{background:rgba(18,18,22,.9);border:1px solid var(--border-color);border-radius:24px;padding:30px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.8);backdrop-filter:blur(10px)}
-.key-icon{font-size:40px;margin-bottom:15px;color:var(--primary);text-shadow:0 0 15px rgba(180,50,255,.5)}
-.key-title{font-size:20px;font-weight:700;margin-bottom:20px}
-.key-input{width:100%;padding:15px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;color:#fff;font-size:16px;text-align:center;margin-bottom:15px;outline:none;font-weight:bold;letter-spacing:1px}
-.key-input:focus{border-color:var(--primary)}
-.key-input.ok{border-color:var(--success);box-shadow:0 0 12px rgba(48,209,88,.4)}
-.key-input.err{border-color:var(--danger);box-shadow:0 0 12px rgba(244,0,9,.4)}
-.key-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 4px 15px rgba(180,50,255,.3)}
-.key-btn:active{transform:scale(.96)}
-.key-error{color:var(--danger);font-size:13px;margin-bottom:10px;display:none;font-weight:bold}
-.key-hint{font-size:11px;color:var(--text-muted);margin-top:12px;word-break:break-all}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--bg-header);border-bottom:1px solid var(--border-color)}
-.logo{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
-.logo-icon{color:var(--primary);font-size:24px}
-.panel-layout{display:flex;height:calc(100vh - 70px)}
-.sidebar{width:80px;background:var(--bg-header);border-right:1px solid var(--border-color);display:flex;flex-direction:column;align-items:center;padding-top:20px;gap:15px;flex-shrink:0;overflow-y:auto}
-.side-btn{width:50px;height:50px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;justify-content:center;align-items:center;font-size:22px;cursor:pointer;color:var(--text-muted);flex-shrink:0}
-.side-btn.active{background:rgba(180,50,255,.15);border-color:var(--primary);color:var(--primary);box-shadow:0 0 10px rgba(180,50,255,.2)}
-.content-area{flex:1;padding:20px;overflow-y:auto}
-.tab-content{display:none}
-.tab-content.active{display:block;animation:fadeIn .3s}
-.header-title{display:flex;align-items:center;gap:15px;margin-bottom:25px}
-.header-icon{font-size:24px;color:var(--primary)}
-.header-text h2{font-size:20px;color:var(--primary);font-weight:800;text-transform:uppercase}
-.header-text p{font-size:12px;color:var(--text-muted)}
-.option-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.option-card.active{border-color:var(--primary);background:rgba(180,50,255,.05)}
-.option-info h3{font-size:14px;font-weight:700;margin-bottom:4px;text-transform:uppercase}
-.option-info p{font-size:11px;color:var(--text-muted)}
-.toggle{width:44px;height:24px;background:#333;border-radius:12px;position:relative;cursor:pointer;transition:.3s;flex-shrink:0}
-.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.3s}
-.toggle.active{background:var(--primary)}
-.toggle.active::after{left:22px}
-.slider-container{margin-top:15px;width:100%}
-.slider-header{display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;font-weight:bold}
-input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(--border-color);border-radius:3px;outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer;box-shadow:0 0 10px var(--primary)}
-.btn-inject{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-bottom:10px;box-shadow:0 4px 15px rgba(180,50,255,.2)}
-.btn-inject:active{transform:scale(.98)}
-.btn-download{background:transparent;border:1px solid var(--success);color:var(--success)}
-.console-box{background:#050505;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-family:monospace;font-size:10px;color:#888;height:170px;overflow-y:auto;margin-top:15px}
-.console-line{margin-bottom:4px}
-.console-line .time{color:#555}
-.console-line .tag{color:var(--primary);font-weight:bold}
-.radio-select{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-color);display:flex;justify-content:center;align-items:center;flex-shrink:0}
-.option-card.active .radio-select{border-color:var(--primary)}
-.option-card.active .radio-select::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
-.note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:15px;line-height:1.5}
-#install-btn{position:fixed;bottom:20px;right:20px;background:var(--primary);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(180,50,255,.5);cursor:pointer;display:none;z-index:9999}
-.resumo-arma{background:rgba(48,209,88,.08);border:1px solid var(--success);border-radius:14px;padding:12px;margin-bottom:15px;font-size:12px;color:var(--text-main);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.resumo-arma .badge{background:rgba(48,209,88,.2);color:var(--success);padding:4px 10px;border-radius:20px;font-weight:800;font-size:11px;white-space:nowrap}
-.resumo-arma .vazio{color:var(--text-muted);font-style:italic}
-.btn-todos{background:transparent;border:1px dashed var(--primary);color:var(--primary);width:100%;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px}
-.btn-todos:active{transform:scale(.98)}
-#generator-screen{min-height:100vh;padding:20px;display:flex;flex-direction:column;align-items:center}
-.gen-card{background:rgba(18,18,22,.95);border:1px solid var(--primary);border-radius:24px;padding:24px 20px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(180,50,255,.3);margin-top:20px}
-.gen-title{font-size:20px;font-weight:800;color:var(--primary);text-align:center;margin-bottom:6px;text-transform:uppercase}
-.gen-sub{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:20px}
-.gen-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
-.gen-opt{background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:.2s;font-size:13px;font-weight:700}
-.gen-opt.active{border-color:var(--primary);background:rgba(180,50,255,.15);color:var(--primary);box-shadow:0 0 12px rgba(180,50,255,.3)}
-.gen-opt small{display:block;font-size:10px;color:var(--text-muted);font-weight:400;margin-top:3px}
-.gen-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-top:10px;box-shadow:0 4px 15px rgba(180,50,255,.3)}
-.gen-btn:active{transform:scale(.98)}
-.gen-lista{margin-top:20px;max-height:340px;overflow-y:auto}
-.gen-item{background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;padding:12px;margin-bottom:8px;font-family:monospace;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.gen-item .key-txt{color:var(--success);font-weight:bold;flex:1;word-break:break-all;min-width:150px}
-.gen-item .key-dur{font-size:10px;color:var(--primary);background:rgba(180,50,255,.15);padding:3px 8px;border-radius:10px;white-space:nowrap}
-.gen-item .key-exp{font-size:10px;color:var(--text-muted);width:100%;margin-top:4px}
-.gen-item .copy-btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:10px;font-weight:700;cursor:pointer}
-.gen-item.expirada{border-color:var(--danger);opacity:.6}
-.gen-item.expirada .key-txt{text-decoration:line-through;color:var(--danger)}
-.gen-back{background:transparent;border:1px solid var(--border-color);color:var(--text-muted);padding:10px 20px;border-radius:12px;font-size:12px;cursor:pointer;margin-top:15px}
-.gen-extra{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.gen-extra button{background:transparent;border:1px solid var(--border-color);color:var(--text-muted);padding:10px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
-.gen-extra button:active{transform:scale(.97)}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lucroffz🇲🇦 Optimizer</title>
+    <meta name="theme-color" content="#0F0F0F">
+    <link rel="manifest" href="manifest.json">
+    
+    <style>
+        :root { 
+            --primary: #b432ff; 
+            --bg-main: #0a0a0c; 
+            --bg-card: #121216; 
+            --bg-header: #121216; 
+            --text-main: #FFFFFF; 
+            --text-muted: #7a7a85; 
+            --border-color: #2a2a35; 
+            --success: #30D158; 
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-main); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden; background: radial-gradient(circle at top, #1a0b2e 0%, var(--bg-main) 70%); }
+        .app-container { width: 100%; max-width: 480px; background-color: transparent; position: relative; min-height: 100vh; }
+        
+        .screen { display: none; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- TELA DE SENHA --- */
+        #login-screen { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; background: var(--bg-main); }
+        .login-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 30px 20px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+        .login-icon { width: 80px; height: 80px; background: rgba(180, 50, 255, 0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 20px auto; font-size: 40px; color: var(--primary); text-shadow: 0 0 15px var(--primary); border: 1px solid rgba(180, 50, 255, 0.3); }
+        .login-title { font-size: 22px; font-weight: 800; margin-bottom: 5px; }
+        .login-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 25px; }
+        .login-input { width: 100%; padding: 15px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; color: white; font-size: 16px; text-align: center; margin-bottom: 15px; outline: none; font-weight: bold; letter-spacing: 2px; }
+        .login-input:focus { border-color: var(--primary); }
+        .login-btn { background: linear-gradient(90deg, #8A2BE2, var(--primary)); color: white; border: none; width: 100%; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(180, 50, 255, 0.3); transition: 0.2s; }
+        .login-btn:active { transform: scale(0.96); }
+        .login-error { color: var(--primary); font-size: 13px; margin-bottom: 10px; display: none; font-weight: bold; }
+
+        /* --- ESTRUTURA --- */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background-color: var(--bg-header); border-bottom: 1px solid var(--border-color); }
+        .logo { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .logo-icon { color: var(--primary); font-size: 24px; }
+        .panel-layout { display: flex; height: calc(100vh - 70px); }
+        .sidebar { width: 75px; background-color: var(--bg-header); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; align-items: center; padding-top: 15px; gap: 10px; overflow-y: auto; }
+        .side-btn { width: 50px; height: 50px; border-radius: 14px; background-color: var(--bg-card); border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; font-size: 22px; cursor: pointer; color: var(--text-muted); transition: 0.2s; flex-shrink: 0; }
+        .side-btn.active { background-color: rgba(180, 50, 255, 0.15); border-color: var(--primary); color: var(--primary); box-shadow: 0 0 10px rgba(180, 50, 255, 0.2); }
+
+        .content-area { flex: 1; padding: 20px; overflow-y: auto; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        .header-title { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .header-icon { font-size: 24px; color: var(--primary); }
+        .header-text h2 { font-size: 18px; color: var(--primary); font-weight: 800; text-transform: uppercase; }
+        .header-text p { font-size: 11px; color: var(--text-muted); }
+
+        .option-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
+        .option-card.active { border-color: var(--primary); background-color: rgba(180, 50, 255, 0.05); }
+        .option-info h3 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+        .option-info p { font-size: 11px; color: var(--text-muted); }
+
+        .toggle { width: 44px; height: 24px; background-color: #333; border-radius: 12px; position: relative; cursor: pointer; transition: 0.3s; flex-shrink: 0; }
+        .toggle::after { content: ''; position: absolute; width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: 0.3s; }
+        .toggle.active { background-color: var(--primary); }
+        .toggle.active::after { left: 22px; }
+
+        .list-title { font-size: 12px; color: var(--text-muted); text-transform: uppercase; margin: 20px 0 10px 5px; font-weight: bold; letter-spacing: 1px; }
+        .grid-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-item { background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 12px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .grid-item.active { border-color: var(--primary); background-color: rgba(180, 50, 255, 0.1); color: var(--primary); }
+
+        .btn-action { background: linear-gradient(90deg, #8A2BE2, var(--primary)); color: white; border: none; width: 100%; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; text-transform: uppercase; margin-top: 15px; box-shadow: 0 4px 15px rgba(180, 50, 255, 0.2); }
+        .btn-action:active { transform: scale(0.98); }
+
+        .console-box { background-color: #050505; border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; font-family: monospace; font-size: 10px; color: #888; height: 150px; overflow-y: auto; margin-top: 15px; }
+        .console-line { margin-bottom: 4px; }
+        .console-line .time { color: #555; }
+        .console-line .tag { color: var(--primary); font-weight: bold; }
+
+        .boneco-display { width: 100%; height: 120px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; display: flex; justify-content: center; align-items: center; margin-bottom: 15px; overflow: hidden; position: relative; }
+        .boneco-anim { font-size: 50px; transition: transform 0.5s ease-in-out; transform: translateX(0); }
+        .anim-lento-1 { animation: andar 4s infinite linear; }
+        .anim-lento-2 { animation: andar 6s infinite linear; }
+        .anim-lento-3 { animation: andar 8s infinite linear; }
+        @keyframes andar { 0% { transform: translateX(-100px) scaleX(1); } 49% { transform: translateX(100px) scaleX(1); } 50% { transform: translateX(100px) scaleX(-1); } 99% { transform: translateX(-100px) scaleX(-1); } 100% { transform: translateX(-100px) scaleX(1); } }
+
+        .radio-btn { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-color); display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .option-card.active .radio-btn { border-color: var(--primary); }
+        .option-card.active .radio-btn::after { content: ''; width: 10px; height: 10px; background: var(--primary); border-radius: 50%; }
+        
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    </style>
 </head>
 <body>
-<div class="app-container">
-
-  <div id="key-screen" class="screen active">
-    <div class="key-card">
-      <div class="key-icon">🔑</div>
-      <div class="key-title">LucroFFZ Acesso</div>
-      <div class="key-error" id="key-error">Key inválida.</div>
-      <input type="text" id="key-input" class="key-input" placeholder="Digite sua Key"
-             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-      <button type="button" class="key-btn" id="btn-key">Desbloquear</button>
-      <div class="key-hint" id="key-hint"></div>
-    </div>
-  </div>
-
-  <div id="generator-screen" class="screen">
-    <div class="gen-card">
-      <div class="gen-title">🔑 Gerador de Keys</div>
-      <div class="gen-sub">Escolha a duração e gere</div>
-      <div class="gen-opts" id="gen-opts">
-        <div class="gen-opt" data-dur="1" onclick="selecionarDur(this)">1 dia<small>teste</small></div>
-        <div class="gen-opt" data-dur="5" onclick="selecionarDur(this)">5 dias<small>curta</small></div>
-        <div class="gen-opt" data-dur="7" onclick="selecionarDur(this)">7 dias<small>semana</small></div>
-        <div class="gen-opt" data-dur="30" onclick="selecionarDur(this)">30 dias<small>mensal</small></div>
-        <div class="gen-opt" data-dur="0" onclick="selecionarDur(this)">Permanente<small>vitalícia</small></div>
-      </div>
-      <button type="button" class="gen-btn" onclick="gerarKey()">Gerar Key</button>
-      <div class="gen-extra">
-        <button onclick="exportarKeys()">📤 Exportar</button>
-        <button onclick="document.getElementById('import-file').click()">📥 Importar</button>
-      </div>
-      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarKeys(event)">
-      <div class="gen-lista" id="gen-lista"></div>
-      <div style="text-align:center">
-        <button class="gen-back" onclick="voltarKey()">← Voltar</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="main-screen" class="screen">
-    <header><div class="logo"><div class="logo-icon">█</div> LucroFFZ 🇲🇦 auxílio</div></header>
-    <div class="panel-layout">
-      <aside class="sidebar">
-        <div class="side-btn active" data-tab="tab-aimbot"     onclick="mudarAba(this)">◎</div>
-        <div class="side-btn"        data-tab="tab-otimizacao" onclick="mudarAba(this)">🛡️</div>
-        <div class="side-btn"        data-tab="tab-boneco"     onclick="mudarAba(this)">🧍</div>
-        <div class="side-btn"        data-tab="tab-arma"       onclick="mudarAba(this)">🎯</div>
-        <div class="side-btn"        data-tab="tab-injector"   onclick="mudarAba(this)">💉</div>
-      </aside>
-      <main class="content-area">
-
-        <div id="tab-aimbot" class="tab-content active">
-          <div class="header-title"><div class="header-icon">◎</div><div class="header-text"><h2>AIMBOT</h2><p>Configurações de mira</p></div></div>
-          <div class="option-card" data-key="precision" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISION</h3><p>a mira não passa da cabeça do adversário</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-key="precisao" onclick="toggleCard(this)"><div class="option-info"><h3>PRECISÃO</h3><p>aumenta a precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-key="diminuir_recuo" onclick="toggleCard(this)"><div class="option-info"><h3>DIMINUIR RECUO</h3><p>melhora o alcance</p></div><div class="toggle"></div></div>
-          <div class="option-card" style="flex-direction:column;align-items:stretch;">
-            <div class="slider-container">
-              <div class="slider-header"><span>FOV</span><span id="fov-value">0</span></div>
-              <input type="range" id="fov-slider" min="0" max="100" value="0" oninput="document.getElementById('fov-value').innerText=this.value">
+    <div class="app-container">
+        
+        <!-- TELA DE LOGIN -->
+        <div id="login-screen" class="screen active">
+            <div class="login-card">
+                <div class="login-icon">🚶</div>
+                <div class="login-title">Lucroffz Optimizer</div>
+                <div class="login-subtitle">Acesso Restrito</div>
+                <div class="login-error" id="login-error">Senha incorreta.</div>
+                <input type="password" id="login-input" class="login-input" placeholder="Digite a senha">
+                <button class="login-btn" onclick="validarSenha()">Entrar no Painel</button>
             </div>
-          </div>
         </div>
 
-        <div id="tab-otimizacao" class="tab-content">
-          <div class="header-title"><div class="header-icon">⚡</div><div class="header-text"><h2>OTIMIZAÇÃO</h2><p>Otimizações gerais</p></div></div>
-          <div class="option-card" data-key="otimizacao" onclick="toggleCard(this)"><div class="option-info"><h3>OTIMIZAÇÃO</h3><p>ajuste visual de desempenho</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-key="clear_graphics" onclick="toggleCard(this)"><div class="option-info"><h3>CLEAR GRAPHICS</h3><p>configuração demonstrativa</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-key="fps_120" onclick="toggleCard(this)"><div class="option-info"><h3>FORÇAR 120 FPS</h3><p>indicador visual de taxa</p></div><div class="toggle"></div></div>
-        </div>
+        <!-- APP PRINCIPAL -->
+        <div id="main-screen" class="screen">
+            <header>
+                <div class="logo"><div class="logo-icon">🚶</div> Lucroffz Optimizer</div>
+            </header>
+            
+            <div class="panel-layout">
+                <aside class="sidebar">
+                    <div class="side-btn active" onclick="mudarAba(this, 'tab-mira')">🎯</div>
+                    <div class="side-btn" onclick="mudarAba(this, 'tab-otimizar')">💎</div>
+                    <div class="side-btn" onclick="mudarAba(this, 'tab-sensi')">⚙️</div>
+                    <div class="side-btn" onclick="mudarAba(this, 'tab-boneco')">🚶</div>
+                    <div class="side-btn" onclick="mudarAba(this, 'tab-injetar')">🇲🇦</div>
+                </aside>
 
-        <div id="tab-boneco" class="tab-content">
-          <div class="header-title"><div class="header-icon">🧍</div><div class="header-text"><h2>BONECO LENTO</h2><p>Ajuste a velocidade</p></div></div>
-          <div class="option-card" data-tempo="1.2" onclick="selecionarTempo(this,'1.2')"><div class="option-info"><h3>Curto 1,2s</h3><p>delay mínimo</p></div><div class="radio-select"></div></div>
-          <div class="option-card active" data-tempo="1.9" onclick="selecionarTempo(this,'1.9')"><div class="option-info"><h3>Médio 1,9s</h3><p>delay perfeito</p></div><div class="radio-select"></div></div>
-          <div class="option-card" data-tempo="2.3" onclick="selecionarTempo(this,'2.3')"><div class="option-info"><h3>Longo 2,3s</h3><p>ajuste longo</p></div><div class="radio-select"></div></div>
-        </div>
+                <main class="content-area">
+                    
+                    <!-- ABA MIRA -->
+                    <div id="tab-mira" class="tab-content active">
+                        <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>Funções de Mira</h2><p>Ajustes de precisão</p></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Precision</h3><p>Não passa da cabeça do adversário</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Aumentar Precisão</h3><p>Aumenta a precisão das armas</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Reduzir Input Lag</h3><p>Otimiza a resposta do toque</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>0 Delay Touch</h3><p>Tira o delay da tela</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Grudar na Cabeça</h3><p>Mira trava na cabeça</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Recuo Zerado</h3><p>Remove o recuo das armas</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Efeito Ímã no Alvo</h3><p>Atrai a mira para o inimigo</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mira Centralizada</h3><p>Centraliza no alvo selecionado</p></div><div class="toggle"></div></div>
 
-        <div id="tab-arma" class="tab-content">
-          <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>ARMA</h2><p>Atributos acumulativos</p></div></div>
-          <div class="resumo-arma" id="resumo-arma"><span class="vazio">Nenhuma arma ativa</span></div>
-          <button type="button" class="btn-todos" onclick="toggleTodasArmas()">⚡ Ativar / Desativar todas</button>
-          <div class="option-card" data-weapon="UMP" onclick="toggleArma(this)"><div class="option-info"><h3>UMP</h3><p>+2 disparo • +1 precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-weapon="XM8" onclick="toggleArma(this)"><div class="option-info"><h3>XM8</h3><p>+1 disparo • +1 precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-weapon="DESERT" onclick="toggleArma(this)"><div class="option-info"><h3>DESERT</h3><p>+1 precisão</p></div><div class="toggle"></div></div>
-          <div class="option-card" data-weapon="MINI_UZI" onclick="toggleArma(this)"><div class="option-info"><h3>MINI UZI</h3><p>+1 velocidade de movimento</p></div><div class="toggle"></div></div>
-        </div>
+                        <div class="list-title">Alvo da Mira</div>
+                        <div class="option-card active" onclick="selecionarUnico(this)"><div class="option-info"><h3>Cabeça</h3></div><div class="radio-btn"></div></div>
+                        <div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Pescoço</h3></div><div class="radio-btn"></div></div>
+                        <div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Aleatório</h3></div><div class="radio-btn"></div></div>
+                    </div>
 
-        <div id="tab-injector" class="tab-content">
-          <div class="header-title"><div class="header-icon">💉</div><div class="header-text"><h2>INJECTOR</h2><p>Gera JSON e abre o jogo</p></div></div>
-          <button type="button" class="btn-inject" onclick="injetar('Free Fire')">INJETAR FF</button>
-          <button type="button" class="btn-inject" onclick="injetar('Free Fire Max')">INJETAR FF MAX</button>
-          <button type="button" class="btn-inject btn-download" onclick="baixarJSON()">💾 Baixar lucroffz.json</button>
-          <div class="note">
-            O JSON é gerado e baixado no celular.<br>
-            Mova com o <b>ZArchiver (root)</b> para:<br>
-            <code>/data/data/com.dts.freefireth/files/</code><br>
-            <code>/data/data/com.dts.freefiremax/files/</code>
-          </div>
-          <div class="console-box" id="console">
-            <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Painel iniciado.</span></div>
-          </div>
-        </div>
+                    <!-- ABA OTIMIZAÇÃO -->
+                    <div id="tab-otimizar" class="tab-content">
+                        <div class="header-title"><div class="header-icon">💎</div><div class="header-text"><h2>Otimização</h2><p>Desempenho do celular</p></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Resfriar CPU</h3><p>Reduz a temperatura do processador</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Resfriar GPU</h3><p>Reduz a temperatura da placa gráfica</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Aumentar Desempenho</h3><p>Foca a memória RAM no jogo</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Anti-Travamento</h3><p>Evita fechamento inesperado</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Forçar Anti-Queda de FPS</h3><p>Mantém o FPS estável</p></div><div class="toggle"></div></div>
+                    </div>
 
-      </main>
+                    <!-- ABA SENSIBILIDADE -->
+                    <div id="tab-sensi" class="tab-content">
+                        <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade de Famosos</p></div></div>
+                        <div class="grid-list">
+                            <div class="grid-item" onclick="selecionarGrid(this)">Dini FF</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Steike</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Suesa</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Two9</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Dantes</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Novak</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Ketchup</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Wl</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Surf</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Zangadoffx</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Zangado7xis</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Ninja Top</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Carro Chefe</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Zullu771</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">FantasmaIp</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Phzin7</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Fzn Fps</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Ruok</div>
+                            <div class="grid-item" onclick="selecionarGrid(this)">Bak</div>
+                        </div>
+                        <button class="btn-action" onclick="alert('Sensibilidade aplicada com sucesso!')">Aplicar Sensibilidade</button>
+                    </div>
+
+                    <!-- ABA BONECO LENTO -->
+                    <div id="tab-boneco" class="tab-content">
+                        <div class="header-title"><div class="header-icon">🚶</div><div class="header-text"><h2>Boneco Lento</h2><p>Ajuste de velocidade</p></div></div>
+                        <div class="boneco-display"><div class="boneco-anim" id="boneco-visual">🚶</div></div>
+                        <div class="option-card active" onclick="selecionarBoneco(this, 1)"><div class="option-info"><h3>Atraso Mínimo 1,2s</h3><p>Mira clean</p></div><div class="radio-btn"></div></div>
+                        <div class="option-card" onclick="selecionarBoneco(this, 2)"><div class="option-info"><h3>Atraso Médio 1,9s</h3><p>Recomendado para APK</p></div><div class="radio-btn"></div></div>
+                        <div class="option-card" onclick="selecionarBoneco(this, 3)"><div class="option-info"><h3>Atraso Alto 2,5s</h3><p>Roubadão</p></div><div class="radio-btn"></div></div>
+                    </div>
+
+                    <!-- ABA INJETAR -->
+                    <div id="tab-injetar" class="tab-content">
+                        <div class="header-title"><div class="header-icon">🇲🇦</div><div class="header-text"><h2>Injetar</h2><p>Injeção no jogo</p></div></div>
+                        <button class="btn-action" onclick="injetar('Free Fire')">Injetar FF</button>
+                        <button class="btn-action" style="background: var(--bg-card); border: 1px solid var(--primary); color: var(--primary);" onclick="injetar('Free Fire Max')">Injetar FF MAX</button>
+                        <div class="console-box" id="console"><div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Aguardando injeção...</span></div></div>
+                    </div>
+
+                </main>
+            </div>
+        </div>
     </div>
-  </div>
-</div>
 
-<button id="install-btn">📲 Instalar App</button>
+    <script>
+        // --- SISTEMA DE SENHA ---
+        const SENHA_CORRETA = "Lucro7";
+        if(localStorage.getItem('lucroffz_logado') === 'true') {
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('main-screen').classList.add('active');
+        }
+        function validarSenha() {
+            const input = document.getElementById('login-input').value;
+            if (input === SENHA_CORRETA) {
+                localStorage.setItem('lucroffz_logado', 'true');
+                document.getElementById('login-screen').classList.remove('active');
+                document.getElementById('main-screen').classList.add('active');
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+                setTimeout(() => document.getElementById('login-error').style.display = 'none', 3000);
+            }
+        }
 
-<script>
-const KEY_PERMANENTE = "Lucroffz-A7K2-9MX4";
-const KEY_GERADOR    = "blatando tudo";
-const STORAGE_KEYS   = "lucroffz_keys_geradas";
+        // --- NAVEGAÇÃO ---
+        function mudarAba(btn, tabId) {
+            document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
 
-let tempoBoneco = "1.9";
-let ultimoJSON = null;
-let duracaoSelecionada = null;
+        function toggleCard(card) {
+            card.classList.toggle('active');
+            const toggle = card.querySelector('.toggle');
+            if(toggle) toggle.classList.toggle('active');
+        }
 
-const ARMAS = {
-  UMP:      { nome:"UMP",      atributos:{ velocidade_disparo:2, precisao:1 } },
-  XM8:      { nome:"XM8",      atributos:{ velocidade_disparo:1, precisao:1 } },
-  DESERT:   { nome:"DESERT",   atributos:{ precisao:1 } },
-  MINI_UZI: { nome:"MINI UZI", atributos:{ velocidade_movimento:1 } }
-};
+        function selecionarUnico(card) {
+            const parent = card.parentElement;
+            parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+        }
 
-function log(msg, tipo){
-  const box = document.getElementById('console');
-  if(!box) return;
-  const t = new Date().toLocaleTimeString('pt-BR');
-  let color = '';
-  if(tipo === 'ok')   color = 'color:var(--success);';
-  if(tipo === 'err')  color = 'color:var(--danger);';
-  if(tipo === 'warn') color = 'color:var(--warn);';
-  box.insertAdjacentHTML('beforeend',
-    `<div class="console-line"><span class="time">[${t}]</span> <span class="tag" style="${color}">${msg}</span></div>`);
-  box.scrollTop = box.scrollHeight;
-}
+        function selecionarGrid(item) {
+            const grid = item.parentElement;
+            grid.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
+            item.classList.add('active');
+        }
 
-function limparKey(s){ return (s||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim(); }
+        function selecionarBoneco(card, nivel) {
+            const parent = card.parentElement;
+            parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            const boneco = document.getElementById('boneco-visual');
+            boneco.className = 'boneco-anim';
+            if(nivel === 1) boneco.classList.add('anim-lento-1');
+            if(nivel === 2) boneco.classList.add('anim-lento-2');
+            if(nivel === 3) boneco.classList.add('anim-lento-3');
+        }
 
-/* ============================================================
-   STORAGE DE KEYS
-============================================================ */
-function carregarKeys(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEYS);
-    return raw ? JSON.parse(raw) : [];
-  }catch(e){ return []; }
-}
-function salvarKeys(lista){
-  localStorage.setItem(STORAGE_KEYS, JSON.stringify(lista));
-}
-function buscarKey(key){
-  const alvo = key.toLowerCase();
-  return carregarKeys().find(k => k.key.toLowerCase() === alvo) || null;
-}
-function keyExpirada(reg){
-  if(!reg) return true;
-  if(reg.expira === null) return false;
-  return Date.now() > reg.expira;
-}
-function formatarData(ts){
-  if(ts === null) return "Nunca expira";
-  return new Date(ts).toLocaleString('pt-BR');
-}
+        window.onload = () => { document.getElementById('boneco-visual').classList.add('anim-lento-1'); };
 
-/* ============================================================
-   VALIDAÇÃO DE KEY
-============================================================ */
-function validarKey(){
-  const inputEl = document.getElementById('key-input');
-  const errEl   = document.getElementById('key-error');
-  const hintEl  = document.getElementById('key-hint');
-  const valor   = limparKey(inputEl.value);
-  const low     = valor.toLowerCase();
+        // --- INJEÇÃO VIA SERVIDOR C++ ---
+        async function injetar(jogo) {
+            const consoleBox = document.getElementById('console');
+            consoleBox.innerHTML = ''; 
+            const time = new Date().toLocaleTimeString('pt-BR');
+            consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag">[SISTEMA]</span> Conectando ao Servidor...</div>`;
+            consoleBox.scrollTop = consoleBox.scrollHeight;
 
-  if(!valor){
-    errEl.textContent='Digite uma key.'; errEl.style.display='block';
-    inputEl.classList.remove('ok'); inputEl.classList.add('err'); return;
-  }
+            try {
+                // Faz o fetch para o servidor C++ na porta 5050
+                const response = await fetch('http://127.0.0.1:5050/api/injetar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ jogo: jogo })
+                });
+                
+                const res = await response.json();
 
-  if(low === KEY_GERADOR.toLowerCase()){
-    inputEl.classList.remove('err'); inputEl.classList.add('ok');
-    errEl.style.display='none'; hintEl.textContent='';
-    setTimeout(()=>{
-      document.getElementById('key-screen').classList.remove('active');
-      document.getElementById('generator-screen').classList.add('active');
-      carregarKeysSalvas();
-    },200);
-    return;
-  }
+                if(res.status === "ok") {
+                    consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag" style="color: var(--success)">[SUCESSO]</span> Injeção concluída!</div>`;
+                    consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag">[SISTEMA]</span> Abrindo ${jogo}...</div>`;
+                    consoleBox.scrollTop = consoleBox.scrollHeight;
 
-  if(low === KEY_PERMANENTE.toLowerCase()){
-    inputEl.classList.remove('err'); inputEl.classList.add('ok');
-    errEl.style.display='none'; hintEl.textContent='';
-    setTimeout(()=>{
-      document.getElementById('key-screen').classList.remove('active');
-      document.getElementById('main-screen').classList.add('active');
-    },200);
-    return;
-  }
-
-  const regex = /^lucroffz-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/i;
-  if(regex.test(valor)){
-    const reg = buscarKey(valor);
-    if(!reg){
-      errEl.textContent='Key não encontrada. Gere uma nova.';
-      errEl.style.display='block';
-      inputEl.classList.remove('ok'); inputEl.classList.add('err');
-      setTimeout(()=>inputEl.classList.remove('err'),1800);
-      return;
-    }
-    if(keyExpirada(reg)){
-      errEl.textContent='Key expirada. Gere uma nova.';
-      errEl.style.display='block';
-      hintEl.textContent = 'Expirou em: ' + formatarData(reg.expira);
-      inputEl.classList.remove('ok'); inputEl.classList.add('err');
-      setTimeout(()=>inputEl.classList.remove('err'),2500);
-      return;
-    }
-    inputEl.classList.remove('err'); inputEl.classList.add('ok');
-    errEl.style.display='none';
-    hintEl.textContent = 'Expira: ' + formatarData(reg.expira);
-    setTimeout(()=>{
-      document.getElementById('key-screen').classList.remove('active');
-      document.getElementById('main-screen').classList.add('active');
-    },600);
-    return;
-  }
-
-  errEl.textContent='Key inválida.';
-  errEl.style.display='block';
-  inputEl.classList.remove('ok'); inputEl.classList.add('err');
-  hintEl.textContent = `Recebido: "${valor}" (${valor.length} caracteres)`;
-  setTimeout(()=>inputEl.classList.remove('err'),1800);
-}
-
-/* ============================================================
-   GERADOR
-============================================================ */
-function selecionarDur(el){
-  document.querySelectorAll('.gen-opt').forEach(o=>o.classList.remove('active'));
-  el.classList.add('active');
-  duracaoSelecionada = Number(el.dataset.dur);
-}
-
-function gerarSegmento(){
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let s = "";
-  for(let i=0;i<4;i++) s += chars[Math.floor(Math.random()*chars.length)];
-  return s;
-}
-
-function gerarKey(){
-  if(duracaoSelecionada === null){
-    alert("Escolha uma duração primeiro.");
-    return;
-  }
-  const key = `LucroFFZ-${gerarSegmento()}-${gerarSegmento()}-${gerarSegmento()}`;
-  const durLabel = duracaoSelecionada === 0 ? "Permanente" : `${duracaoSelecionada} dia${duracaoSelecionada>1?'s':''}`;
-  const item = {
-    key,
-    duracao: duracaoSelecionada,
-    label: durLabel,
-    criada: Date.now(),
-    expira: duracaoSelecionada === 0 ? null : Date.now() + duracaoSelecionada*24*60*60*1000
-  };
-  const lista = carregarKeys();
-  lista.push(item);
-  salvarKeys(lista);
-  document.getElementById('gen-lista').insertAdjacentHTML('afterbegin', renderItemKey(item));
-}
-
-function carregarKeysSalvas(){
-  const box = document.getElementById('gen-lista');
-  const lista = carregarKeys();
-  box.innerHTML = '';
-  if(lista.length === 0){
-    box.innerHTML = '<div style="color:#7a7a85;font-size:12px;text-align:center">Nenhuma key gerada ainda.</div>';
-    return;
-  }
-  lista.slice().reverse().forEach(k=>{
-    box.insertAdjacentHTML('beforeend', renderItemKey(k));
-  });
-}
-
-function renderItemKey(k){
-  const exp = k.expira === null ? 'Nunca expira' : new Date(k.expira).toLocaleString('pt-BR');
-  const expirada = keyExpirada(k);
-  const cls = expirada ? 'gen-item expirada' : 'gen-item';
-  return `<div class="${cls}">
-    <span class="key-txt">${k.key}</span>
-    <span class="key-dur">${k.label}</span>
-    <span class="key-exp">Expira: ${exp}</span>
-    <button class="copy-btn" onclick="copiarKey('${k.key}')">Copiar</button>
-  </div>`;
-}
-
-function copiarKey(key){
-  navigator.clipboard.writeText(key).then(()=>{
-    alert("Key copiada: " + key);
-  }).catch(()=>{
-    prompt("Copie a key:", key);
-  });
-}
-
-function exportarKeys(){
-  const lista = carregarKeys();
-  if(lista.length === 0){ alert("Nenhuma key pra exportar."); return; }
-  const blob = new Blob([JSON.stringify(lista, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'lucroffz_keys_backup.json';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(url), 2000);
-  alert("Backup exportado! Guarde o arquivo.");
-}
-
-function importarKeys(event){
-  const file = event.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = (e)=>{
-    try{
-      const lista = JSON.parse(e.target.result);
-      if(!Array.isArray(lista)) throw new Error("formato inválido");
-      const atual = carregarKeys();
-      const merged = [...atual, ...lista];
-      salvarKeys(merged);
-      alert(`${lista.length} keys importadas!`);
-      carregarKeysSalvas();
-    }catch(err){
-      alert("Arquivo inválido: " + err.message);
-    }
-  };
-  reader.readAsText(file);
-}
-
-function voltarKey(){
-  document.getElementById('generator-screen').classList.remove('active');
-  document.getElementById('key-screen').classList.add('active');
-  document.getElementById('key-input').value = '';
-  document.getElementById('key-hint').textContent = '';
-}
-
-/* ============================================================
-   NAVEGAÇÃO
-============================================================ */
-function mudarAba(btn){
-  document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
-  const target = document.getElementById(btn.dataset.tab);
-  if(target) target.classList.add('active');
-}
-
-function toggleCard(card){
-  card.classList.toggle('active');
-  const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active');
-}
-
-function selecionarTempo(card, tempo){
-  document.querySelectorAll('#tab-boneco .option-card').forEach(c=>c.classList.remove('active'));
-  card.classList.add('active'); tempoBoneco = tempo;
-}
-
-/* ============================================================
-   ARMAS
-============================================================ */
-function toggleArma(card){
-  card.classList.toggle('active');
-  const t = card.querySelector('.toggle'); if(t) t.classList.toggle('active');
-  atualizarResumo();
-}
-
-function toggleTodasArmas(){
-  const cards = document.querySelectorAll('#tab-arma .option-card[data-weapon]');
-  const todas = Array.from(cards).every(c=>c.classList.contains('active'));
-  cards.forEach(c=>{
-    c.classList.toggle('active', !todas);
-    const t = c.querySelector('.toggle');
-    if(t) t.classList.toggle('active', !todas);
-  });
-  atualizarResumo();
-  log(todas ? 'Todas as armas desativadas.' : 'Todas as armas ativadas.', 'ok');
-}
-
-function armasAtivas(){
-  return Array.from(document.querySelectorAll('#tab-arma .option-card[data-weapon]'))
-    .filter(c=>c.classList.contains('active'))
-    .map(c=>c.dataset.weapon);
-}
-
-function somarAtributos(lista){
-  const total = { velocidade_disparo:0, precisao:0, velocidade_movimento:0 };
-  lista.forEach(k=>{
-    const a = ARMAS[k].atributos;
-    Object.keys(a).forEach(at=>{ total[at] = (total[at]||0) + a[at]; });
-  });
-  return total;
-}
-
-function atualizarResumo(){
-  const box = document.getElementById('resumo-arma');
-  const lista = armasAtivas();
-  if(lista.length === 0){
-    box.innerHTML = '<span class="vazio">Nenhuma arma ativa</span>';
-    return;
-  }
-  const total = somarAtributos(lista);
-  const badges = [];
-  if(total.velocidade_disparo)   badges.push(`<span class="badge">🔥 +${total.velocidade_disparo} disparo</span>`);
-  if(total.precisao)             badges.push(`<span class="badge">🎯 +${total.precisao} precisão</span>`);
-  if(total.velocidade_movimento) badges.push(`<span class="badge">🏃 +${total.velocidade_movimento} movimento</span>`);
-  box.innerHTML = badges.join('') || '<span class="vazio">Nenhum atributo</span>';
-}
-
-/* ============================================================
-   CONFIG → JSON
-============================================================ */
-function coletarConfig(jogo){
-  const pkg = jogo === 'Free Fire Max' ? 'com.dts.freefiremax' : 'com.dts.freefireth';
-  const lista = armasAtivas();
-  const cfg = {
-    cheat: "LucroFFZ",
-    versao: "1.0",
-    jogo,
-    package: pkg,
-    local: {
-      arquivo: `/data/data/${pkg}/files/lucroffz.json`,
-      pasta:   `/data/data/${pkg}/files`
-    },
-    config: {
-      precision: false,
-      precisao: false,
-      diminuir_recuo: false,
-      fov: Number(document.getElementById('fov-slider').value),
-      boneco_lento: Number(tempoBoneco),
-      otimizacao: false,
-      clear_graphics: false,
-      fps_120: false
-    },
-    armas: {
-      ativas: lista,
-      atributos: somarAtributos(lista)
-    },
-    timestamp: Math.floor(Date.now()/1000)
-  };
-  document.querySelectorAll('#tab-aimbot .option-card[data-key]').forEach(c=>{
-    cfg.config[c.dataset.key] = c.classList.contains('active');
-  });
-  document.querySelectorAll('#tab-otimizacao .option-card[data-key]').forEach(c=>{
-    cfg.config[c.dataset.key] = c.classList.contains('active');
-  });
-  return cfg;
-}
-
-function gerarJSON(jogo){
-  const cfg = coletarConfig(jogo);
-  ultimoJSON = JSON.stringify(cfg, null, 2);
-  return cfg;
-}
-
-function baixarJSON(){
-  if(!ultimoJSON){
-    log('Gere o JSON primeiro clicando em INJETAR.', 'warn');
-    return;
-  }
-  const blob = new Blob([ultimoJSON], {type:'application/json'});
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href = url;
-  a.download = 'lucroffz.json';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(url), 2000);
-  log('[DOWNLOAD] lucroffz.json baixado.', 'ok');
-}
-
-function abrirJogo(pkg){
-  const intentUrl =
-    `intent://#Intent;package=${pkg};scheme=freefire;` +
-    `S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+pkg)};end`;
-  const a = document.createElement('a');
-  a.href = intentUrl;
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-}
-
-function injetar(jogo){
-  const cfg = gerarJSON(jogo);
-  log(`JSON gerado para ${jogo} (${cfg.package}).`, 'ok');
-  log('[PATH] ' + cfg.local.arquivo, 'warn');
-  if(cfg.armas.ativas.length) log('[ARMAS] ' + cfg.armas.ativas.join(' + '), 'ok');
-  baixarJSON();
-  setTimeout(()=>{
-    log(`Abrindo ${jogo}...`, 'ok');
-    abrirJogo(cfg.package);
-  }, 600);
-}
-
-/* PWA install */
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e)=>{
-  e.preventDefault(); deferredPrompt = e;
-  document.getElementById('install-btn').style.display = 'block';
-});
-document.getElementById('install-btn').addEventListener('click', async ()=>{
-  if(!deferredPrompt) return;
-  deferredPrompt.prompt(); await deferredPrompt.userChoice;
-  deferredPrompt = null; document.getElementById('install-btn').style.display = 'none';
-});
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .then(r => console.log('SW ok', r))
-      .catch(e => console.log('SW falhou', e));
-  });
-}
-
-document.addEventListener('DOMContentLoaded', ()=>{
-  document.getElementById('btn-key').addEventListener('click', validarKey);
-  document.getElementById('key-input').addEventListener('keydown', (e)=>{
-    if(e.key === 'Enter'){ e.preventDefault(); validarKey(); }
-  });
-  try { localStorage.removeItem('lucroffz_auth'); } catch(e){}
-  atualizarResumo();
-});
-</script>
+                    let pkg = jogo === 'Free Fire' ? 'com.dts.freefireth' : 'com.dts.freefiremax';
+                    let url = `intent://#Intent;package=${pkg};scheme=freefire;S.browser_fallback_url=https://play.google.com/store/apps/details?id=${pkg};end`;
+                    window.location.href = url;
+                } else {
+                    throw new Error(res.msg);
+                }
+            } catch (e) {
+                // Se o servidor estiver off, simula para não travar a tela
+                consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag" style="color: #F40009">[ERRO]</span> Servidor C++ offline. Modo local ativado.</div>`;
+                consoleBox.scrollTop = consoleBox.scrollHeight;
+                setTimeout(() => {
+                    let pkg = jogo === 'Free Fire' ? 'com.dts.freefireth' : 'com.dts.freefiremax';
+                    let url = `intent://#Intent;package=${pkg};scheme=freefire;S.browser_fallback_url=https://play.google.com/store/apps/details?id=${pkg};end`;
+                    window.location.href = url;
+                }, 1500);
+            }
+        }
+    </script>
 </body>
 </html>
