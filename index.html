@@ -6,114 +6,97 @@
     <title>Lucroffz Optimizer</title>
     <meta name="theme-color" content="#0F0F0F">
     <link rel="manifest" href="manifest.json">
-    
     <style>
-        :root { 
-            --primary: #b432ff; 
-            --bg-main: #0a0a0c; 
-            --bg-card: #121216; 
-            --bg-header: #121216; 
-            --text-main: #FFFFFF; 
-            --text-muted: #7a7a85; 
-            --border-color: #2a2a35; 
-            --success: #30D158; 
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg-main); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden; background: radial-gradient(circle at top, #1a0b2e 0%, var(--bg-main) 70%); }
-        .app-container { width: 100%; max-width: 480px; background-color: transparent; position: relative; min-height: 100vh; }
-        
-        /* ✅ CONTROLE DE TELAS */
-        .screen { display: none; animation: fadeIn 0.3s ease; }
-        .screen.active { display: block; }
-        #login-screen { display: none; }
-        #login-screen.active { display: flex; }
-        #main-screen { display: none; }
-        #main-screen.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* --- TELA DE LOGIN --- */
-        #login-screen { height: 100vh; flex-direction: column; justify-content: center; align-items: center; padding: 20px; background: var(--bg-main); }
-        .login-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 30px 20px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
-        .login-icon { width: 80px; height: 80px; background: rgba(180, 50, 255, 0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 20px auto; font-size: 40px; color: var(--primary); text-shadow: 0 0 15px var(--primary); border: 1px solid rgba(180, 50, 255, 0.3); }
-        .login-title { font-size: 22px; font-weight: 800; margin-bottom: 5px; }
-        .login-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 25px; }
-        .login-input { width: 100%; padding: 15px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; color: white; font-size: 16px; text-align: center; margin-bottom: 15px; outline: none; font-weight: bold; letter-spacing: 2px; }
-        .login-input:focus { border-color: var(--primary); }
-        .login-btn { background: linear-gradient(90deg, #8A2BE2, var(--primary)); color: white; border: none; width: 100%; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(180, 50, 255, 0.3); transition: 0.2s; }
-        .login-btn:active { transform: scale(0.96); }
-        .login-error { color: var(--primary); font-size: 13px; margin-bottom: 10px; display: none; font-weight: bold; }
-
-        /* --- ESTRUTURA --- */
-        header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background-color: var(--bg-header); border-bottom: 1px solid var(--border-color); }
-        .logo { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-        .logo-icon { color: var(--primary); font-size: 24px; }
-        .panel-layout { display: flex; height: calc(100vh - 70px); }
-        
-        .sidebar { width: 75px; background-color: var(--bg-header); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; align-items: center; padding-top: 15px; padding-bottom: 15px; gap: 10px; overflow-y: auto; }
-        .side-btn { width: 50px; height: 50px; border-radius: 14px; background-color: var(--bg-card); border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; font-size: 22px; cursor: pointer; color: var(--text-muted); transition: 0.2s; flex-shrink: 0; }
-        .side-btn.active { background-color: rgba(180, 50, 255, 0.15); border-color: var(--primary); color: var(--primary); box-shadow: 0 0 10px rgba(180, 50, 255, 0.2); }
-
-        .content-area { flex: 1; padding: 20px; overflow-y: auto; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; animation: fadeIn 0.3s; }
-        .header-title { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
-        .header-icon { font-size: 24px; color: var(--primary); }
-        .header-text h2 { font-size: 18px; color: var(--primary); font-weight: 800; text-transform: uppercase; }
-        .header-text p { font-size: 11px; color: var(--text-muted); }
-
-        .option-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
-        .option-card.active { border-color: var(--primary); background-color: rgba(180, 50, 255, 0.05); }
-        .option-info h3 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
-        .option-info p { font-size: 11px; color: var(--text-muted); }
-
-        .toggle { width: 44px; height: 24px; background-color: #333; border-radius: 12px; position: relative; cursor: pointer; transition: 0.3s; flex-shrink: 0; }
-        .toggle::after { content: ''; position: absolute; width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: 0.3s; }
-        .toggle.active { background-color: var(--primary); }
-        .toggle.active::after { left: 22px; }
-
-        .list-title { font-size: 12px; color: var(--text-muted); text-transform: uppercase; margin: 20px 0 10px 5px; font-weight: bold; letter-spacing: 1px; }
-        .grid-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .grid-item { background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 12px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 600; cursor: pointer; }
-        .grid-item.active { border-color: var(--primary); background-color: rgba(180, 50, 255, 0.1); color: var(--primary); }
-
-        .btn-action { background: linear-gradient(90deg, #8A2BE2, var(--primary)); color: white; border: none; width: 100%; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; text-transform: uppercase; margin-top: 15px; box-shadow: 0 4px 15px rgba(180, 50, 255, 0.2); }
-        .btn-action:active { transform: scale(0.98); }
-
-        .console-box { background-color: #050505; border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; font-family: monospace; font-size: 10px; color: #888; height: 150px; overflow-y: auto; margin-top: 15px; }
-        .console-line { margin-bottom: 4px; }
-        .console-line .time { color: #555; }
-        .console-line .tag { color: var(--primary); font-weight: bold; }
-
-        .boneco-display { width: 100%; height: 120px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; display: flex; justify-content: center; align-items: center; margin-bottom: 15px; overflow: hidden; position: relative; }
-        .boneco-anim { font-size: 50px; transition: transform 0.5s ease-in-out; transform: translateX(0); }
-        .anim-lento-1 { animation: andar 4s infinite linear; }
-        .anim-lento-2 { animation: andar 6s infinite linear; }
-        .anim-lento-3 { animation: andar 8s infinite linear; }
-        .anim-normal { animation: andar 2s infinite linear; }
-        @keyframes andar { 0% { transform: translateX(-100px) scaleX(1); } 49% { transform: translateX(100px) scaleX(1); } 50% { transform: translateX(100px) scaleX(-1); } 99% { transform: translateX(-100px) scaleX(-1); } 100% { transform: translateX(-100px) scaleX(1); } }
-
-        .radio-btn { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-color); display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
-        .option-card.active .radio-btn { border-color: var(--primary); }
-        .option-card.active .radio-btn::after { content: ''; width: 10px; height: 10px; background: var(--primary); border-radius: 50%; }
-
-        /* --- ✅ AJUSTES / DPI --- */
-        .dpi-box { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 18px; margin-bottom: 15px; }
-        .dpi-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .dpi-header h3 { font-size: 14px; font-weight: 700; }
-        .dpi-value { font-size: 20px; font-weight: 900; color: var(--primary); font-family: monospace; text-shadow: 0 0 8px rgba(180, 50, 255, 0.4); }
-        .dpi-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--primary), #8A2BE2); outline: none; margin: 10px 0; }
-        .dpi-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--primary); cursor: pointer; box-shadow: 0 0 10px rgba(180, 50, 255, 0.6); }
-        .dpi-slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--primary); cursor: pointer; }
-        .dpi-info { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); font-family: monospace; }
-
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        :root { --primary:#b432ff; --bg-main:#0a0a0c; --bg-card:#121216; --bg-header:#121216; --text-main:#FFFFFF; --text-muted:#7a7a85; --border-color:#2a2a35; --success:#30D158; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+        body { background-color:var(--bg-main); color:var(--text-main); display:flex; justify-content:center; min-height:100vh; overflow-x:hidden; background:radial-gradient(circle at top,#1a0b2e 0%,var(--bg-main) 70%); }
+        .app-container { width:100%; max-width:480px; position:relative; min-height:100vh; }
+        .screen { display:none; animation:fadeIn .3s ease; }
+        .screen.active { display:block; }
+        #login-screen { display:none; }
+        #login-screen.active { display:flex; }
+        #main-screen { display:none; }
+        #main-screen.active { display:block; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        #login-screen { height:100vh; flex-direction:column; justify-content:center; align-items:center; padding:20px; background:var(--bg-main); }
+        .login-card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:24px; padding:30px 20px; width:100%; max-width:340px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.8); }
+        .login-icon { width:80px; height:80px; background:rgba(180,50,255,.1); border-radius:50%; display:flex; justify-content:center; align-items:center; margin:0 auto 20px; font-size:40px; color:var(--primary); text-shadow:0 0 15px var(--primary); border:1px solid rgba(180,50,255,.3); }
+        .login-title { font-size:22px; font-weight:800; margin-bottom:5px; }
+        .login-subtitle { font-size:13px; color:var(--text-muted); margin-bottom:25px; }
+        .login-input { width:100%; padding:15px; background:var(--bg-main); border:1px solid var(--border-color); border-radius:12px; color:white; font-size:16px; text-align:center; margin-bottom:15px; outline:none; font-weight:bold; letter-spacing:2px; }
+        .login-input:focus { border-color:var(--primary); }
+        .login-btn { background:linear-gradient(90deg,#8A2BE2,var(--primary)); color:white; border:none; width:100%; padding:16px; border-radius:12px; font-size:16px; font-weight:bold; cursor:pointer; box-shadow:0 4px 15px rgba(180,50,255,.3); transition:.2s; }
+        .login-btn:active { transform:scale(.96); }
+        .login-error { color:var(--primary); font-size:13px; margin-bottom:10px; display:none; font-weight:bold; }
+        header { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; background-color:var(--bg-header); border-bottom:1px solid var(--border-color); }
+        .logo { font-size:20px; font-weight:800; display:flex; align-items:center; gap:8px; }
+        .logo-icon { color:var(--primary); font-size:24px; }
+        .panel-layout { display:flex; height:calc(100vh - 70px); }
+        .sidebar { width:75px; background-color:var(--bg-header); border-right:1px solid var(--border-color); display:flex; flex-direction:column; align-items:center; padding-top:15px; padding-bottom:15px; gap:10px; overflow-y:auto; }
+        .side-btn { width:50px; height:50px; border-radius:14px; background-color:var(--bg-card); border:1px solid var(--border-color); display:flex; justify-content:center; align-items:center; font-size:22px; cursor:pointer; color:var(--text-muted); transition:.2s; flex-shrink:0; }
+        .side-btn.active { background-color:rgba(180,50,255,.15); border-color:var(--primary); color:var(--primary); box-shadow:0 0 10px rgba(180,50,255,.2); }
+        .content-area { flex:1; padding:20px; overflow-y:auto; }
+        .tab-content { display:none; }
+        .tab-content.active { display:block; animation:fadeIn .3s; }
+        .header-title { display:flex; align-items:center; gap:15px; margin-bottom:25px; }
+        .header-icon { font-size:24px; color:var(--primary); }
+        .header-text h2 { font-size:18px; color:var(--primary); font-weight:800; text-transform:uppercase; }
+        .header-text p { font-size:11px; color:var(--text-muted); }
+        .option-card { background-color:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:15px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; transition:.2s; }
+        .option-card.active { border-color:var(--primary); background-color:rgba(180,50,255,.05); }
+        .option-info h3 { font-size:14px; font-weight:700; margin-bottom:2px; }
+        .option-info p { font-size:11px; color:var(--text-muted); }
+        .toggle { width:44px; height:24px; background-color:#333; border-radius:12px; position:relative; cursor:pointer; transition:.3s; flex-shrink:0; }
+        .toggle::after { content:''; position:absolute; width:20px; height:20px; background:#fff; border-radius:50%; top:2px; left:2px; transition:.3s; }
+        .toggle.active { background-color:var(--primary); }
+        .toggle.active::after { left:22px; }
+        .list-title { font-size:12px; color:var(--text-muted); text-transform:uppercase; margin:20px 0 10px 5px; font-weight:bold; letter-spacing:1px; }
+        .grid-list { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+        .grid-item { background-color:var(--bg-card); border:1px solid var(--border-color); padding:12px; border-radius:10px; text-align:center; font-size:12px; font-weight:600; cursor:pointer; }
+        .grid-item.active { border-color:var(--primary); background-color:rgba(180,50,255,.1); color:var(--primary); }
+        .btn-action { background:linear-gradient(90deg,#8A2BE2,var(--primary)); color:white; border:none; width:100%; padding:15px; border-radius:12px; font-size:15px; font-weight:800; cursor:pointer; text-transform:uppercase; margin-top:15px; box-shadow:0 4px 15px rgba(180,50,255,.2); }
+        .btn-action:active { transform:scale(.98); }
+        .console-box { background-color:#050505; border:1px solid var(--border-color); border-radius:12px; padding:12px; font-family:monospace; font-size:10px; color:#888; height:120px; overflow-y:auto; margin-top:15px; }
+        .console-line { margin-bottom:4px; }
+        .console-line .time { color:#555; }
+        .console-line .tag { color:var(--primary); font-weight:bold; }
+        .boneco-display { width:100%; height:120px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; display:flex; justify-content:center; align-items:center; margin-bottom:15px; overflow:hidden; position:relative; }
+        .boneco-anim { font-size:50px; transition:transform .5s ease-in-out; transform:translateX(0); }
+        .anim-lento-1 { animation:andar 4s infinite linear; }
+        .anim-lento-2 { animation:andar 6s infinite linear; }
+        .anim-lento-3 { animation:andar 8s infinite linear; }
+        .anim-normal { animation:andar 2s infinite linear; }
+        @keyframes andar { 0%{transform:translateX(-100px) scaleX(1)} 49%{transform:translateX(100px) scaleX(1)} 50%{transform:translateX(100px) scaleX(-1)} 99%{transform:translateX(-100px) scaleX(-1)} 100%{transform:translateX(-100px) scaleX(1)} }
+        .radio-btn { width:20px; height:20px; border-radius:50%; border:2px solid var(--border-color); display:flex; justify-content:center; align-items:center; flex-shrink:0; }
+        .option-card.active .radio-btn { border-color:var(--primary); }
+        .option-card.active .radio-btn::after { content:''; width:10px; height:10px; background:var(--primary); border-radius:50%; }
+        .dpi-box { background-color:var(--bg-card); border:1px solid var(--border-color); border-radius:14px; padding:18px; margin-bottom:15px; }
+        .dpi-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; }
+        .dpi-header h3 { font-size:14px; font-weight:700; }
+        .dpi-value { font-size:20px; font-weight:900; color:var(--primary); font-family:monospace; text-shadow:0 0 8px rgba(180,50,255,.4); }
+        .dpi-slider { -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--primary),#8A2BE2); outline:none; margin:10px 0; }
+        .dpi-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--primary); cursor:pointer; box-shadow:0 0 10px rgba(180,50,255,.6); }
+        .dpi-slider::-moz-range-thumb { width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--primary); cursor:pointer; }
+        .dpi-info { display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); font-family:monospace; }
+        ::-webkit-scrollbar { width:4px; }
+        ::-webkit-scrollbar-thumb { background:var(--border-color); border-radius:4px; }
+        .step-title { font-size:13px; font-weight:800; color:var(--primary); margin:15px 0 8px; text-transform:uppercase; letter-spacing:.5px; }
+        .search-input { width:100%; padding:12px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:10px; color:#fff; font-size:13px; margin-bottom:8px; outline:none; }
+        .search-input:focus { border-color:var(--primary); }
+        .result-item { background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; margin-bottom:5px; font-size:12px; cursor:pointer; }
+        .result-item:hover { border-color:var(--primary); }
+        .hidden { display:none !important; }
+        .sensi-result { background:linear-gradient(135deg,rgba(180,50,255,.15),rgba(138,43,226,.05)); border:1px solid var(--primary); border-radius:14px; padding:15px; margin-top:15px; }
+        .sensi-result h4 { color:var(--primary); font-size:13px; margin-bottom:10px; text-transform:uppercase; }
+        .sensi-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--border-color); font-size:12px; }
+        .sensi-row:last-child { border:none; }
+        .sensi-row span:first-child { color:var(--text-muted); }
+        .sensi-row span:last-child { font-weight:800; color:#fff; font-family:monospace; }
     </style>
 </head>
 <body>
     <div class="app-container">
-        
-        <!-- TELA DE LOGIN -->
+        <!-- LOGIN -->
         <div id="login-screen" class="screen active">
             <div class="login-card">
                 <div class="login-icon">🚶</div>
@@ -125,28 +108,24 @@
             </div>
         </div>
 
-        <!-- APP PRINCIPAL -->
+        <!-- APP -->
         <div id="main-screen" class="screen">
             <header>
                 <div class="logo"><div class="logo-icon">🚶</div> Lucroffz Optimizer</div>
                 <button onclick="logout()" style="background:transparent;border:1px solid var(--border-color);color:var(--text-muted);padding:8px 12px;border-radius:8px;font-size:12px;cursor:pointer;">Sair</button>
             </header>
-            
             <div class="panel-layout">
-                <!-- MENU LATERAL -->
                 <aside class="sidebar">
-                    <div class="side-btn active" onclick="mudarAba(this, 'tab-mira')">🎯</div>
-                    <div class="side-btn" onclick="mudarAba(this, 'tab-otimizar')">💎</div>
-                    <div class="side-btn" onclick="mudarAba(this, 'tab-sensi')">⚙️</div>
-                    <div class="side-btn" onclick="mudarAba(this, 'tab-boneco')">🚶</div>
-                    <div class="side-btn" onclick="mudarAba(this, 'tab-armas')">😮‍💨🖕</div>
-                    <div class="side-btn" onclick="mudarAba(this, 'tab-ajustes')">🔧</div>
-                    <div class="side-btn" onclick="mudarAba(this, 'tab-injetar')">🇲🇦</div>
+                    <div class="side-btn active" onclick="mudarAba(this,'tab-mira')">🎯</div>
+                    <div class="side-btn" onclick="mudarAba(this,'tab-otimizar')">💎</div>
+                    <div class="side-btn" onclick="mudarAba(this,'tab-sensi')">⚙️</div>
+                    <div class="side-btn" onclick="mudarAba(this,'tab-boneco')">🚶</div>
+                    <div class="side-btn" onclick="mudarAba(this,'tab-armas')">😮‍💨🖕</div>
+                    <div class="side-btn" onclick="mudarAba(this,'tab-ajustes')">🔧</div>
+                    <div class="side-btn" onclick="mudarAba(this,'tab-injetar')">🇲🇦</div>
                 </aside>
-
                 <main class="content-area">
-                    
-                    <!-- ABA MIRA -->
+                    <!-- MIRA -->
                     <div id="tab-mira" class="tab-content active">
                         <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>Funções de Mira</h2><p>Ajustes de precisão</p></div></div>
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Precision</h3><p>Não passa da cabeça do adversário</p></div><div class="toggle"></div></div>
@@ -157,16 +136,13 @@
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Recuo Zerado</h3><p>Remove o recuo das armas</p></div><div class="toggle"></div></div>
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Efeito Ímã no Alvo</h3><p>Atrai a mira para o inimigo</p></div><div class="toggle"></div></div>
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mira Centralizada</h3><p>Centraliza no alvo selecionado</p></div><div class="toggle"></div></div>
-                        <!-- ✅ NOVO: MIRA DESCOLA PÉ -->
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mira Descola Pé</h3><p>Não gruda no peito nem no pé</p></div><div class="toggle"></div></div>
-
                         <div class="list-title">Alvo da Mira</div>
                         <div class="option-card active" onclick="selecionarUnico(this)"><div class="option-info"><h3>Cabeça</h3></div><div class="radio-btn"></div></div>
                         <div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Pescoço</h3></div><div class="radio-btn"></div></div>
                         <div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Aleatório</h3></div><div class="radio-btn"></div></div>
                     </div>
-
-                    <!-- ABA OTIMIZAÇÃO -->
+                    <!-- OTIMIZAR -->
                     <div id="tab-otimizar" class="tab-content">
                         <div class="header-title"><div class="header-icon">💎</div><div class="header-text"><h2>Otimização</h2><p>Desempenho do celular</p></div></div>
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Resfriar CPU</h3><p>Reduz a temperatura do processador</p></div><div class="toggle"></div></div>
@@ -175,154 +151,228 @@
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Anti-Travamento</h3><p>Evita fechamento inesperado</p></div><div class="toggle"></div></div>
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Forçar Anti-Queda de FPS</h3><p>Mantém o FPS estável</p></div><div class="toggle"></div></div>
                     </div>
-
-                    <!-- ABA SENSIBILIDADE -->
+                    <!-- ✅ SENSI -->
                     <div id="tab-sensi" class="tab-content">
-                        <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade de Famosos (X ↔ Y Invertido • Máx 2)</p></div></div>
+                        <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Baseada no estilo do famoso</p></div></div>
+
+                        <div class="step-title">0️⃣ Escolha o famoso</div>
                         <div class="grid-list">
-                            <div class="grid-item" onclick="selecionarGrid(this)">Dini FF</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Steike</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Suesa</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Two9</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Dantes</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Novak</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Ketchup</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Wl</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Surf</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Zangadoffx</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Zangado7xis</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Ninja Top</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Carro Chefe</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Zullu771</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">FantasmaIp</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Phzin7</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Fzn Fps</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Ruok</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Bak</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Nov1zada</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Kaue FF</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Spidmcx</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Almeidaffz</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Diego Vidarasa</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Mandela Fov</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Zina FF</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Diamondffz</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Dini FF</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Steike</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Suesa</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Two9</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Dantes</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Novak</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Ketchup</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Wl</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Surf</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Zangadoffx</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Zangado7xis</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Ninja Top</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Carro Chefe</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Zullu771</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">FantasmaIp</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Phzin7</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Fzn Fps</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Ruok</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Bak</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Nov1zada</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Kaue FF</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Spidmcx</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Almeidaffz</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Diego Vidarasa</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Mandela Fov</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Zina FF</div>
+                            <div class="grid-item" onclick="selecionarFamoso(this)">Diamondffz</div>
                         </div>
-                        <button class="btn-action" onclick="aplicarSensi()">Aplicar Sensibilidade</button>
+
+                        <div class="step-title">1️⃣ Plataforma</div>
+                        <div class="grid-list">
+                            <div class="grid-item" onclick="setPlataforma('android', this)">📱 Android</div>
+                            <div class="grid-item" onclick="setPlataforma('iphone', this)">🍎 iPhone</div>
+                            <div class="grid-item" onclick="setPlataforma('emulador', this)">💻 Emulador</div>
+                        </div>
+
+                        <div id="step-modelo" class="hidden" style="margin-top:15px;">
+                            <div class="step-title" id="step-modelo-title">2️⃣ Digite o modelo</div>
+                            <input type="text" class="search-input" id="search-modelo" placeholder="Digite aqui..." oninput="filtrarModelos()">
+                            <div id="resultado-modelos" style="max-height:150px; overflow-y:auto;"></div>
+                        </div>
+
+                        <div id="step-opcoes" class="hidden" style="margin-top:15px;">
+                            <div class="step-title">3️⃣ Opções</div>
+                            <div id="opcoes-android" class="hidden">
+                                <div class="list-title">Taxa de quadros</div>
+                                <div class="grid-list">
+                                    <div class="grid-item" onclick="setFps('sem', this)">Sem taxa</div>
+                                    <div class="grid-item active" onclick="setFps('com', this)">Com taxa</div>
+                                </div>
+                                <div class="list-title">Modo de jogo</div>
+                                <div class="grid-list">
+                                    <div class="grid-item" onclick="setModo('geral', this)">Geral</div>
+                                    <div class="grid-item" onclick="setModo('pv', this)">PV</div>
+                                    <div class="grid-item" onclick="setModo('2x', this)">2x</div>
+                                    <div class="grid-item active" onclick="setModo('4x', this)">4x</div>
+                                </div>
+                                <div class="list-title">Resolução da tela</div>
+                                <div class="grid-list">
+                                    <div class="grid-item" onclick="setRes('HD', this)">HD</div>
+                                    <div class="grid-item" onclick="setRes('FHD', this)">FHD</div>
+                                    <div class="grid-item" onclick="setRes('QHD', this)">QHD</div>
+                                    <div class="grid-item active" onclick="setRes('4K', this)">4K</div>
+                                </div>
+                                <div class="list-title">DPI</div>
+                                <div class="grid-list">
+                                    <div class="grid-item" onclick="setDpi('320', this)">320</div>
+                                    <div class="grid-item" onclick="setDpi('400', this)">400</div>
+                                    <div class="grid-item" onclick="setDpi('480', this)">480</div>
+                                    <div class="grid-item active" onclick="setDpi('540', this)">540</div>
+                                </div>
+                                <div class="list-title">Botão de atirar</div>
+                                <div class="dpi-box">
+                                    <div class="dpi-header"><h3>Botão</h3><span class="dpi-value" id="btn-fire-value">45%</span></div>
+                                    <input type="range" class="dpi-slider" id="btn-fire" min="15" max="64" step="1" value="45" oninput="setBotaoFire(this.value)">
+                                    <div class="dpi-info"><span>15%</span><span>64%</span></div>
+                                </div>
+                            </div>
+                            <div id="opcoes-iphone" class="hidden">
+                                <div class="list-title">Taxa de quadros</div>
+                                <div class="grid-list">
+                                    <div class="grid-item" onclick="setFps('sem', this)">Sem taxa</div>
+                                    <div class="grid-item active" onclick="setFps('com', this)">Com taxa</div>
+                                </div>
+                                <div class="list-title">Modo de jogo</div>
+                                <div class="grid-list">
+                                    <div class="grid-item" onclick="setModo('geral', this)">Geral</div>
+                                    <div class="grid-item" onclick="setModo('pv', this)">PV</div>
+                                    <div class="grid-item" onclick="setModo('2x', this)">2x</div>
+                                    <div class="grid-item active" onclick="setModo('4x', this)">4x</div>
+                                </div>
+                                <div class="list-title">Botão de atirar</div>
+                                <div class="dpi-box">
+                                    <div class="dpi-header"><h3>Botão</h3><span class="dpi-value" id="btn-fire-ios-value">45%</span></div>
+                                    <input type="range" class="dpi-slider" id="btn-fire-ios" min="15" max="64" step="1" value="45" oninput="setBotaoFireIOS(this.value)">
+                                    <div class="dpi-info"><span>15%</span><span>64%</span></div>
+                                </div>
+                                <div class="list-title">Ciclos</div>
+                                <div class="dpi-box">
+                                    <div class="dpi-header"><h3>Ciclos</h3><span class="dpi-value" id="ciclos-value">5</span></div>
+                                    <input type="range" class="dpi-slider" id="ciclos" min="1" max="10" step="1" value="5" oninput="setCiclos(this.value)">
+                                    <div class="dpi-info"><span>1</span><span>10</span></div>
+                                </div>
+                            </div>
+                            <div id="opcoes-emulador" class="hidden">
+                                <div class="list-title">Sensibilidade X e Y (base)</div>
+                                <div class="grid-list">
+                                    <div class="grid-item" onclick="setEmulSensi('baixa', this)">Baixa</div>
+                                    <div class="grid-item active" onclick="setEmulSensi('media', this)">Média</div>
+                                    <div class="grid-item" onclick="setEmulSensi('alta', this)">Alta</div>
+                                </div>
+                                <div class="list-title">DPI do Mouse</div>
+                                <div class="dpi-box">
+                                    <div class="dpi-header"><h3>Mouse</h3><span class="dpi-value" id="emul-mouse-value">800</span></div>
+                                    <input type="range" class="dpi-slider" id="emul-mouse" min="100" max="3000" step="50" value="800" oninput="setEmulDpi('mouse', this.value)">
+                                    <div class="dpi-info"><span>100</span><span>3000</span></div>
+                                </div>
+                                <div class="list-title">DPI do Emulador</div>
+                                <div class="dpi-box">
+                                    <div class="dpi-header"><h3>Emulador</h3><span class="dpi-value" id="emul-emu-value">400</span></div>
+                                    <input type="range" class="dpi-slider" id="emul-emu" min="100" max="2000" step="25" value="400" oninput="setEmulDpi('emu', this.value)">
+                                    <div class="dpi-info"><span>100</span><span>2000</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="step-nivel" class="hidden" style="margin-top:15px;">
+                            <div class="step-title">4️⃣ Nível da sensi</div>
+                            <p id="estilo-info" style="font-size:11px;color:var(--text-muted);margin-bottom:8px;"></p>
+                            <div class="grid-list">
+                                <div class="grid-item" onclick="gerarSensi('baixa', this)">Baixa (30–100)</div>
+                                <div class="grid-item" onclick="gerarSensi('media', this)">Média (101–142)</div>
+                                <div class="grid-item" onclick="gerarSensi('alta', this)">Alta (142–200)</div>
+                            </div>
+                        </div>
+
+                        <div id="sensi-result" class="sensi-result hidden"></div>
+
+                        <button class="btn-action" onclick="aplicarSensiFinal()">Aplicar Sensibilidade</button>
+                        <div class="console-box" id="sensi-console"><div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Configure famoso → plataforma → modelo → opções → nível</span></div></div>
                     </div>
 
-                    <!-- ABA BONECO LENTO -->
+                    <!-- BONECO -->
                     <div id="tab-boneco" class="tab-content">
                         <div class="header-title"><div class="header-icon">🚶</div><div class="header-text"><h2>Boneco Lento</h2><p>Ajuste de velocidade</p></div></div>
                         <div class="boneco-display"><div class="boneco-anim" id="boneco-visual">🚶</div></div>
-                        <div class="option-card active" onclick="selecionarBoneco(this, 1)"><div class="option-info"><h3>Atraso Mínimo 1,2s</h3><p>Mira clean</p></div><div class="radio-btn"></div></div>
-                        <div class="option-card" onclick="selecionarBoneco(this, 2)"><div class="option-info"><h3>Atraso Médio 1,9s</h3><p>Recomendado para APK</p></div><div class="radio-btn"></div></div>
-                        <div class="option-card" onclick="selecionarBoneco(this, 3)"><div class="option-info"><h3>Atraso Alto 2,5s</h3><p>Roubadão</p></div><div class="radio-btn"></div></div>
-                        <div class="option-card" onclick="selecionarBoneco(this, 4)"><div class="option-info"><h3>Normal</h3><p>Sem atraso — velocidade padrão</p></div><div class="radio-btn"></div></div>
+                        <div class="option-card active" onclick="selecionarBoneco(this,1)"><div class="option-info"><h3>Atraso Mínimo 1,2s</h3><p>Mira clean</p></div><div class="radio-btn"></div></div>
+                        <div class="option-card" onclick="selecionarBoneco(this,2)"><div class="option-info"><h3>Atraso Médio 1,9s</h3><p>Recomendado para APK</p></div><div class="radio-btn"></div></div>
+                        <div class="option-card" onclick="selecionarBoneco(this,3)"><div class="option-info"><h3>Atraso Alto 2,5s</h3><p>Roubadão</p></div><div class="radio-btn"></div></div>
+                        <div class="option-card" onclick="selecionarBoneco(this,4)"><div class="option-info"><h3>Normal</h3><p>Sem atraso — velocidade padrão</p></div><div class="radio-btn"></div></div>
                     </div>
 
-                    <!-- ABA ATRIBUTOS DE ARMAS -->
+                    <!-- ARMAS -->
                     <div id="tab-armas" class="tab-content">
                         <div class="header-title"><div class="header-icon">😮‍💨🖕</div><div class="header-text"><h2>Atributos de Armas</h2><p>Melhorias por arma</p></div></div>
-                        
-                        <div class="option-card" onclick="toggleCard(this)">
-                            <div class="option-info"><h3>UMP</h3><p>+2 Velocidade de Disparo • +2 Precisão</p></div>
-                            <div class="toggle"></div>
-                        </div>
-                        
-                        <div class="option-card" onclick="toggleCard(this)">
-                            <div class="option-info"><h3>XM8</h3><p>+2 Velocidade de Disparo • +1 Precisão</p></div>
-                            <div class="toggle"></div>
-                        </div>
-                        
-                        <div class="option-card" onclick="toggleCard(this)">
-                            <div class="option-info"><h3>Desert</h3><p>+1 Precisão • +1 Velocidade de Movimento</p></div>
-                            <div class="toggle"></div>
-                        </div>
-                        
-                        <div class="option-card" onclick="toggleCard(this)">
-                            <div class="option-info"><h3>Mini Uzi</h3><p>+1 Velocidade de Movimento</p></div>
-                            <div class="toggle"></div>
-                        </div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>UMP</h3><p>+2 Velocidade de Disparo • +2 Precisão</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>XM8</h3><p>+2 Velocidade de Disparo • +1 Precisão</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Desert</h3><p>+1 Precisão • +1 Velocidade de Movimento</p></div><div class="toggle"></div></div>
+                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mini Uzi</h3><p>+1 Velocidade de Movimento</p></div><div class="toggle"></div></div>
                     </div>
 
-                    <!-- ABA AJUSTES (DPI) -->
+                    <!-- AJUSTES -->
                     <div id="tab-ajustes" class="tab-content">
                         <div class="header-title"><div class="header-icon">🔧</div><div class="header-text"><h2>Ajustes</h2><p>DPI do Mouse e Emulador</p></div></div>
-
-                        <!-- DPI DO MOUSE -->
                         <div class="dpi-box">
-                            <div class="dpi-header">
-                                <h3>🖱️ DPI do Mouse</h3>
-                                <span class="dpi-value" id="dpi-mouse-value">800</span>
-                            </div>
-                            <input type="range" class="dpi-slider" id="dpi-mouse" min="100" max="3000" step="50" value="800" oninput="atualizarDpi('mouse', this.value)">
+                            <div class="dpi-header"><h3>🖱️ DPI do Mouse</h3><span class="dpi-value" id="dpi-mouse-value">800</span></div>
+                            <input type="range" class="dpi-slider" id="dpi-mouse" min="100" max="3000" step="50" value="800" oninput="atualizarDpi('mouse',this.value)">
                             <div class="dpi-info"><span>100</span><span>3000</span></div>
                         </div>
-
-                        <!-- DPI DO EMULADOR -->
                         <div class="dpi-box">
-                            <div class="dpi-header">
-                                <h3>💻 DPI do Emulador</h3>
-                                <span class="dpi-value" id="dpi-emulador-value">400</span>
-                            </div>
-                            <input type="range" class="dpi-slider" id="dpi-emulador" min="100" max="2000" step="25" value="400" oninput="atualizarDpi('emulador', this.value)">
+                            <div class="dpi-header"><h3>💻 DPI do Emulador</h3><span class="dpi-value" id="dpi-emulador-value">400</span></div>
+                            <input type="range" class="dpi-slider" id="dpi-emulador" min="100" max="2000" step="25" value="400" oninput="atualizarDpi('emulador',this.value)">
                             <div class="dpi-info"><span>100</span><span>2000</span></div>
                         </div>
-
-                        <!-- PRESETS RÁPIDOS DO MOUSE -->
                         <div class="list-title">Presets — Mouse</div>
                         <div class="grid-list">
-                            <div class="grid-item" onclick="presetDpi('mouse', 400)">400</div>
-                            <div class="grid-item active" onclick="presetDpi('mouse', 800)">800</div>
-                            <div class="grid-item" onclick="presetDpi('mouse', 1200)">1200</div>
-                            <div class="grid-item" onclick="presetDpi('mouse', 1600)">1600</div>
-                            <div class="grid-item" onclick="presetDpi('mouse', 2400)">2400</div>
-                            <div class="grid-item" onclick="presetDpi('mouse', 3000)">3000</div>
+                            <div class="grid-item" onclick="presetDpi('mouse',400)">400</div>
+                            <div class="grid-item active" onclick="presetDpi('mouse',800)">800</div>
+                            <div class="grid-item" onclick="presetDpi('mouse',1200)">1200</div>
+                            <div class="grid-item" onclick="presetDpi('mouse',1600)">1600</div>
+                            <div class="grid-item" onclick="presetDpi('mouse',2400)">2400</div>
+                            <div class="grid-item" onclick="presetDpi('mouse',3000)">3000</div>
                         </div>
-
-                        <!-- PRESETS RÁPIDOS DO EMULADOR -->
                         <div class="list-title">Presets — Emulador</div>
                         <div class="grid-list">
-                            <div class="grid-item" onclick="presetDpi('emulador', 200)">200</div>
-                            <div class="grid-item" onclick="presetDpi('emulador', 320)">320</div>
-                            <div class="grid-item active" onclick="presetDpi('emulador', 400)">400</div>
-                            <div class="grid-item" onclick="presetDpi('emulador', 600)">600</div>
-                            <div class="grid-item" onclick="presetDpi('emulador', 800)">800</div>
-                            <div class="grid-item" onclick="presetDpi('emulador', 1200)">1200</div>
+                            <div class="grid-item" onclick="presetDpi('emulador',200)">200</div>
+                            <div class="grid-item" onclick="presetDpi('emulador',320)">320</div>
+                            <div class="grid-item active" onclick="presetDpi('emulador',400)">400</div>
+                            <div class="grid-item" onclick="presetDpi('emulador',600)">600</div>
+                            <div class="grid-item" onclick="presetDpi('emulador',800)">800</div>
+                            <div class="grid-item" onclick="presetDpi('emulador',1200)">1200</div>
                         </div>
-
                         <button class="btn-action" onclick="aplicarDpi()">Aplicar DPI</button>
                     </div>
 
-                    <!-- ABA INJETAR -->
+                    <!-- INJETAR -->
                     <div id="tab-injetar" class="tab-content">
                         <div class="header-title"><div class="header-icon">🇲🇦</div><div class="header-text"><h2>Injetar</h2><p>Injeção no jogo</p></div></div>
                         <button class="btn-action" onclick="injetar('Free Fire')">Injetar FF</button>
-                        <button class="btn-action" style="background: var(--bg-card); border: 1px solid var(--primary); color: var(--primary);" onclick="injetar('Free Fire Max')">Injetar FF MAX</button>
+                        <button class="btn-action" style="background:var(--bg-card);border:1px solid var(--primary);color:var(--primary);" onclick="injetar('Free Fire Max')">Injetar FF MAX</button>
                         <div class="console-box" id="console"><div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag">Aguardando injeção...</span></div></div>
                     </div>
-
                 </main>
             </div>
         </div>
     </div>
 
     <script>
-        // --- SISTEMA DE SENHA ---
+        // --- SENHA ---
         const SENHA_CORRETA = "Lucro7";
-
         window.addEventListener('DOMContentLoaded', () => {
             localStorage.removeItem('lucroffz_logado');
             sessionStorage.removeItem('lucroffz_logado');
-
-            const loginScreen = document.getElementById('login-screen');
-            const mainScreen = document.getElementById('main-screen');
-
-            loginScreen.classList.add('active');
-            mainScreen.classList.remove('active');
+            document.getElementById('login-screen').classList.add('active');
+            document.getElementById('main-screen').classList.remove('active');
         });
-
         function validarSenha() {
             const input = document.getElementById('login-input').value.trim();
             if (input === SENHA_CORRETA) {
@@ -334,10 +384,9 @@
                 setTimeout(() => document.getElementById('login-error').style.display = 'none', 3000);
             }
         }
-
         function logout() {
-            sessionStorage.removeItem('lucroffz_logado');
-            localStorage.removeItem('lucroffz_logado');
+            sessionStorage.clear();
+            localStorage.clear();
             location.reload();
         }
 
@@ -348,48 +397,322 @@
             document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
         }
-
         function toggleCard(card) {
             card.classList.toggle('active');
             const toggle = card.querySelector('.toggle');
             if(toggle) toggle.classList.toggle('active');
         }
-
         function selecionarUnico(card) {
             const parent = card.parentElement;
             parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('active'));
             card.classList.add('active');
         }
 
-        // --- SENSIBILIDADE (X ↔ Y INVERTIDO • MÁX 2) ---
-        let sensiAtual = null;
+        // --- ESTILO DOS FAMOSOS ---
+        // Cada famoso tem um estilo que define a faixa base da sensi
+        const estilosFamosos = {
+            'Dini FF': { estilo: 'agressivo', desc: 'Rushador, joga na cara' },
+            'Steike': { estilo: 'agressivo', desc: 'Agressivo, entra de cabeça' },
+            'Suesa': { estilo: 'equilibrado', desc: 'Jogo equilibrado' },
+            'Two9': { estilo: 'agressivo', desc: 'Rushador nato' },
+            'Dantes': { estilo: 'preciso', desc: 'Mira precisa, jogo técnico' },
+            'Novak': { estilo: 'equilibrado', desc: 'Jogo equilibrado' },
+            'Ketchup': { estilo: 'agressivo', desc: 'Agressivo' },
+            'Wl': { estilo: 'preciso', desc: 'Precisão acima de tudo' },
+            'Surf': { estilo: 'equilibrado', desc: 'Jogo equilibrado' },
+            'Zangadoffx': { estilo: 'agressivo', desc: 'Rushador' },
+            'Zangado7xis': { estilo: 'agressivo', desc: 'Rushador' },
+            'Ninja Top': { estilo: 'preciso', desc: 'Técnico e preciso' },
+            'Carro Chefe': { estilo: 'equilibrado', desc: 'Equilibrado' },
+            'Zullu771': { estilo: 'agressivo', desc: 'Agressivo' },
+            'FantasmaIp': { estilo: 'preciso', desc: 'Preciso' },
+            'Phzin7': { estilo: 'agressivo', desc: 'Agressivo' },
+            'Fzn Fps': { estilo: 'preciso', desc: 'Focado em FPS' },
+            'Ruok': { estilo: 'equilibrado', desc: 'Equilibrado' },
+            'Bak': { estilo: 'preciso', desc: 'Rei do emulador, precisão' },
+            'Nov1zada': { estilo: 'agressivo', desc: 'Agressivo' },
+            'Kaue FF': { estilo: 'agressivo', desc: 'Pro player agressivo' },
+            'Spidmcx': { estilo: 'equilibrado', desc: 'Equilibrado' },
+            'Almeidaffz': { estilo: 'preciso', desc: 'Preciso' },
+            'Diego Vidarasa': { estilo: 'equilibrado', desc: 'Equilibrado' },
+            'Mandela Fov': { estilo: 'agressivo', desc: 'Agressivo' },
+            'Zina FF': { estilo: 'equilibrado', desc: 'Equilibrado' },
+            'Diamondffz': { estilo: 'preciso', desc: 'Preciso' }
+        };
 
-        function selecionarGrid(item) {
+        let famosoSelecionado = null;
+        let plataformaSelecionada = null;
+        let modeloSelecionado = null;
+        let opcoes = {
+            fps: 'com', modo: '4x', res: '4K', dpi: '540',
+            btnFire: 45, btnFireIOS: 45, ciclos: 5,
+            emulSensi: 'media', emulMouse: 800, emulEmu: 400
+        };
+        let sensiGerada = null;
+
+        // --- SELEÇÃO DO FAMOSO ---
+        function selecionarFamoso(item) {
             const grid = item.parentElement;
             grid.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             item.classList.add('active');
-
-            const valX = parseFloat((Math.random() * 2).toFixed(1));
-            const valY = parseFloat((Math.random() * 2).toFixed(1));
-
-            sensiAtual = {
-                nome: item.textContent.trim(),
-                x: valY,
-                y: valX
-            };
-
-            console.log(`[SENSI] ${sensiAtual.nome} → X=${sensiAtual.x} | Y=${sensiAtual.y} (invertido, máx 2)`);
+            famosoSelecionado = item.textContent.trim();
+            const estilo = estilosFamosos[famoscoSelecionado] || { estilo: 'equilibrado', desc: 'Equilibrado' };
+            logSensi(`Famoso: <b>${famosoSelecionado}</b> — Estilo: ${estilo.estilo}`);
         }
 
-        function aplicarSensi() {
-            if(!sensiAtual) {
+        // --- PLATAFORMA ---
+        function setPlataforma(plat, el) {
+            plataformaSelecionada = plat;
+            document.querySelectorAll('#tab-sensi > .grid-list:nth-of-type(2) .grid-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+
+            // limpa modelo e opções
+            modeloSelecionado = null;
+            document.getElementById('search-modelo').value = '';
+            document.getElementById('resultado-modelos').innerHTML = '';
+            document.getElementById('step-opcoes').classList.add('hidden');
+            document.getElementById('step-nivel').classList.add('hidden');
+            document.getElementById('sensi-result').classList.add('hidden');
+
+            // mostra busca de modelo
+            document.getElementById('step-modelo').classList.remove('hidden');
+            const titulo = document.getElementById('step-modelo-title');
+            const input = document.getElementById('search-modelo');
+            if (plat === 'android') {
+                titulo.textContent = '2️⃣ Digite o Android (ex: Samsung S23)';
+                input.placeholder = 'Ex: Samsung S23, Xiaomi Redmi...';
+            } else if (plat === 'iphone') {
+                titulo.textContent = '2️⃣ Digite o iPhone (ex: iPhone 14)';
+                input.placeholder = 'Ex: iPhone 14, iPhone 13...';
+            } else {
+                titulo.textContent = '2️⃣ Digite o Emulador (ex: BlueStacks)';
+                input.placeholder = 'Ex: BlueStacks, LDPlayer...';
+            }
+        }
+
+        // --- BUSCA DE MODELOS ---
+        const modelos = {
+            android: ['Samsung S23', 'Samsung S22', 'Samsung A54', 'Xiaomi Redmi Note 12', 'Xiaomi Poco X5', 'Motorola Edge 40', 'Realme 11 Pro', 'Asus ROG Phone 7', 'OnePlus 11', 'Google Pixel 7'],
+            iphone: ['iPhone 15', 'iPhone 14', 'iPhone 13', 'iPhone 12', 'iPhone 11', 'iPhone SE', 'iPhone XR', 'iPhone XS', 'iPhone 8'],
+            emulador: ['BlueStacks', 'LDPlayer', 'MEmu', 'NoxPlayer', 'GameLoop', 'MuMu Player']
+        };
+
+        function filtrarModelos() {
+            const busca = document.getElementById('search-modelo').value.toLowerCase();
+            const container = document.getElementById('resultado-modelos');
+            container.innerHTML = '';
+            if (!busca || busca.length < 1) return;
+
+            const lista = modelos[plataformaSelecionada] || [];
+            const filtrados = lista.filter(m => m.toLowerCase().includes(busca));
+
+            if (filtrados.length === 0) {
+                // permite digitar qualquer modelo
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.textContent = `Usar: "${document.getElementById('search-modelo').value}"`;
+                div.onclick = () => confirmarModelo(document.getElementById('search-modelo').value);
+                container.appendChild(div);
+            } else {
+                filtrados.forEach(m => {
+                    const div = document.createElement('div');
+                    div.className = 'result-item';
+                    div.textContent = m;
+                    div.onclick = () => confirmarModelo(m);
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        function confirmarModelo(nome) {
+            modeloSelecionado = nome;
+            document.getElementById('search-modelo').value = nome;
+            document.getElementById('resultado-modelos').innerHTML = '';
+            document.getElementById('step-opcoes').classList.remove('hidden');
+
+            // mostra opções da plataforma
+            document.getElementById('opcoes-android').classList.add('hidden');
+            document.getElementById('opcoes-iphone').classList.add('hidden');
+            document.getElementById('opcoes-emulador').classList.add('hidden');
+            document.getElementById(`opcoes-${plataformaSelecionada}`).classList.remove('hidden');
+
+            document.getElementById('step-nivel').classList.remove('hidden');
+            atualizarEstiloInfo();
+            logSensi(`Modelo: <b>${nome}</b>`);
+        }
+
+        function atualizarEstiloInfo() {
+            const info = document.getElementById('estilo-info');
+            if (!famosoSelecionado) {
+                info.textContent = '⚠️ Selecione um famoso primeiro para a sensi ser baseada no estilo dele.';
+                return;
+            }
+            const estilo = estilosFamosos[famoscoSelecionado] || { estilo: 'equilibrado', desc: 'Equilibrado' };
+            info.textContent = `🎮 Estilo de ${famosoSelecionado}: ${estilo.estilo} — ${estilo.desc}`;
+        }
+
+        // --- OPÇÕES ---
+        function setFps(v, el) { opcoes.fps = v; marcarGrid(el); }
+        function setModo(v, el) { opcoes.modo = v; marcarGrid(el); }
+        function setRes(v, el) { opcoes.res = v; marcarGrid(el); }
+        function setDpi(v, el) { opcoes.dpi = v; marcarGrid(el); }
+        function setBotaoFire(v) { opcoes.btnFire = parseInt(v); document.getElementById('btn-fire-value').textContent = v + '%'; }
+        function setBotaoFireIOS(v) { opcoes.btnFireIOS = parseInt(v); document.getElementById('btn-fire-ios-value').textContent = v + '%'; }
+        function setCiclos(v) { opcoes.ciclos = parseInt(v); document.getElementById('ciclos-value').textContent = v; }
+        function setEmulSensi(v, el) { opcoes.emulSensi = v; marcarGrid(el); }
+        function setEmulDpi(tipo, v) {
+            if (tipo === 'mouse') { opcoes.emulMouse = parseInt(v); document.getElementById('emul-mouse-value').textContent = v; }
+            else { opcoes.emulEmu = parseInt(v); document.getElementById('emul-emu-value').textContent = v; }
+        }
+        function marcarGrid(el) {
+            el.parentElement.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // --- GERAR SENSI BASEADA NO ESTILO ---
+        function gerarSensi(nivel, el) {
+            if (!famosoSelecionado) {
                 alert('Selecione um famoso primeiro!');
                 return;
             }
-            alert(`Sensibilidade de ${sensiAtual.nome} aplicada!\n\nX: ${sensiAtual.x}\nY: ${sensiAtual.y}\n\n(X e Y invertidos • máx 2)`);
+            if (!modeloSelecionado) {
+                alert('Digite o modelo do aparelho/emulador primeiro!');
+                return;
+            }
+
+            marcarGrid(el);
+            const estilo = estilosFamosos[famoscoSelecionado] || { estilo: 'equilibrado' };
+
+            // Faixas base por nível
+            let faixaMin, faixaMax;
+            if (nivel === 'baixa') { faixaMin = 30; faixaMax = 100; }
+            else if (nivel === 'media') { faixaMin = 101; faixaMax = 142; }
+            else { faixaMin = 142; faixaMax = 200; }
+
+            // Ajuste pelo estilo do famoso
+            let ajuste = 0;
+            if (estilo.estilo === 'agressivo') ajuste = 0.15;  // puxa pra cima
+            else if (estilo.estilo === 'preciso') ajuste = -0.1; // puxa pra baixo
+            // equilibrado = 0
+
+            const range = faixaMax - faixaMin;
+            let base = faixaMin + Math.random() * range;
+            base = base + (range * ajuste);
+
+            // garante dentro da faixa
+            base = Math.max(faixaMin, Math.min(faixaMax, base));
+
+            const sensiBase = Math.round(base);
+
+            // Regra: Android com sensi baixa → DPI e resolução mais alta
+            if (plataformaSelecionada === 'android' && nivel === 'baixa') {
+                opcoes.dpi = '540';
+                opcoes.res = '4K';
+                logSensi('⚡ Android + sensi baixa → DPI 540 e 4K aplicados');
+            }
+
+            // Regra: iOS → ciclos mais alto
+            if (plataformaSelecionada === 'iphone') {
+                opcoes.ciclos = 10;
+                logSensi('⚡ iOS → ciclos 10 aplicados');
+            }
+
+            // Gera X e Y (invertidos)
+            const x = sensiBase;
+            const y = Math.max(faixaMin, Math.min(faixaMax, sensiBase + Math.round((Math.random() - 0.5) * 10)));
+
+            sensiGerada = {
+                famoso: famosoSelecionado,
+                estilo: estilo.estilo,
+                plataforma: plataformaSelecionada,
+                modelo: modeloSelecionado,
+                nivel: nivel,
+                x: x,
+                y: y,
+                opcoes: { ...opcoes }
+            };
+
+            mostrarResultado(sensiGerada);
+            logSensi(`Sensi gerada: X=${x} Y=${y} (${nivel} • ${estilo.estilo})`);
         }
 
-        // --- BONECO LENTO ---
+        function mostrarResultado(s) {
+            const box = document.getElementById('sensi-result');
+            box.classList.remove('hidden');
+
+            let linhas = `
+                <div class="sensi-row"><span>Famoso</span><span>${s.famoso}</span></div>
+                <div class="sensi-row"><span>Estilo</span><span>${s.estilo}</span></div>
+                <div class="sensi-row"><span>Plataforma</span><span>${s.plataforma}</span></div>
+                <div class="sensi-row"><span>Modelo</span><span>${s.modelo}</span></div>
+                <div class="sensi-row"><span>Nível</span><span>${s.nivel.toUpperCase()}</span></div>
+                <div class="sensi-row"><span>Sensi X</span><span>${s.x}</span></div>
+                <div class="sensi-row"><span>Sensi Y</span><span>${s.y}</span></div>
+            `;
+
+            if (s.plataforma === 'android') {
+                linhas += `
+                    <div class="sensi-row"><span>Taxa de quadros</span><span>${s.opcoes.fps}</span></div>
+                    <div class="sensi-row"><span>Modo</span><span>${s.opcoes.modo}</span></div>
+                    <div class="sensi-row"><span>Resolução</span><span>${s.opcoes.res}</span></div>
+                    <div class="sensi-row"><span>DPI</span><span>${s.opcoes.dpi}</span></div>
+                    <div class="sensi-row"><span>Botão de atirar</span><span>${s.opcoes.btnFire}%</span></div>
+                `;
+            } else if (s.plataforma === 'iphone') {
+                linhas += `
+                    <div class="sensi-row"><span>Taxa de quadros</span><span>${s.opcoes.fps}</span></div>
+                    <div class="sensi-row"><span>Modo</span><span>${s.opcoes.modo}</span></div>
+                    <div class="sensi-row"><span>Botão de atirar</span><span>${s.opcoes.btnFireIOS}%</span></div>
+                    <div class="sensi-row"><span>Ciclos</span><span>${s.opcoes.ciclos}</span></div>
+                `;
+            } else {
+                linhas += `
+                    <div class="sensi-row"><span>Sensi base</span><span>${s.opcoes.emulSensi}</span></div>
+                    <div class="sensi-row"><span>DPI Mouse</span><span>${s.opcoes.emulMouse}</span></div>
+                    <div class="sensi-row"><span>DPI Emulador</span><span>${s.opcoes.emulEmu}</span></div>
+                `;
+            }
+
+            box.innerHTML = `<h4>📋 Sensi Gerada — ${s.nivel.toUpperCase()}</h4>${linhas}`;
+        }
+
+        // --- APLICAR SENSI FINAL ---
+        async function aplicarSensiFinal() {
+            if (!sensiGerada) {
+                alert('Gere uma sensi primeiro (selecione famoso, modelo e nível)!');
+                return;
+            }
+
+            const payload = { ...sensiGerada };
+            logSensi(`Enviando sensi de <b>${payload.famoso}</b> (${payload.nivel})...`);
+
+            try {
+                const response = await fetch('http://127.0.0.1:5050/api/sensi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const res = await response.json();
+                if (res.status === 'ok') {
+                    logSensi(`<span style="color:var(--success)">✔ Sensi aplicada no jogo!</span>`);
+                    alert(`✅ Sensi aplicada!\n\nFamoso: ${payload.famoso}\nEstilo: ${payload.estilo}\nNível: ${payload.nivel}\nX: ${payload.x} | Y: ${payload.y}`);
+                } else {
+                    throw new Error(res.msg);
+                }
+            } catch (e) {
+                logSensi(`<span style="color:#F40009">✖ Backend offline — sensi NÃO aplicada no jogo</span>`);
+                alert(`⚠️ Backend não respondeu!\n\nSensi gerada:\nFamoso: ${payload.famoso}\nEstilo: ${payload.estilo}\nNível: ${payload.nivel}\nX: ${payload.x} | Y: ${payload.y}\n\nSem backend em 127.0.0.1:5050 a sensi não chega ao jogo.`);
+            }
+        }
+
+        function logSensi(msg) {
+            const box = document.getElementById('sensi-console');
+            const time = new Date().toLocaleTimeString('pt-BR');
+            box.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag">[SENSI]</span> ${msg}</div>`;
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // --- BONECO ---
         function selecionarBoneco(card, nivel) {
             const parent = card.parentElement;
             parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('active'));
@@ -401,35 +724,19 @@
             if(nivel === 3) boneco.classList.add('anim-lento-3');
             if(nivel === 4) boneco.classList.add('anim-normal');
         }
-
         window.onload = () => { document.getElementById('boneco-visual').classList.add('anim-lento-1'); };
 
-        // --- AJUSTES (DPI) ---
+        // --- DPI (AJUSTES) ---
         let dpiValores = { mouse: 800, emulador: 400 };
-
         function atualizarDpi(tipo, valor) {
             dpiValores[tipo] = parseInt(valor);
             document.getElementById(`dpi-${tipo}-value`).textContent = valor;
-            console.log(`[DPI] ${tipo} = ${valor}`);
         }
-
         function presetDpi(tipo, valor) {
             const slider = document.getElementById(`dpi-${tipo}`);
             slider.value = valor;
             atualizarDpi(tipo, valor);
-
-            const presetsBox = slider.closest('.dpi-box').nextElementSibling;
-            if(presetsBox) {
-                const grid = presetsBox.nextElementSibling;
-                if(grid) {
-                    grid.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
-                    [...grid.querySelectorAll('.grid-item')].forEach(item => {
-                        if(parseInt(item.textContent) === valor) item.classList.add('active');
-                    });
-                }
-            }
         }
-
         function aplicarDpi() {
             alert(`DPI Aplicado!\n\n🖱️ Mouse: ${dpiValores.mouse}\n💻 Emulador: ${dpiValores.emulador}`);
         }
@@ -437,29 +744,24 @@
         // --- INJEÇÃO ---
         async function injetar(jogo) {
             const consoleBox = document.getElementById('console');
-            consoleBox.innerHTML = ''; 
+            consoleBox.innerHTML = '';
             const time = new Date().toLocaleTimeString('pt-BR');
             consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag">[SISTEMA]</span> Conectando ao Servidor...</div>`;
             consoleBox.scrollTop = consoleBox.scrollHeight;
-
             try {
                 const response = await fetch('http://127.0.0.1:5050/api/injetar', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ jogo: jogo })
                 });
-                
                 const res = await response.json();
-
                 if(res.status === "ok") {
                     consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag" style="color: var(--success)">[SUCESSO]</span> Injeção concluída!</div>`;
                     consoleBox.scrollTop = consoleBox.scrollHeight;
                     let pkg = jogo === 'Free Fire' ? 'com.dts.freefireth' : 'com.dts.freefiremax';
                     let url = `intent://#Intent;package=${pkg};scheme=freefire;S.browser_fallback_url=https://play.google.com/store/apps/details?id=${pkg};end`;
                     window.location.href = url;
-                } else {
-                    throw new Error(res.msg);
-                }
+                } else { throw new Error(res.msg); }
             } catch (e) {
                 consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag" style="color: #F40009">[ERRO]</span> Servidor offline. Modo local ativado.</div>`;
                 consoleBox.scrollTop = consoleBox.scrollHeight;
