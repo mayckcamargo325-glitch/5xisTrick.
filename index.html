@@ -151,7 +151,7 @@
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Anti-Travamento</h3><p>Evita fechamento inesperado</p></div><div class="toggle"></div></div>
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Forçar Anti-Queda de FPS</h3><p>Mantém o FPS estável</p></div><div class="toggle"></div></div>
                     </div>
-                    <!-- ✅ SENSI -->
+                    <!-- SENSI -->
                     <div id="tab-sensi" class="tab-content">
                         <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Baseada no estilo do famoso</p></div></div>
 
@@ -202,7 +202,6 @@
                         <div id="step-opcoes" class="hidden" style="margin-top:15px;">
                             <div class="step-title">3️⃣ Opções</div>
 
-                            <!-- ANDROID: só taxa de quadros -->
                             <div id="opcoes-android" class="hidden">
                                 <div class="list-title">Taxa de quadros</div>
                                 <div class="grid-list">
@@ -214,7 +213,6 @@
                                 </p>
                             </div>
 
-                            <!-- IPHONE: só taxa de quadros -->
                             <div id="opcoes-iphone" class="hidden">
                                 <div class="list-title">Taxa de quadros</div>
                                 <div class="grid-list">
@@ -226,7 +224,6 @@
                                 </p>
                             </div>
 
-                            <!-- EMULADOR: só informativo -->
                             <div id="opcoes-emulador" class="hidden">
                                 <p style="font-size:11px;color:var(--text-muted);">
                                     💡 Sensi X/Y, DPI do mouse e DPI do emulador serão gerados automaticamente.
@@ -371,9 +368,10 @@
         let famosoSelecionado = null;
         let plataformaSelecionada = null;
         let modeloSelecionado = null;
-        let taxaEscolhida = 'com'; // só isso o usuário escolhe
+        let taxaEscolhida = 'com';
         let sensiGerada = null;
 
+        // --- PASSO 0: FAMOSO ---
         function selecionarFamoso(item) {
             const grid = item.parentElement;
             grid.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
@@ -382,11 +380,10 @@
             logSensi(`Famoso: <b>${famosoSelecionado}</b>`);
         }
 
+        // --- PASSO 1: PLATAFORMA ---
         function setPlataforma(plat, el) {
             plataformaSelecionada = plat;
-            const grids = document.querySelectorAll('#tab-sensi .grid-list');
-            // o 2º grid-list é o da plataforma
-            grids[1].querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
+            el.parentElement.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             el.classList.add('active');
 
             modeloSelecionado = null;
@@ -411,6 +408,7 @@
             }
         }
 
+        // --- PASSO 2: MODELO ---
         const modelos = {
             android: ['Samsung S23', 'Samsung S22', 'Samsung A54', 'Xiaomi Redmi Note 12', 'Xiaomi Poco X5', 'Motorola Edge 40', 'Realme 11 Pro', 'Asus ROG Phone 7', 'OnePlus 11', 'Google Pixel 7'],
             iphone: ['iPhone 15', 'iPhone 14', 'iPhone 13', 'iPhone 12', 'iPhone 11', 'iPhone SE', 'iPhone XR', 'iPhone XS', 'iPhone 8'],
@@ -465,17 +463,18 @@
                 info.textContent = '⚠️ Selecione um famoso primeiro.';
                 return;
             }
-            const estilo = estilosFamosos[famoscoSelecionado] || { estilo: 'equilibrado', desc: 'Equilibrado' };
+            const estilo = estilosFamosos[famosoSelecionado] || { estilo: 'equilibrado', desc: 'Equilibrado' };
             info.textContent = `🎮 Estilo de ${famosoSelecionado}: ${estilo.estilo} — ${estilo.desc}`;
         }
 
+        // --- PASSO 3: TAXA ---
         function setFps(v, el) {
             taxaEscolhida = v;
             el.parentElement.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             el.classList.add('active');
         }
 
-        // --- GERAR SENSI (GERAL/PV/2X/4X juntos + DPI aleatório) ---
+        // --- PASSO 4: GERAR SENSI ---
         function gerarSensi(nivel, el) {
             if (!famosoSelecionado) { alert('Selecione um famoso primeiro!'); return; }
             if (!modeloSelecionado) { alert('Digite o modelo do aparelho/emulador primeiro!'); return; }
@@ -483,7 +482,7 @@
             el.parentElement.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             el.classList.add('active');
 
-            const estilo = estilosFamosos[famoscoSelecionado] || { estilo: 'equilibrado' };
+            const estilo = estilosFamosos[famosoSelecionado] || { estilo: 'equilibrado' };
 
             let faixaMin, faixaMax;
             if (nivel === 'baixa') { faixaMin = 30; faixaMax = 100; }
@@ -502,38 +501,28 @@
                 return Math.round(v);
             };
 
-            // Gera os 4 modos juntos
             const geral = gerarValor();
             const pv = gerarValor();
             const x2 = gerarValor();
             const x4 = gerarValor();
 
-            // Eixo X e Y (invertidos) a partir da média
             const media = Math.round((geral + pv + x2 + x4) / 4);
             const x = media;
             const y = Math.max(faixaMin, Math.min(faixaMax, media + Math.round((Math.random() - 0.5) * 10)));
 
-            // DPI aleatório
-            const dpiAleatorio = (Math.floor(Math.random() * 20) + 1) * 25; // 25 a 500
-            // Resolução aleatória
+            let dpiAleatorio = (Math.floor(Math.random() * 20) + 1) * 25;
             const resOpcoes = ['HD', 'FHD', 'QHD', '4K'];
             let resolucao = resOpcoes[Math.floor(Math.random() * resOpcoes.length)];
-            // Botão de atirar aleatório 15–64
             const btnFire = Math.floor(Math.random() * 50) + 15;
             const btnFireIOS = Math.floor(Math.random() * 50) + 15;
-            // Ciclos aleatório 1–10
             let ciclos = Math.floor(Math.random() * 10) + 1;
-            // Emulador DPI
             const emulMouse = (Math.floor(Math.random() * 30) + 4) * 50;
             const emulEmu = (Math.floor(Math.random() * 20) + 4) * 25;
 
-            // Regras automáticas
             if (plataformaSelecionada === 'android' && nivel === 'baixa') {
                 resolucao = '4K';
-                // DPI mais alto
-                // (já é aleatório, mas garantimos alto)
                 if (dpiAleatorio < 400) dpiAleatorio = 540;
-                logSensi('⚡ Android + sensi baixa → resolução 4K e DPI alto');
+                logSensi('⚡ Android + sensi baixa → 4K + DPI alto');
             }
             if (plataformaSelecionada === 'iphone') {
                 ciclos = 10;
@@ -559,7 +548,7 @@
             };
 
             mostrarResultado(sensiGerada);
-            logSensi(`Sensi gerada: G=${geral} PV=${pv} 2x=${x2} 4x=${x4} (${nivel})`);
+            logSensi(`Sensi gerada: G=${geral} PV=${pv} 2x=${x2} 4x=${x4}`);
         }
 
         function mostrarResultado(s) {
@@ -607,7 +596,7 @@
             if (!sensiGerada) { alert('Gere uma sensi primeiro!'); return; }
 
             const payload = { ...sensiGerada };
-            logSensi(`Enviando sensi de <b>${payload.famoso}</b> (${payload.nivel})...`);
+            logSensi(`Enviando sensi de <b>${payload.famoso}</b>...`);
 
             try {
                 const response = await fetch('http://127.0.0.1:5050/api/sensi', {
@@ -617,11 +606,11 @@
                 });
                 const res = await response.json();
                 if (res.status === 'ok') {
-                    logSensi(`<span style="color:var(--success)">✔ Sensi aplicada no jogo!</span>`);
+                    logSensi(`<span style="color:var(--success)">✔ Sensi aplicada!</span>`);
                     alert(`✅ Sensi aplicada!\n\nFamoso: ${payload.famoso}\nNível: ${payload.nivel}\nGeral: ${payload.geral}\nPV: ${payload.pv}\n2x: ${payload.x2}\n4x: ${payload.x4}`);
                 } else { throw new Error(res.msg); }
             } catch (e) {
-                logSensi(`<span style="color:#F40009">✖ Backend offline — sensi NÃO aplicada</span>`);
+                logSensi(`<span style="color:#F40009">✖ Backend offline</span>`);
                 alert(`⚠️ Backend não respondeu!\n\nFamoso: ${payload.famoso}\nNível: ${payload.nivel}\nGeral: ${payload.geral}\nPV: ${payload.pv}\n2x: ${payload.x2}\n4x: ${payload.x4}\n\nSem backend em 127.0.0.1:5050 a sensi não chega ao jogo.`);
             }
         }
