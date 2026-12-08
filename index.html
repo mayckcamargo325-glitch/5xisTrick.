@@ -370,22 +370,22 @@
         let taxaEscolhida = 'com';
         let sensiGerada = null;
 
-        // --- ✅ LISTAS DE RESOLUÇÕES AMPLIADAS ---
+        // --- ✅ RESOLUÇÕES REAIS DE CELULAR (proporções 16:9, 18:9, 19.5:9, 20:9, 21:9) ---
+        // ❌ REMOVIDAS: 4K/8K de PC, ultrawide de monitor, 7680x4320, 5120x1440, 4096x2160, etc.
         const resolucoesBaixas = [
-            '1024x600', '1024x768', '1152x648', '1280x720', '1280x800',
-            '1366x768', '1440x810', '1440x900', '1600x720', '1600x900',
-            '1680x1050', '1800x810', '1920x1080', '2048x1080', '2160x1080'
+            '720x1280', '720x1440', '720x1560', '720x1600',
+            '1080x1920', '1080x2160', '1080x2280', '1080x2340', '1080x2400',
+            '1440x720', '1440x1080', '1560x720', '1600x720'
         ];
         const resolucoesMedias = [
-            '1920x1080', '2160x1080', '2340x1080', '2400x1080', '2400x1170',
-            '2480x1116', '2560x1080', '2560x1440', '2560x1600', '2700x1220',
-            '2880x1280', '3000x1440', '3040x1440', '3200x1440', '1440x2560'
+            '1080x1920', '1080x2160', '1080x2340', '1080x2400', '1080x2460',
+            '1200x2000', '1220x2712', '1242x2208', '1284x2778', '1440x2560',
+            '1440x2960', '1440x3040', '1440x3120', '1440x3200'
         ];
         const resolucoesAltas = [
-            '2560x1440', '2960x1440', '3040x1440', '3120x1440', '3200x1440',
-            '3440x1440', '3840x1600', '3840x2160', '4096x2160', '5120x1440',
-            '5120x2160', '6016x2160', '7680x4320', '1440x3200', '1440x3120',
-            '2160x3840', '2880x1800', '1800x2880', '1920x1200', '1080x2400'
+            '1440x3040', '1440x3120', '1440x3200', '1440x3216',
+            '1600x2560', '1644x3840', '1800x2880', '2048x2732',
+            '2160x3840', '2208x2760', '2400x3200', '2532x2780', '2560x3120'
         ];
 
         // --- PASSO 0: FAMOSO ---
@@ -561,13 +561,16 @@
                 resolucao = perfil.real && perfil.real.resolucao ? perfil.real.resolucao : resolucoesMedias[Math.floor(Math.random() * resolucoesMedias.length)];
             } else {
                 if (nivel === 'baixa') {
-                    dpiAleatorio = 540 + Math.floor(Math.random() * 120); // 540–660
+                    // DPI alto (540–660) e resolução ALTA
+                    dpiAleatorio = 540 + Math.floor(Math.random() * 120);
                     resolucao = resolucoesAltas[Math.floor(Math.random() * resolucoesAltas.length)];
                 } else if (nivel === 'media') {
-                    dpiAleatorio = 400 + Math.floor(Math.random() * 120); // 400–520
+                    // DPI médio (400–520) e resolução MÉDIA
+                    dpiAleatorio = 400 + Math.floor(Math.random() * 120);
                     resolucao = resolucoesMedias[Math.floor(Math.random() * resolucoesMedias.length)];
                 } else {
-                    dpiAleatorio = 240 + Math.floor(Math.random() * 120); // 240–360
+                    // DPI baixo (240–360) e resolução BAIXA
+                    dpiAleatorio = 240 + Math.floor(Math.random() * 120);
                     resolucao = resolucoesBaixas[Math.floor(Math.random() * resolucoesBaixas.length)];
                 }
             }
