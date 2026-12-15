@@ -1,0 +1,46 @@
+#pragma once
+#include <cstdint>
+#include <string>
+#include <vector>
+
+struct MemHandle; // PIMPL
+
+class Injector {
+public:
+    Injector();
+    ~Injector();
+
+    bool attach(const std::string& process_name); // "com.dts.freefireth"
+    bool isAttached() const;
+
+    // Memória
+    uintptr_t base() const;
+    bool readRaw(uintptr_t addr, void* buf, size_t len);
+    bool writeRaw(uintptr_t addr, const void* buf, size_t len);
+
+    template<typename T>
+    T read(uintptr_t addr, T def = T{}) {
+        T v = def;
+        readRaw(addr, &v, sizeof(T));
+        return v;
+    }
+    template<typename T>
+    bool write(uintptr_t addr, T v) {
+        return writeRaw(addr, &v, sizeof(T));
+    }
+
+    // Helpers IL2CPP
+    std::string readString(uintptr_t strObj);
+    uintptr_t readPtr(uintptr_t addr);
+    bool readMatrix(uintptr_t camNative, float out[16]);
+
+    // Cadeia principal
+    uintptr_t getGameFacade();
+    uintptr_t getMatchGame();
+    uintptr_t getLocalPlayer();
+    std::vector<uintptr_t> getEntityList();
+    uintptr_t getDropObjectsDict();
+
+private:
+    MemHandle* m_h{};
+};
