@@ -31,6 +31,9 @@
         header { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; background-color:var(--bg-header); border-bottom:1px solid var(--border-color); }
         .logo { font-size:20px; font-weight:800; display:flex; align-items:center; gap:8px; }
         .logo-icon { color:var(--primary); font-size:24px; }
+        .status-dot { width:10px; height:10px; border-radius:50%; background:#555; display:inline-block; margin-left:8px; }
+        .status-dot.on { background:var(--success); box-shadow:0 0 8px var(--success); }
+        .status-dot.off { background:#F40009; box-shadow:0 0 8px #F40009; }
         .panel-layout { display:flex; height:calc(100vh - 70px); }
         .sidebar { width:75px; background-color:var(--bg-header); border-right:1px solid var(--border-color); display:flex; flex-direction:column; align-items:center; padding-top:15px; padding-bottom:15px; gap:10px; overflow-y:auto; }
         .side-btn { width:50px; height:50px; border-radius:14px; background-color:var(--bg-card); border:1px solid var(--border-color); display:flex; justify-content:center; align-items:center; font-size:22px; cursor:pointer; color:var(--text-muted); transition:.2s; flex-shrink:0; }
@@ -111,7 +114,10 @@
         <!-- APP -->
         <div id="main-screen" class="screen">
             <header>
-                <div class="logo"><div class="logo-icon">🚶</div> Lucroffz Optimizer</div>
+                <div class="logo">
+                    <div class="logo-icon">🚶</div> Lucroffz Optimizer
+                    <span class="status-dot" id="status-dot" title="Backend C++"></span>
+                </div>
                 <button onclick="logout()" style="background:transparent;border:1px solid var(--border-color);color:var(--text-muted);padding:8px 12px;border-radius:8px;font-size:12px;cursor:pointer;">Sair</button>
             </header>
             <div class="panel-layout">
@@ -286,7 +292,53 @@
     </div>
 
     <script>
-        // --- SENHA ---
+        // ============================================================
+        // API BASE — Backend C++ (libhv)
+        // ============================================================
+        const API_BASE = 'http://127.0.0.1:5050';
+
+        async function apiPost(path, body) {
+            try {
+                const r = await fetch(API_BASE + path, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body || {})
+                });
+                return await r.json();
+            } catch (e) {
+                return { status: 'err', msg: 'backend offline' };
+            }
+        }
+
+        async function apiGet(path) {
+            try {
+                const r = await fetch(API_BASE + path);
+                return await r.json();
+            } catch (e) {
+                return { status: 'err', msg: 'backend offline' };
+            }
+        }
+
+        // ---------- STATUS DOT ----------
+        async function atualizarStatusBackend() {
+            const dot = document.getElementById('status-dot');
+            if (!dot) return;
+            const r = await apiGet('/api/status');
+            if (r && r.status === 'ok') {
+                dot.className = 'status-dot ' + (r.attached ? 'on' : 'off');
+                dot.title = r.attached
+                    ? `C++ conectado • base=0x${(r.base||0).toString(16)} • ${r.jogo||'—'}`
+                    : 'C++ conectado (não injetado)';
+            } else {
+                dot.className = 'status-dot off';
+                dot.title = 'Backend offline';
+            }
+        }
+        setInterval(atualizarStatusBackend, 3000);
+
+        // ============================================================
+        // SENHA / LOGIN
+        // ============================================================
         const SENHA_CORRETA = "Lucro7";
         window.addEventListener('DOMContentLoaded', () => {
             localStorage.removeItem('lucroffz_logado');
@@ -300,6 +352,7 @@
                 sessionStorage.setItem('lucroffz_logado', 'true');
                 document.getElementById('login-screen').classList.remove('active');
                 document.getElementById('main-screen').classList.add('active');
+                atualizarStatusBackend();
             } else {
                 document.getElementById('login-error').style.display = 'block';
                 setTimeout(() => document.getElementById('login-error').style.display = 'none', 3000);
@@ -307,7 +360,9 @@
         }
         function logout() { sessionStorage.clear(); localStorage.clear(); location.reload(); }
 
-        // --- NAVEGAÇÃO ---
+        // ============================================================
+        // NAVEGAÇÃO
+        // ============================================================
         function mudarAba(btn, tabId) {
             document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
@@ -325,7 +380,9 @@
             card.classList.add('active');
         }
 
-        // --- BASE DE CONHECIMENTO DOS FAMOSOS ---
+        // ============================================================
+        // BASE DE CONHECIMENTO DOS FAMOSOS
+        // ============================================================
         const baseFamosos = {
             'Dini FF': { estilo: 'agressivo', desc: 'Rushador, joga na cara' },
             'Steike': { estilo: 'agressivo', desc: 'Agressivo, entra de cabeça' },
@@ -370,8 +427,7 @@
         let taxaEscolhida = 'com';
         let sensiGerada = null;
 
-        // --- ✅ RESOLUÇÕES REAIS DE CELULAR (proporções 16:9, 18:9, 19.5:9, 20:9, 21:9) ---
-        // ❌ REMOVIDAS: 4K/8K de PC, ultrawide de monitor, 7680x4320, 5120x1440, 4096x2160, etc.
+        // Resoluções reais de celular
         const resolucoesBaixas = [
             '720x1280', '720x1440', '720x1560', '720x1600',
             '1080x1920', '1080x2160', '1080x2280', '1080x2340', '1080x2400',
@@ -388,7 +444,9 @@
             '2160x3840', '2208x2760', '2400x3200', '2532x2780', '2560x3120'
         ];
 
-        // --- PASSO 0: FAMOSO ---
+        // ============================================================
+        // SENSI — PASSO A PASSO
+        // ============================================================
         function selecionarFamoso(item) {
             const grid = item.parentElement;
             grid.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
@@ -397,7 +455,6 @@
             logSensi(`Famoso: <b>${famosoSelecionado}</b>`);
         }
 
-        // --- PASSO 1: PLATAFORMA ---
         function setPlataforma(plat, el) {
             plataformaSelecionada = plat;
             el.parentElement.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
@@ -425,7 +482,6 @@
             }
         }
 
-        // --- PASSO 2: MODELO ---
         const modelos = {
             android: ['Samsung S23', 'Samsung S22', 'Samsung A54', 'Xiaomi Redmi Note 12', 'Xiaomi Poco X5', 'Motorola Edge 40', 'Realme 11 Pro', 'Asus ROG Phone 7', 'OnePlus 11', 'Google Pixel 7'],
             iphone: ['iPhone 15', 'iPhone 14', 'iPhone 13', 'iPhone 12', 'iPhone 11', 'iPhone SE', 'iPhone XR', 'iPhone XS', 'iPhone 8'],
@@ -486,14 +542,12 @@
             info.textContent = texto;
         }
 
-        // --- PASSO 3: TAXA ---
         function setFps(v, el) {
             taxaEscolhida = v;
             el.parentElement.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             el.classList.add('active');
         }
 
-        // --- PASSO 4: GERAR SENSI ---
         function gerarSensi(nivel, el) {
             if (!famosoSelecionado) { alert('Selecione um famoso primeiro!'); return; }
             if (!modeloSelecionado) { alert('Digite o modelo do aparelho/emulador primeiro!'); return; }
@@ -533,7 +587,6 @@
                 x4 = gerarValor();
             }
 
-            // ✅ X e Y SÓ NO EMULADOR
             let x = null;
             let y = null;
             if (plataformaSelecionada === 'emulador') {
@@ -547,7 +600,6 @@
                 }
             }
 
-            // ✅ DPI e resolução conforme o nível
             let dpiAleatorio, resolucao;
 
             if (plataformaSelecionada === 'emulador') {
@@ -561,15 +613,12 @@
                 resolucao = perfil.real && perfil.real.resolucao ? perfil.real.resolucao : resolucoesMedias[Math.floor(Math.random() * resolucoesMedias.length)];
             } else {
                 if (nivel === 'baixa') {
-                    // DPI alto (540–660) e resolução ALTA
                     dpiAleatorio = 540 + Math.floor(Math.random() * 120);
                     resolucao = resolucoesAltas[Math.floor(Math.random() * resolucoesAltas.length)];
                 } else if (nivel === 'media') {
-                    // DPI médio (400–520) e resolução MÉDIA
                     dpiAleatorio = 400 + Math.floor(Math.random() * 120);
                     resolucao = resolucoesMedias[Math.floor(Math.random() * resolucoesMedias.length)];
                 } else {
-                    // DPI baixo (240–360) e resolução BAIXA
                     dpiAleatorio = 240 + Math.floor(Math.random() * 120);
                     resolucao = resolucoesBaixas[Math.floor(Math.random() * resolucoesBaixas.length)];
                 }
@@ -661,20 +710,13 @@
             const payload = { ...sensiGerada };
             logSensi(`Enviando sensi de <b>${payload.famoso}</b>...`);
 
-            try {
-                const response = await fetch('http://127.0.0.1:5050/api/sensi', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const res = await response.json();
-                if (res.status === 'ok') {
-                    logSensi(`<span style="color:var(--success)">✔ Sensi aplicada!</span>`);
-                    alert(`✅ Sensi aplicada!\n\nFamoso: ${payload.famoso}\nNível: ${payload.nivel}\nGeral: ${payload.geral}\nPV: ${payload.pv}\n2x: ${payload.x2}\n4x: ${payload.x4}`);
-                } else { throw new Error(res.msg); }
-            } catch (e) {
+            const res = await apiPost('/api/sensi', payload);
+            if (res && res.status === 'ok') {
+                logSensi(`<span style="color:var(--success)">✔ Sensi aplicada no C++!</span>`);
+                alert(`✅ Sensi aplicada!\n\nFamoso: ${payload.famoso}\nNível: ${payload.nivel}\nGeral: ${payload.geral}\nPV: ${payload.pv}\n2x: ${payload.x2}\n4x: ${payload.x4}`);
+            } else {
                 logSensi(`<span style="color:#F40009">✖ Backend offline</span>`);
-                alert(`⚠️ Backend não respondeu!\n\nFamoso: ${payload.famoso}\nNível: ${payload.nivel}\nGeral: ${payload.geral}\nPV: ${payload.pv}\n2x: ${payload.x2}\n4x: ${payload.x4}\n\nSem backend em 127.0.0.1:5050 a sensi não chega ao jogo.`);
+                alert(`⚠️ Backend C++ não respondeu!\n\nFamoso: ${payload.famoso}\nNível: ${payload.nivel}\nGeral: ${payload.geral}\nPV: ${payload.pv}\n2x: ${payload.x2}\n4x: ${payload.x4}\n\nInicie o servidor em 127.0.0.1:5050 para aplicar no jogo.`);
             }
         }
 
@@ -685,7 +727,9 @@
             box.scrollTop = box.scrollHeight;
         }
 
-        // --- BONECO ---
+        // ============================================================
+        // BONECO
+        // ============================================================
         function selecionarBoneco(card, nivel) {
             const parent = card.parentElement;
             parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('active'));
@@ -696,42 +740,56 @@
             if(nivel === 2) boneco.classList.add('anim-lento-2');
             if(nivel === 3) boneco.classList.add('anim-lento-3');
             if(nivel === 4) boneco.classList.add('anim-normal');
+            // envia ao C++
+            apiPost('/api/boneco', { nivel });
         }
-        window.onload = () => { document.getElementById('boneco-visual').classList.add('anim-lento-1'); };
+        window.addEventListener('DOMContentLoaded', () => {
+            const b = document.getElementById('boneco-visual');
+            if (b) b.classList.add('anim-lento-1');
+        });
 
-        // --- DPI ---
+        // ============================================================
+        // DPI
+        // ============================================================
         let dpiValores = { mouse: 800, emulador: 400 };
         function atualizarDpi(tipo, valor) {
             dpiValores[tipo] = parseInt(valor);
             document.getElementById(`dpi-${tipo}-value`).textContent = valor;
         }
-        function aplicarDpi() {
-            alert(`DPI Aplicado!\n\n🖱️ Mouse: ${dpiValores.mouse}\n💻 Emulador: ${dpiValores.emulador}`);
+        async function aplicarDpi() {
+            const res = await apiPost('/api/dpi', {
+                mouse: dpiValores.mouse,
+                emulador: dpiValores.emulador
+            });
+            if (res && res.status === 'ok') {
+                alert(`DPI Aplicado!\n\n🖱️ Mouse: ${dpiValores.mouse}\n💻 Emulador: ${dpiValores.emulador}`);
+            } else {
+                alert(`⚠️ Backend offline. DPI não enviado.\n\n🖱️ Mouse: ${dpiValores.mouse}\n💻 Emulador: ${dpiValores.emulador}`);
+            }
         }
 
-        // --- INJEÇÃO ---
+        // ============================================================
+        // INJEÇÃO
+        // ============================================================
         async function injetar(jogo) {
             const consoleBox = document.getElementById('console');
             consoleBox.innerHTML = '';
             const time = new Date().toLocaleTimeString('pt-BR');
-            consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag">[SISTEMA]</span> Conectando ao Servidor...</div>`;
+            consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag">[SISTEMA]</span> Conectando ao Servidor C++...</div>`;
             consoleBox.scrollTop = consoleBox.scrollHeight;
-            try {
-                const response = await fetch('http://127.0.0.1:5050/api/injetar', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ jogo: jogo })
-                });
-                const res = await response.json();
-                if(res.status === "ok") {
-                    consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag" style="color: var(--success)">[SUCESSO]</span> Injeção concluída!</div>`;
-                    consoleBox.scrollTop = consoleBox.scrollHeight;
+
+            const res = await apiPost('/api/injetar', { jogo });
+            if (res && res.status === 'ok') {
+                const baseHex = '0x' + (res.base || 0).toString(16);
+                consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag" style="color:var(--success)">[SUCESSO]</span> Injeção concluída! Base: ${baseHex}</div>`;
+                consoleBox.scrollTop = consoleBox.scrollHeight;
+                setTimeout(() => {
                     let pkg = jogo === 'Free Fire' ? 'com.dts.freefireth' : 'com.dts.freefiremax';
                     let url = `intent://#Intent;package=${pkg};scheme=freefire;S.browser_fallback_url=https://play.google.com/store/apps/details?id=${pkg};end`;
                     window.location.href = url;
-                } else { throw new Error(res.msg); }
-            } catch (e) {
-                consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag" style="color: #F40009">[ERRO]</span> Servidor offline. Modo local ativado.</div>`;
+                }, 1200);
+            } else {
+                consoleBox.innerHTML += `<div class="console-line"><span class="time">[${time}]</span> <span class="tag" style="color:#F40009">[ERRO]</span> ${(res && res.msg) || 'Servidor offline'}. Modo local ativado.</div>`;
                 consoleBox.scrollTop = consoleBox.scrollHeight;
                 setTimeout(() => {
                     let pkg = jogo === 'Free Fire' ? 'com.dts.freefireth' : 'com.dts.freefiremax';
@@ -740,6 +798,86 @@
                 }, 1500);
             }
         }
+
+        // ============================================================
+        // MIRA / OTIMIZAR / ARMAS — sincronização com o C++
+        // ============================================================
+
+        // Mapeia título do card -> chave JSON esperada pelo backend
+        const MIRA_KEYS = {
+            'Precision': 'precision',
+            'Aumentar Precisão': 'aumentarPrecisao',
+            'Reduzir Input Lag': 'reduzirInputLag',
+            '0 Delay Touch': 'delayZero',
+            'Grudar na Cabeça': 'grudarCabeca',
+            'Recuo Zerado': 'recuoZero',
+            'Efeito Ímã no Alvo': 'efeitoIma',
+            'Mira Centralizada': 'miraCentral',
+            'Mira Descola Pé': 'miraDescolaPe'
+        };
+
+        const OTIMIZAR_KEYS = {
+            'Resfriar CPU': 'resfriarCpu',
+            'Resfriar GPU': 'resfriarGpu',
+            'Aumentar Desempenho': 'aumentarDesempenho',
+            'Anti-Travamento': 'antiTravamento',
+            'Forçar Anti-Queda de FPS': 'antiQuedaFps'
+        };
+
+        const ARMAS_KEYS = {
+            'UMP': 'ump',
+            'XM8': 'xm8',
+            'Desert': 'desert',
+            'Mini Uzi': 'miniUzi'
+        };
+
+        function coletarPayload(tabId, mapKeys, extra) {
+            const payload = {};
+            for (const k in mapKeys) payload[mapKeys[k]] = false;
+            document.querySelectorAll(`#${tabId} .option-card`).forEach(card => {
+                const h3 = card.querySelector('h3');
+                if (!h3) return;
+                const key = mapKeys[h3.textContent.trim()];
+                if (key) payload[key] = card.classList.contains('active');
+            });
+            if (extra) Object.assign(payload, extra);
+            return payload;
+        }
+
+        function coletarAlvoMira() {
+            const ativo = document.querySelector('#tab-mira .option-card.active .radio-btn');
+            if (!ativo) return 'cabeca';
+            const nome = ativo.closest('.option-card').querySelector('h3').textContent.trim().toLowerCase();
+            if (nome.includes('pesco')) return 'pescoco';
+            if (nome.includes('aleat')) return 'aleatorio';
+            return 'cabeca';
+        }
+
+        // Intercepta toggleCard para sincronizar com o C++
+        const _toggleCardOriginal = toggleCard;
+        toggleCard = function(card) {
+            _toggleCardOriginal(card);
+            const tab = card.closest('.tab-content').id;
+            if (tab === 'tab-mira') {
+                const p = coletarPayload('tab-mira', MIRA_KEYS, { alvo: coletarAlvoMira() });
+                apiPost('/api/mira', p);
+            } else if (tab === 'tab-otimizar') {
+                apiPost('/api/otimizar', coletarPayload('tab-otimizar', OTIMIZAR_KEYS));
+            } else if (tab === 'tab-armas') {
+                apiPost('/api/armas', coletarPayload('tab-armas', ARMAS_KEYS));
+            }
+        };
+
+        // Intercepta selecionarUnico (alvo da mira) para sincronizar
+        const _selecionarUnicoOriginal = selecionarUnico;
+        selecionarUnico = function(card) {
+            _selecionarUnicoOriginal(card);
+            const tab = card.closest('.tab-content').id;
+            if (tab === 'tab-mira') {
+                const p = coletarPayload('tab-mira', MIRA_KEYS, { alvo: coletarAlvoMira() });
+                apiPost('/api/mira', p);
+            }
+        };
     </script>
 </body>
 </html>
