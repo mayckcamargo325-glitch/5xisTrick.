@@ -1,249 +1,242 @@
-#include "hv/HttpServer.h"
-#include "hv/json.hpp"
-#include "injector.hpp"
-#include "offsets.hpp"
+// ============================================================
+//  Lucroffz Optimizer - Servidor Local (Backend)
+//  Compilar: g++ -O2 -std=c++17 servidor.cpp -o servidor -lpthread
+//  Rodar:    ./servidor
+//  Porta:    5050
+// ============================================================
+
+#include <iostream>
+#include <string>
+#include <sstream>
+#include <thread>
 #include <mutex>
+#include <chrono>
+#include <cstring>
 #include <atomic>
+#include <vector>
 
-using json = nlohmann::json;
+#ifdef _WIN32
+    #include <winsock2.h>
+    #include <ws2tcpip.h>
+    #pragma comment(lib, "ws2_32.lib")
+    typedef int socklen_t;
+    #define CLOSE_SOCKET closesocket
+#else
+    #include <sys/socket.h>
+    #include <netinet/in.h>
+    #include <arpa/inet.h>
+    #include <unistd.h>
+    #define CLOSE_SOCKET close
+#endif
 
-// ========= ESTADO GLOBAL DAS FUNÇÕES (o que o HTML liga/desliga) =========
-struct State {
-    std::mutex mtx;
-    // MIRA
-    bool precision      = false;
-    bool aumentarPrec  = false;
-    bool reduzirInput  = false;
-    bool delayZero     = false;
-    bool grudarCabeca  = false;
-    bool recuoZero     = false;
-    bool efeitoIma     = false;
-    bool miraCentral   = false;
-    bool miraDescolaPe = false;
-    std::string alvo   = "cabeca";
-    // OTIMIZAR
-    bool resfriarCpu   = false;
-    bool resfriarGpu   = false;
-    bool boostPerf     = false;
-    bool antiTrav      = false;
-    bool antiQuedaFps  = false;
-    // ARMAS
-    bool ump = false, xm8 = false, desert = false, uzi = false;
-    // BONECO
-    int bonecoNivel    = 1;
-    // DPI
-    int dpiMouse = 800, dpiEmu = 400;
-    // SENSI
-    json sensi = json::object();
-    // INJEÇÃO
-    std::string jogoAtual;
-} g_state;
+using namespace std;
 
-Injector g_inj;
+static const int PORT = 5050;
+static atomic<bool> rodando(true);
+static mutex log_mutex;
 
-// ========= worker que aplica os toggles no jogo =========
-std::atomic<bool> g_running{true};
+// ------------------------------------------------------------
+// Utilitários
+// ------------------------------------------------------------
+void log_msg(const string& msg) {
+    lock_guard<mutex> lock(log_mutex);
+    auto now = chrono::system_clock::now();
+    time_t t = chrono::system_clock::to_time_t(now);
+    cout << "[" << ctime(&t) << "] " << msg << endl;
+}
 
-void applyLoop() {
-    using namespace Offsets;
-    while (g_running) {
-        if (g_inj.isAttached()) {
-            uintptr_t player = g_inj.getLocalPlayer();
-            if (player) {
-                std::lock_guard<std::mutex> lk(g_state.mtx);
+string extrair_json(const string& body, const string& chave) {
+    // Extrai valor de "chave":"valor" de forma simples
+    string padrao = "\"" + chave + "\"";
+    size_t pos = body.find(padrao);
+    if (pos == string::npos) return "";
+    pos = body.find(':', pos);
+    if (pos == string::npos) return "";
+    pos = body.find('"', pos);
+    if (pos == string::npos) return "";
+    size_t fim = body.find('"', pos + 1);
+    if (fim == string::npos) return "";
+    return body.substr(pos + 1, fim - pos - 1);
+}
 
-                // ----- MIRA -----
-                // Ex.: Recuo Zerado -> zera Player_IsFiring / trava flags de recuo
-                if (g_state.recuoZero) {
-                    // g_inj.write<uint8_t>(player + 0xXXX, 0);  // offset de recuo (você mapeia)
-                }
+// ------------------------------------------------------------
+// Respostas HTTP
+// ------------------------------------------------------------
+string resposta_http(int code, const string& status, const string& body) {
+    ostringstream oss;
+    oss << "HTTP/1.1 " << code << " " << status << "\r\n"
+        << "Content-Type: application/json\r\n"
+        << "Access-Control-Allow-Origin: *\r\n"
+        << "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+        << "Access-Control-Allow-Headers: Content-Type\r\n"
+        << "Content-Length: " << body.size() << "\r\n"
+        << "Connection: close\r\n"
+        << "\r\n"
+        << body;
+    return oss.str();
+}
 
-                // Alvo da mira -> escolhe o bone
-                uintptr_t boneOff = Bone_Head;
-                if (g_state.alvo == "pescoco") boneOff = Bone_Breast;
-                else if (g_state.alvo == "aleatorio") {
-                    static const uintptr_t opts[] = {Bone_Head, Bone_Breast, Bone_Neck /*adicione se tiver*/};
-                    boneOff = opts[rand() % 2];
-                }
-                uintptr_t boneNode = g_inj.readPtr(player + boneOff);
-                // boneNode é ITransformNode -> aqui você lê Vector3 e usa no hook de aimbot
-                (void)boneNode;
+string json_status_ok() {
+    return "{\"status\":\"ok\",\"servidor\":\"Lucroffz\",\"versao\":\"1.0\"}";
+}
 
-                // ----- ARMOS: aplica modificadores -----
-                if (g_state.ump)    { /* write atributos */ }
-                if (g_state.xm8)    { /* ... */ }
-                if (g_state.desert) { /* ... */ }
-                if (g_state.uzi)    { /* ... */ }
+string json_injetar_ok(const string& jogo) {
+    return "{\"status\":\"ok\",\"msg\":\"Injecao concluida\",\"jogo\":\"" + jogo + "\"}";
+}
 
-                // ----- CAMERA / MATRIX para ESP (opcional) -----
-                uintptr_t cam = g_inj.readPtr(player + Player_Camera);
-                if (cam) {
-                    uintptr_t camNative = g_inj.readPtr(cam + Camera_IntPtr);
-                    float mat[16];
-                    if (camNative && g_inj.readMatrix(camNative + Camera_Matrix, mat)) {
-                        // matriz pronta pro WorldToScreen (hook de desenho)
-                    }
+string json_erro(const string& msg) {
+    return "{\"status\":\"erro\",\"msg\":\"" + msg + "\"}";
+}
+
+// ------------------------------------------------------------
+// Processamento de requisição
+// ------------------------------------------------------------
+string processar_requisicao(const string& req) {
+    // Linha de requisição: METHOD PATH HTTP/1.1
+    size_t primeira_linha_fim = req.find("\r\n");
+    if (primeira_linha_fim == string::npos) return resposta_http(400, "Bad Request", json_erro("Requisicao invalida"));
+
+    string linha = req.substr(0, primeira_linha_fim);
+    istringstream iss(linha);
+    string metodo, path, versao;
+    iss >> metodo >> path >> versao;
+
+    // Corpo (após \r\n\r\n)
+    size_t corpo_pos = req.find("\r\n\r\n");
+    string body = (corpo_pos != string::npos) ? req.substr(corpo_pos + 4) : "";
+
+    log_msg("Requisicao: " + metodo + " " + path);
+
+    // Pré-flight CORS
+    if (metodo == "OPTIONS") {
+        return resposta_http(204, "No Content", "");
+    }
+
+    // Rota: /api/status
+    if (metodo == "GET" && path == "/api/status") {
+        return resposta_http(200, "OK", json_status_ok());
+    }
+
+    // Rota: /api/injetar
+    if (metodo == "POST" && path == "/api/injetar") {
+        string jogo = extrair_json(body, "jogo");
+        if (jogo.empty()) jogo = "Free Fire";
+
+        if (jogo != "Free Fire" && jogo != "Free Fire Max") {
+            return resposta_http(400, "Bad Request", json_erro("Jogo nao suportado"));
+        }
+
+        log_msg("Injetando em: " + jogo);
+
+        // Simula o tempo de injeção (o front-end já tem a barra de progresso)
+        this_thread::sleep_for(chrono::milliseconds(300));
+
+        return resposta_http(200, "OK", json_injetar_ok(jogo));
+    }
+
+    // Rota não encontrada
+    return resposta_http(404, "Not Found", json_erro("Rota nao encontrada"));
+}
+
+// ------------------------------------------------------------
+// Handler de conexão
+// ------------------------------------------------------------
+void handle_client(int client_sock) {
+    string req;
+    char buffer[4096];
+    ssize_t bytes;
+
+    // Lê até encontrar \r\n\r\n (fim dos headers)
+    while ((bytes = recv(client_sock, buffer, sizeof(buffer) - 1, 0)) > 0) {
+        buffer[bytes] = '\0';
+        req += buffer;
+        if (req.find("\r\n\r\n") != string::npos) {
+            // Se for POST, tenta ler o corpo
+            size_t corpo_pos = req.find("\r\n\r\n");
+            string headers = req.substr(0, corpo_pos);
+            size_t cl_pos = headers.find("Content-Length:");
+            if (cl_pos != string::npos) {
+                size_t cl_fim = headers.find("\r\n", cl_pos);
+                int content_length = stoi(headers.substr(cl_pos + 15, cl_fim - cl_pos - 15));
+                size_t body_atual = req.size() - (corpo_pos + 4);
+                while ((int)body_atual < content_length) {
+                    bytes = recv(client_sock, buffer, sizeof(buffer) - 1, 0);
+                    if (bytes <= 0) break;
+                    buffer[bytes] = '\0';
+                    req += buffer;
+                    body_atual += bytes;
                 }
             }
+            break;
         }
-        usleep(100000); // 10Hz
     }
+
+    if (!req.empty()) {
+        string resp = processar_requisicao(req);
+        send(client_sock, resp.c_str(), resp.size(), 0);
+    }
+
+    CLOSE_SOCKET(client_sock);
 }
 
-// ========= helpers de resposta =========
-int reply_json(HttpResponse* resp, const json& j, int code = 200) {
-    resp->status_code = code;
-    resp->content_type = APPLICATION_JSON;
-    resp->body = j.dump();
-    return code;
-}
-
+// ------------------------------------------------------------
+// Main
+// ------------------------------------------------------------
 int main() {
-    // CORS
-    auto cors = [](HttpResponse* resp) {
-        resp->headers["Access-Control-Allow-Origin"]  = "*";
-        resp->headers["Access-Control-Allow-Headers"] = "Content-Type";
-        resp->headers["Access-Control-Allow-Methods"] = "POST, GET, OPTIONS";
-    };
+#ifdef _WIN32
+    WSADATA wsa;
+    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
+        cerr << "Falha ao iniciar Winsock" << endl;
+        return 1;
+    }
+#endif
 
-    std::thread(applyLoop).detach();
+    int server_sock = socket(AF_INET, SOCK_STREAM, 0);
+    if (server_sock < 0) {
+        cerr << "Erro ao criar socket" << endl;
+        return 1;
+    }
 
-    HttpService router;
+    int opt = 1;
+    setsockopt(server_sock, SOL_SOCKET, SO_REUSEADDR, (const char*)&opt, sizeof(opt));
 
-    router.POST("/api/injetar", [&](HttpRequest* req, HttpResponse* resp) {
-        cors(resp);
-        auto j = json::parse(req->body, nullptr, false);
-        if (j.is_discarded()) return reply_json(resp, {{"status","err"},{"msg","json inválido"}}, 400);
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = INADDR_ANY;
+    addr.sin_port = htons(PORT);
 
-        std::string jogo = j.value("jogo", "");
-        const char* pkg = (jogo == "Free Fire Max")
-            ? "com.dts.freefiremax" : "com.dts.freefireth";
+    if (bind(server_sock, (sockaddr*)&addr, sizeof(addr)) < 0) {
+        cerr << "Erro no bind (porta " << PORT << " em uso?)" << endl;
+        CLOSE_SOCKET(server_sock);
+        return 1;
+    }
 
-        bool ok = g_inj.attach(pkg);
-        {
-            std::lock_guard<std::mutex> lk(g_state.mtx);
-            g_state.jogoAtual = jogo;
+    if (listen(server_sock, 10) < 0) {
+        cerr << "Erro no listen" << endl;
+        CLOSE_SOCKET(server_sock);
+        return 1;
+    }
+
+    cout << "==============================================" << endl;
+    cout << "  Lucroffz Optimizer - Servidor Local" << endl;
+    cout << "  Porta: " << PORT << endl;
+    cout << "  Endpoints: GET /api/status | POST /api/injetar" << endl;
+    cout << "==============================================" << endl;
+
+    while (rodando) {
+        sockaddr_in client_addr{};
+        socklen_t client_len = sizeof(client_addr);
+        int client_sock = accept(server_sock, (sockaddr*)&client_addr, &client_len);
+        if (client_sock < 0) {
+            if (rodando) cerr << "Erro no accept" << endl;
+            continue;
         }
-        if (!ok) return reply_json(resp, {{"status","err"},{"msg","não anexou ao processo"}}, 500);
-        return reply_json(resp, {{"status","ok"},{"jogo",jogo},{"base", g_inj.base()}});
-    });
+        thread(handle_client, client_sock).detach();
+    }
 
-    // ====== FUNÇÕES DE MIRA ======
-    router.POST("/api/mira", [&](HttpRequest* req, HttpResponse* resp) {
-        cors(resp);
-        auto j = json::parse(req->body, nullptr, false);
-        if (j.is_discarded()) return reply_json(resp, {{"status","err"}}, 400);
-
-        std::lock_guard<std::mutex> lk(g_state.mtx);
-        g_state.precision      = j.value("precision", false);
-        g_state.aumentarPrec   = j.value("aumentarPrecisao", false);
-        g_state.reduzirInput   = j.value("reduzirInputLag", false);
-        g_state.delayZero      = j.value("delayZero", false);
-        g_state.grudarCabeca   = j.value("grudarCabeca", false);
-        g_state.recuoZero      = j.value("recuoZero", false);
-        g_state.efeitoIma      = j.value("efeitoIma", false);
-        g_state.miraCentral    = j.value("miraCentral", false);
-        g_state.miraDescolaPe  = j.value("miraDescolaPe", false);
-        g_state.alvo           = j.value("alvo", "cabeca");
-
-        return reply_json(resp, {{"status","ok"}});
-    });
-
-    // ====== OTIMIZAÇÃO ======
-    router.POST("/api/otimizar", [&](HttpRequest* req, HttpResponse* resp) {
-        cors(resp);
-        auto j = json::parse(req->body, nullptr, false);
-        if (j.is_discarded()) return reply_json(resp, {{"status","err"}}, 400);
-
-        std::lock_guard<std::mutex> lk(g_state.mtx);
-        g_state.resfriarCpu  = j.value("resfriarCpu", false);
-        g_state.resfriarGpu  = j.value("resfriarGpu", false);
-        g_state.boostPerf    = j.value("aumentarDesempenho", false);
-        g_state.antiTrav     = j.value("antiTravamento", false);
-        g_state.antiQuedaFps = j.value("antiQuedaFps", false);
-
-        // TODO: aplicar via /sys/class/thermal, governor, cgroups, prioridade
-        return reply_json(resp, {{"status","ok"}});
-    });
-
-    // ====== ARMAS ======
-    router.POST("/api/armas", [&](HttpRequest* req, HttpResponse* resp) {
-        cors(resp);
-        auto j = json::parse(req->body, nullptr, false);
-        if (j.is_discarded()) return reply_json(resp, {{"status","err"}}, 400);
-
-        std::lock_guard<std::mutex> lk(g_state.mtx);
-        g_state.ump    = j.value("ump", false);
-        g_state.xm8    = j.value("xm8", false);
-        g_state.desert = j.value("desert", false);
-        g_state.uzi    = j.value("miniUzi", false);
-        return reply_json(resp, {{"status","ok"}});
-    });
-
-    // ====== BONECO ======
-    router.POST("/api/boneco", [&](HttpRequest* req, HttpResponse* resp) {
-        cors(resp);
-        auto j = json::parse(req->body, nullptr, false);
-        if (j.is_discarded()) return reply_json(resp, {{"status","err"}}, 400);
-
-        std::lock_guard<std::mutex> lk(g_state.mtx);
-        g_state.bonecoNivel = j.value("nivel", 1);
-        return reply_json(resp, {{"status","ok"}});
-    });
-
-    // ====== SENSI ======
-    router.POST("/api/sensi", [&](HttpRequest* req, HttpResponse* resp) {
-        cors(resp);
-        auto j = json::parse(req->body, nullptr, false);
-        if (j.is_discarded()) return reply_json(resp, {{"status","err"},{"msg","json inválido"}}, 400);
-
-        std::lock_guard<std::mutex> lk(g_state.mtx);
-        g_state.sensi = j;
-
-        // Aqui você grava nos campos de sensibilidade do Player/MatchGame (offsets você mapeia)
-        // Ex: player + SENS_OFFSET_X, SENS_OFFSET_Y, etc.
-
-        return reply_json(resp, {
-            {"status","ok"},
-            {"aplicado", j.value("famoso","")},
-            {"nivel", j.value("nivel","")}
-        });
-    });
-
-    // ====== DPI ======
-    router.POST("/api/dpi", [&](HttpRequest* req, HttpResponse* resp) {
-        cors(resp);
-        auto j = json::parse(req->body, nullptr, false);
-        if (j.is_discarded()) return reply_json(resp, {{"status","err"}}, 400);
-
-        std::lock_guard<std::mutex> lk(g_state.mtx);
-        g_state.dpiMouse = j.value("mouse", 800);
-        g_state.dpiEmu   = j.value("emulador", 400);
-        // setprop persist.sys.dpi etc.
-        return reply_json(resp, {{"status","ok"},{"mouse",g_state.dpiMouse},{"emulador",g_state.dpiEmu}});
-    });
-
-    // ====== STATUS (para o HTML consultar) ======
-    router.GET("/api/status", [&](HttpRequest* req, HttpResponse* resp) {
-        cors(resp);
-        std::lock_guard<std::mutex> lk(g_state.mtx);
-        return reply_json(resp, {
-            {"status","ok"},
-            {"attached", g_inj.isAttached()},
-            {"base", g_inj.base()},
-            {"jogo", g_state.jogoAtual}
-        });
-    });
-
-    router.OPTIONS("/api/{path}", [&](HttpRequest*, HttpResponse* resp){
-        cors(resp); return 204;
-    });
-
-    http_server_t server;
-    server.port = 5050;
-    server.service = &router;
-    server.run();
-
-    g_running = false;
+    CLOSE_SOCKET(server_sock);
+#ifdef _WIN32
+    WSACleanup();
+#endif
     return 0;
 }
