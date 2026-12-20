@@ -84,7 +84,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 .success-title{font-size:18px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px}
 .success-msg{font-size:12px;color:var(--text-muted)}
 
-/* Animação XRC (rosa) e ZIMO (roxo): sobe letra por letra e cai uma por uma */
+/* Animação XRC (rosa) e ZIMO (roxo) */
 .fx-overlay{position:fixed;inset:0;pointer-events:none;z-index:9998;display:none;flex-direction:column;justify-content:center;align-items:center;background:rgba(5,5,8,.55);backdrop-filter:blur(3px)}
 .fx-overlay.show{display:flex}
 .fx-letters{display:flex;gap:10px;font-size:64px;font-weight:900;letter-spacing:4px}
@@ -164,32 +164,32 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 </div>
 <div class="list-title">Escolha o Famoso</div>
 <div class="grid-list">
-<div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="450" onclick="selecionarGrid(this)">Two9</div>
-<div class="grid-item" data-x="0.23" data-y="0.14" data-dpi="480" onclick="selecionarGrid(this)">Dini FF</div>
-<div class="grid-item" data-x="0.25" data-y="0.15" data-dpi="510" onclick="selecionarGrid(this)">Steike</div>
-<div class="grid-item" data-x="0.19" data-y="0.08" data-dpi="540" onclick="selecionarGrid(this)">Suesa</div>
-<div class="grid-item" data-x="0.28" data-y="0.18" data-dpi="570" onclick="selecionarGrid(this)">Dantes</div>
-<div class="grid-item" data-x="0.18" data-y="0.09" data-dpi="600" onclick="selecionarGrid(this)">Novak</div>
-<div class="grid-item" data-x="0.30" data-y="0.20" data-dpi="630" onclick="selecionarGrid(this)">Ketchup</div>
-<div class="grid-item" data-x="0.17" data-y="0.07" data-dpi="660" onclick="selecionarGrid(this)">Wl</div>
-<div class="grid-item" data-x="0.15" data-y="0.06" data-dpi="690" onclick="selecionarGrid(this)">Surf</div>
-<div class="grid-item" data-x="0.14" data-y="0.06" data-dpi="720" onclick="selecionarGrid(this)">Zangadoffx</div>
-<div class="grid-item" data-x="0.24" data-y="0.13" data-dpi="750" onclick="selecionarGrid(this)">Zangado7xis</div>
-<div class="grid-item" data-x="0.26" data-y="0.16" data-dpi="780" onclick="selecionarGrid(this)">Ninja Top</div>
-<div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="810" onclick="selecionarGrid(this)">Carro Chefe</div>
-<div class="grid-item" data-x="0.29" data-y="0.19" data-dpi="840" onclick="selecionarGrid(this)">Zullu771</div>
-<div class="grid-item" data-x="0.27" data-y="0.17" data-dpi="870" onclick="selecionarGrid(this)">Fantasma Ip</div>
-<div class="grid-item" data-x="0.16" data-y="0.07" data-dpi="900" onclick="selecionarGrid(this)">Phzin7</div>
-<div class="grid-item" data-x="0.13" data-y="0.05" data-dpi="950" onclick="selecionarGrid(this)">Fzn Fps</div>
-<div class="grid-item" data-x="0.12" data-y="0.05" data-dpi="1000" onclick="selecionarGrid(this)">Ruok</div>
-<div class="grid-item" data-x="0.31" data-y="0.21" data-dpi="1050" onclick="selecionarGrid(this)">Bak</div>
-<div class="grid-item" data-x="0.25" data-y="0.14" data-dpi="1100" onclick="selecionarGrid(this)">MandelaRov</div>
-<div class="grid-item" data-x="0.20" data-y="0.11" data-dpi="1150" onclick="selecionarGrid(this)">RyanD</div>
-<div class="grid-item" data-x="0.32" data-y="0.22" data-dpi="1200" onclick="selecionarGrid(this)">PecinhaRlq</div>
-<div class="grid-item" data-x="0.26" data-y="0.15" data-dpi="1300" onclick="selecionarGrid(this)">Diamondffz</div>
-<div class="grid-item" data-x="0.18" data-y="0.09" data-dpi="1400" onclick="selecionarGrid(this)">DiamondRlq</div>
-<div class="grid-item" data-x="0.15" data-y="0.06" data-dpi="1500" onclick="selecionarGrid(this)">Melhor Android</div>
-<div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="1600" onclick="selecionarGrid(this)">DiegoVidaRasa_______</div>
+<div class="grid-item" data-nome="Two9" data-x="0.21" data-y="0.10" data-dpi="450" onclick="selecionarGrid(this)">Two9</div>
+<div class="grid-item" data-nome="Dini FF" data-x="0.23" data-y="0.14" data-dpi="480" onclick="selecionarGrid(this)">Dini FF</div>
+<div class="grid-item" data-nome="Steike" data-x="0.25" data-y="0.15" data-dpi="510" onclick="selecionarGrid(this)">Steike</div>
+<div class="grid-item" data-nome="Suesa" data-x="0.19" data-y="0.08" data-dpi="540" onclick="selecionarGrid(this)">Suesa</div>
+<div class="grid-item" data-nome="Dantes" data-x="0.28" data-y="0.18" data-dpi="570" onclick="selecionarGrid(this)">Dantes</div>
+<div class="grid-item" data-nome="Novak" data-x="0.18" data-y="0.09" data-dpi="600" onclick="selecionarGrid(this)">Novak</div>
+<div class="grid-item" data-nome="Ketchup" data-x="0.30" data-y="0.20" data-dpi="630" onclick="selecionarGrid(this)">Ketchup</div>
+<div class="grid-item" data-nome="Wl" data-x="0.17" data-y="0.07" data-dpi="660" onclick="selecionarGrid(this)">Wl</div>
+<div class="grid-item" data-nome="Surf" data-x="0.15" data-y="0.06" data-dpi="690" onclick="selecionarGrid(this)">Surf</div>
+<div class="grid-item" data-nome="Zangadoffx" data-x="0.14" data-y="0.06" data-dpi="720" onclick="selecionarGrid(this)">Zangadoffx</div>
+<div class="grid-item" data-nome="Zangado7xis" data-x="0.24" data-y="0.13" data-dpi="750" onclick="selecionarGrid(this)">Zangado7xis</div>
+<div class="grid-item" data-nome="Ninja Top" data-x="0.26" data-y="0.16" data-dpi="780" onclick="selecionarGrid(this)">Ninja Top</div>
+<div class="grid-item" data-nome="Carro Chefe" data-x="0.22" data-y="0.12" data-dpi="810" onclick="selecionarGrid(this)">Carro Chefe</div>
+<div class="grid-item" data-nome="Zullu771" data-x="0.29" data-y="0.19" data-dpi="840" onclick="selecionarGrid(this)">Zullu771</div>
+<div class="grid-item" data-nome="Fantasma Ip" data-x="0.27" data-y="0.17" data-dpi="870" onclick="selecionarGrid(this)">Fantasma Ip</div>
+<div class="grid-item" data-nome="Phzin7" data-x="0.16" data-y="0.07" data-dpi="900" onclick="selecionarGrid(this)">Phzin7</div>
+<div class="grid-item" data-nome="Fzn Fps" data-x="0.13" data-y="0.05" data-dpi="950" onclick="selecionarGrid(this)">Fzn Fps</div>
+<div class="grid-item" data-nome="Ruok" data-x="0.12" data-y="0.05" data-dpi="1000" onclick="selecionarGrid(this)">Ruok</div>
+<div class="grid-item" data-nome="Bak" data-x="0.31" data-y="0.21" data-dpi="1050" onclick="selecionarGrid(this)">Bak</div>
+<div class="grid-item" data-nome="MandelaRov" data-x="0.25" data-y="0.14" data-dpi="1100" onclick="selecionarGrid(this)">MandelaRov</div>
+<div class="grid-item" data-nome="RyanD" data-x="0.20" data-y="0.11" data-dpi="1150" onclick="selecionarGrid(this)">RyanD</div>
+<div class="grid-item" data-nome="PecinhaRlq" data-x="0.32" data-y="0.22" data-dpi="1200" onclick="selecionarGrid(this)">PecinhaRlq</div>
+<div class="grid-item" data-nome="Diamondffz" data-x="0.26" data-y="0.15" data-dpi="1300" onclick="selecionarGrid(this)">Diamondffz</div>
+<div class="grid-item" data-nome="DiamondRlq" data-x="0.18" data-y="0.09" data-dpi="1400" onclick="selecionarGrid(this)">DiamondRlq</div>
+<div class="grid-item" data-nome="Melhor Android" data-x="0.15" data-y="0.06" data-dpi="1500" onclick="selecionarGrid(this)">Melhor Android</div>
+<div class="grid-item" data-nome="DiegoVidaRasa_______" data-x="0.21" data-y="0.10" data-dpi="1600" onclick="selecionarGrid(this)">DiegoVidaRasa_______</div>
 </div>
 <button class="btn-action" onclick="aplicarSensi()">Aplicar Sensibilidade</button>
 </div>
@@ -225,10 +225,6 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 </div>
 <div class="console-box roubadão" id="console">
 <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag scan">Intent FF ativo. Pronto para ativar...</span></div>
-</div>
-<div style="margin-top:10px;display:flex;gap:8px">
-<button class="btn-action" style="background:linear-gradient(90deg,#ff4fd8,#ff9ceb)" onclick="animacaoFX('XRC')">⚡ ANIMAÇÃO XRC</button>
-<button class="btn-action" style="background:linear-gradient(90deg,#9b2bff,#c56bff)" onclick="animacaoFX('ZIMO')">⚡ ANIMAÇÃO ZIMO</button>
 </div>
 </div>
 
@@ -330,16 +326,50 @@ function resetProgress(){
 document.getElementById('progress-wrap').classList.remove('show');
 document.getElementById('progress-fill').style.width='0%';
 }
+
+function animacaoFX(tipo){
+const overlay=document.getElementById('fx-overlay');
+const container=document.getElementById('fx-letters');
+overlay.classList.remove('fx-xrc','fx-zimo');
+overlay.classList.add(tipo==='XRC'?'fx-xrc':'fx-zimo');
+container.innerHTML='';
+const texto=tipo==='XRC'?'XRC':'ZIMO';
+texto.split('').forEach(l=>{
+const sp=document.createElement('span');
+sp.className='fx-letter';
+sp.textContent=l;
+container.appendChild(sp);
+});
+overlay.classList.add('show');
+const spans=container.querySelectorAll('.fx-letter');
+spans.forEach((sp,i)=>setTimeout(()=>sp.classList.add('up'),i*350));
+const tempoQueda=(spans.length*350)+700;
+spans.forEach((sp,i)=>setTimeout(()=>{
+sp.classList.remove('up');
+sp.classList.add('down');
+},tempoQueda+(i*300)));
+setTimeout(()=>{
+overlay.classList.remove('show');
+container.innerHTML='';
+},tempoQueda+(spans.length*300)+500);
+}
+
 function aplicarSensi(){
 const ativo=document.querySelector('#tab-sensi .grid-item.active');
 if(!ativo){alert('Escolha um famoso primeiro!');return;}
-const nome=ativo.textContent;
+const nome=ativo.dataset.nome||ativo.textContent;
 const x=ativo.dataset.x;
 const y=ativo.dataset.y;
 const dpi=ativo.dataset.dpi;
 localStorage.setItem('lucroffz_sensi',JSON.stringify({nome:nome,x:x,y:y,dpi:dpi}));
+if(nome==='Dini FF'){
+animacaoFX('XRC');
+}else if(nome==='MandelaRov'){
+animacaoFX('ZIMO');
+}
 alert('Sensibilidade de '+nome+' salva!\nX: '+x+'\nY: '+y+'\nDPI: '+dpi);
 }
+
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 async function injetar(jogo){
 if(injetando)return;
@@ -381,36 +411,6 @@ injetando=false;
 resetProgress();
 log('Intent enviado. Aguardando o jogo abrir...','OK','ok');
 },3200);
-}
-
-/* Animação XRC (rosa) e ZIMO (roxo): sobe uma letra por vez e cai uma por vez */
-function animacaoFX(nome){
-const overlay=document.getElementById('fx-overlay');
-const container=document.getElementById('fx-letters');
-overlay.classList.remove('fx-xrc','fx-zimo');
-overlay.classList.add(nome==='XRC'?'fx-xrc':'fx-zimo');
-container.innerHTML='';
-const texto=nome==='XRC'?'XRC':'ZIMO';
-const letras=texto.split('');
-letras.forEach((l)=>{
-const span=document.createElement('span');
-span.className='fx-letter';
-span.textContent=l;
-container.appendChild(span);
-});
-overlay.classList.add('show');
-const spans=container.querySelectorAll('.fx-letter');
-// Sobe uma letra de cada vez
-spans.forEach((sp,i)=>{
-setTimeout(()=>{sp.classList.add('up');},i*350);
-});
-// Depois de todas subirem, caem uma por uma
-const tempoQueda=(spans.length*350)+700;
-spans.forEach((sp,i)=>{
-setTimeout(()=>{sp.classList.remove('up');sp.classList.add('down');},tempoQueda+(i*300));
-});
-// Fecha o overlay
-setTimeout(()=>{overlay.classList.remove('show');container.innerHTML='';},tempoQueda+(spans.length*300)+500);
 }
 </script>
 </body>
