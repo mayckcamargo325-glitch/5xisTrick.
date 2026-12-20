@@ -183,7 +183,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 <div class="grid-item" data-nome="Fzn Fps" data-x="0.13" data-y="0.05" data-dpi="950" onclick="selecionarGrid(this)">Fzn Fps</div>
 <div class="grid-item" data-nome="Ruok" data-x="0.12" data-y="0.05" data-dpi="1000" onclick="selecionarGrid(this)">Ruok</div>
 <div class="grid-item" data-nome="Bak" data-x="0.31" data-y="0.21" data-dpi="1050" onclick="selecionarGrid(this)">Bak</div>
-<div class="grid-item" data-nome="MandelaRov" data-x="0.25" data-y="0.14" data-dpi="1100" onclick="selecionarGrid(this)">MandelaRov</div>
+<div class="grid-item" data-nome="MandelaFov" data-x="0.25" data-y="0.14" data-dpi="1100" onclick="selecionarGrid(this)">MandelaFov</div>
 <div class="grid-item" data-nome="RyanD" data-x="0.20" data-y="0.11" data-dpi="1150" onclick="selecionarGrid(this)">RyanD</div>
 <div class="grid-item" data-nome="PecinhaRlq" data-x="0.32" data-y="0.22" data-dpi="1200" onclick="selecionarGrid(this)">PecinhaRlq</div>
 <div class="grid-item" data-nome="Diamondffz" data-x="0.26" data-y="0.15" data-dpi="1300" onclick="selecionarGrid(this)">Diamondffz</div>
@@ -364,7 +364,7 @@ const dpi=ativo.dataset.dpi;
 localStorage.setItem('lucroffz_sensi',JSON.stringify({nome:nome,x:x,y:y,dpi:dpi}));
 if(nome==='Dini FF'){
 animacaoFX('XRC');
-}else if(nome==='MandelaRov'){
+}else if(nome==='MandelaFov'){
 animacaoFX('ZIMO');
 }
 alert('Sensibilidade de '+nome+' salva!\nX: '+x+'\nY: '+y+'\nDPI: '+dpi);
