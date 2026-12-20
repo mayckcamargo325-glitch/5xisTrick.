@@ -6,6 +6,11 @@
     <title>Lucroffz Optimizer - Shizuku</title>
     <meta name="theme-color" content="#0F0F0F">
     <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjQwIiBmaWxsPSIjMGEwYTBjIi8+PGNpcmNsZSBjeD0iOTYiIGN5PSI5NiIgcj0iNjAiIGZpbGw9IiNiNDMyZmYiLz48dGV4dCB4PSI5NiIgeT0iMTE4IiBmb250LXNpemU9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj7wn5q2PC90ZXh0Pjwvc3ZnPg==">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lucroffz">
     <style>
         :root { --primary:#b432ff; --bg-main:#0a0a0c; --bg-card:#121216; --bg-header:#121216; --text-main:#FFFFFF; --text-muted:#7a7a85; --border-color:#2a2a35; --success:#30D158; --danger:#F40009; --warn:#FFD60A; }
         * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
@@ -72,6 +77,11 @@
         .option-card.active .radio-btn::after { content:''; width:10px; height:10px; background:var(--primary); border-radius:50%; }
         ::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-thumb { background:var(--border-color); border-radius:4px; }
 
+        /* Sensi fixa do famoso */
+        .sensi-preview { background:#0d0d12; border:1px solid var(--border-color); border-radius:10px; padding:12px 14px; margin-bottom:14px; font-family:monospace; font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between; gap:8px; }
+        .sensi-preview span { color:var(--primary); font-weight:bold; }
+        .sensi-preview div { background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:8px 10px; flex:1; text-align:center; }
+
         /* Shizuku / Injeção */
         .shizuku-box { background:rgba(0,229,255,.06); border:1px solid rgba(0,229,255,.35); border-radius:12px; padding:12px; margin-bottom:12px; }
         .shizuku-box h3 { font-size:12px; color:#00e5ff; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
@@ -84,6 +94,7 @@
         .shizuku-badge.err .dot { background:var(--danger); box-shadow:0 0 8px var(--danger); }
         @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
 
+        .inject-wrap { position:relative; margin-top:10px; }
         .inject-btn { position:relative; overflow:hidden; background:linear-gradient(90deg,#8A2BE2,var(--primary),#ff3df0); background-size:200% 100%; animation:gradientShift 3s ease infinite; box-shadow:0 0 20px rgba(180,50,255,.45); letter-spacing:1px; }
         .inject-btn::before { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); animation:scan 2.2s linear infinite; }
         .inject-btn.loading { pointer-events:none; filter:saturate(1.5) brightness(1.1); animation:glitch .15s infinite,gradientShift 1.2s ease infinite; }
@@ -159,6 +170,7 @@
                         <div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Pescoço</h3></div><div class="radio-btn"></div></div>
                         <div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Aleatório</h3></div><div class="radio-btn"></div></div>
                     </div>
+
                     <!-- OTIMIZAR -->
                     <div id="tab-otimizar" class="tab-content">
                         <div class="header-title"><div class="header-icon">💎</div><div class="header-text"><h2>Otimização</h2><p>Desempenho do celular</p></div></div>
@@ -168,31 +180,59 @@
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Anti-Travamento</h3><p>Evita fechamento inesperado</p></div><div class="toggle"></div></div>
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Forçar Anti-Queda de FPS</h3><p>Mantém o FPS estável</p></div><div class="toggle"></div></div>
                     </div>
+
                     <!-- SENSI -->
                     <div id="tab-sensi" class="tab-content">
-                        <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade de Famosos</p></div></div>
-                        <div class="grid-list">
-                            <div class="grid-item" onclick="selecionarGrid(this)">Dini FF</div><div class="grid-item" onclick="selecionarGrid(this)">Steike</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Suesa</div><div class="grid-item" onclick="selecionarGrid(this)">Two9</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Dantes</div><div class="grid-item" onclick="selecionarGrid(this)">Novak</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Ketchup</div><div class="grid-item" onclick="selecionarGrid(this)">Wl</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Surf</div><div class="grid-item" onclick="selecionarGrid(this)">Zangadoffx</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Zangado7xis</div><div class="grid-item" onclick="selecionarGrid(this)">Ninja Top</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Carro Chefe</div><div class="grid-item" onclick="selecionarGrid(this)">Zullu771</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">FantasmaIp</div><div class="grid-item" onclick="selecionarGrid(this)">Phzin7</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Fzn Fps</div><div class="grid-item" onclick="selecionarGrid(this)">Ruok</div>
-                            <div class="grid-item" onclick="selecionarGrid(this)">Bak</div>
+                        <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade exata de Famosos</p></div></div>
+
+                        <div class="sensi-preview" id="sensi-preview">
+                            <div>X<br><span id="preview-x">--</span></div>
+                            <div>Y<br><span id="preview-y">--</span></div>
+                            <div>DPI<br><span id="preview-dpi">--</span></div>
                         </div>
+
+                        <div class="list-title">Escolha o Famoso</div>
+                        <div class="grid-list">
+                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="400" onclick="selecionarGrid(this)">Two9</div>
+                            <div class="grid-item" data-x="0.20" data-y="0.12" data-dpi="410" onclick="selecionarGrid(this)">Dini FF</div>
+                            <div class="grid-item" data-x="0.22" data-y="0.11" data-dpi="420" onclick="selecionarGrid(this)">Steike</div>
+                            <div class="grid-item" data-x="0.19" data-y="0.09" data-dpi="430" onclick="selecionarGrid(this)">Suesa</div>
+                            <div class="grid-item" data-x="0.20" data-y="0.10" data-dpi="405" onclick="selecionarGrid(this)">Dantes</div>
+                            <div class="grid-item" data-x="0.18" data-y="0.08" data-dpi="415" onclick="selecionarGrid(this)">Novak</div>
+                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="425" onclick="selecionarGrid(this)">Ketchup</div>
+                            <div class="grid-item" data-x="0.19" data-y="0.10" data-dpi="435" onclick="selecionarGrid(this)">Wl</div>
+                            <div class="grid-item" data-x="0.17" data-y="0.09" data-dpi="450" onclick="selecionarGrid(this)">Surf</div>
+                            <div class="grid-item" data-x="0.16" data-y="0.08" data-dpi="460" onclick="selecionarGrid(this)">Zangadoffx</div>
+                            <div class="grid-item" data-x="0.21" data-y="0.11" data-dpi="420" onclick="selecionarGrid(this)">Zangado7xis</div>
+                            <div class="grid-item" data-x="0.20" data-y="0.10" data-dpi="430" onclick="selecionarGrid(this)">Ninja Top</div>
+                            <div class="grid-item" data-x="0.19" data-y="0.10" data-dpi="410" onclick="selecionarGrid(this)">Carro Chefe</div>
+                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="400" onclick="selecionarGrid(this)">Zullu771</div>
+                            <div class="grid-item" data-x="0.20" data-y="0.11" data-dpi="415" onclick="selecionarGrid(this)">Fantasma Ip</div>
+                            <div class="grid-item" data-x="0.18" data-y="0.09" data-dpi="425" onclick="selecionarGrid(this)">Phzin7</div>
+                            <div class="grid-item" data-x="0.17" data-y="0.08" data-dpi="440" onclick="selecionarGrid(this)">Fzn Fps</div>
+                            <div class="grid-item" data-x="0.16" data-y="0.08" data-dpi="450" onclick="selecionarGrid(this)">Ruok</div>
+                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="420" onclick="selecionarGrid(this)">Bak</div>
+                            <div class="grid-item" data-x="0.20" data-y="0.11" data-dpi="410" onclick="selecionarGrid(this)">MandelaRov</div>
+                            <div class="grid-item" data-x="0.19" data-y="0.09" data-dpi="405" onclick="selecionarGrid(this)">RyanD</div>
+                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="415" onclick="selecionarGrid(this)">PecinhaRlq</div>
+                            <div class="grid-item" data-x="0.21" data-y="0.11" data-dpi="430" onclick="selecionarGrid(this)">Diamondffz</div>
+                            <div class="grid-item" data-x="0.18" data-y="0.10" data-dpi="440" onclick="selecionarGrid(this)">DiamondRlq</div>
+                            <div class="grid-item" data-x="0.17" data-y="0.09" data-dpi="450" onclick="selecionarGrid(this)">Melhor Android</div>
+                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="400" onclick="selecionarGrid(this)">DiegoVidaRasa_______</div>
+                        </div>
+
                         <button class="btn-action" onclick="aplicarSensi()">Aplicar Sensibilidade</button>
                     </div>
+
                     <!-- BONECO -->
                     <div id="tab-boneco" class="tab-content">
                         <div class="header-title"><div class="header-icon">🚶</div><div class="header-text"><h2>Boneco Lento</h2><p>Ajuste de velocidade</p></div></div>
                         <div class="boneco-display"><div class="boneco-anim" id="boneco-visual">🚶</div></div>
                         <div class="option-card active" onclick="selecionarBoneco(this,1)"><div class="option-info"><h3>Atraso Mínimo 1,2s</h3><p>Mira clean</p></div><div class="radio-btn"></div></div>
-                        <div class="option-card" onclick="selecionarBoneco(this,2)"><div class="option-info"><h3>Atraso Médio 1,9s</h3><p>Recomendado para APK</p></div><div class="radio-btn"></div></div>
+                        <div class="option-card" onclick="selecionarBoneco(this,2)"><div class="option-info"><h3>Atraso Médio 1,9s</h3><p>Recomendado para AP</p></div><div class="radio-btn"></div></div>
                         <div class="option-card" onclick="selecionarBoneco(this,3)"><div class="option-info"><h3>Atraso Alto 2,5s</h3><p>Roubadão</p></div><div class="radio-btn"></div></div>
                     </div>
+
                     <!-- ARMAS -->
                     <div id="tab-armas" class="tab-content">
                         <div class="header-title"><div class="header-icon">😮‍💨🖕</div><div class="header-text"><h2>Atributos de Armas</h2><p>Melhorias por arma</p></div></div>
@@ -201,26 +241,22 @@
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Desert</h3><p>+1 Precisão • +1 Velocidade de Movimento</p></div><div class="toggle"></div></div>
                         <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mini Uzi</h3><p>+1 Velocidade de Movimento</p></div><div class="toggle"></div></div>
                     </div>
+
                     <!-- INJETAR SHIZUKU -->
                     <div id="tab-injetar" class="tab-content">
                         <div class="header-title"><div class="header-icon">🇲🇦</div><div class="header-text"><h2>Injetar</h2><p>Modo Shizuku (sem root)</p></div></div>
-
                         <div class="shizuku-box">
                             <h3>⚠️ Shizuku é obrigatório</h3>
                             <p>Sem root, a injeção usa os comandos de shell autorizados pelo Shizuku. Ative a <b>Depuração Sem Fio</b>, abra o app Shizuku e conceda permissão para o Lucroffz.</p>
                         </div>
-
                         <div class="shizuku-badge" id="shizuku-badge"><span class="dot"></span> Shizuku: <span id="shizuku-status">Verificando...</span></div>
-
                         <div class="inject-wrap"><button id="btn-shizuku" class="btn-action inject-btn secondary" onclick="solicitarShizuku()">🔐 CONCEDER PERMISSÃO SHIZUKU</button></div>
                         <div class="inject-wrap"><button id="btn-injetar-ff" class="btn-action inject-btn" onclick="injetar('Free Fire')">⚡ INJETAR FF</button></div>
                         <div class="inject-wrap"><button id="btn-injetar-max" class="btn-action inject-btn secondary" onclick="injetar('Free Fire Max')">🚀 INJETAR FF MAX</button></div>
-
                         <div class="progress-wrap" id="progress-wrap">
                             <div class="progress-label"><span id="progress-stage">Iniciando...</span><span id="progress-percent">0%</span></div>
                             <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
                         </div>
-
                         <div class="console-box roubadão" id="console">
                             <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag scan">Aguardando permissão Shizuku...</span></div>
                         </div>
@@ -264,17 +300,40 @@
             if(btn) btn.classList.add('active');
             document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
-            if(tabId === 'tab-injetar') { verificarShizuku(); }
+            if(tabId === 'tab-injetar') verificarShizuku();
         }
+
         function toggleCard(card) { card.classList.toggle('active'); const t=card.querySelector('.toggle'); if(t) t.classList.toggle('active'); }
         function selecionarUnico(card) { const p=card.parentElement; p.querySelectorAll('.option-card').forEach(c=>c.classList.remove('active')); card.classList.add('active'); }
-        function selecionarGrid(item) { const g=item.parentElement; g.querySelectorAll('.grid-item').forEach(i=>i.classList.remove('active')); item.classList.add('active'); }
+
+        function selecionarGrid(item) {
+            const g = item.parentElement;
+            g.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
+            item.classList.add('active');
+
+            // Pega os valores exatos do famoso selecionado
+            const x = item.dataset.x;
+            const y = item.dataset.y;
+            const dpi = item.dataset.dpi;
+
+            document.getElementById('preview-x').textContent = x;
+            document.getElementById('preview-y').textContent = y;
+            document.getElementById('preview-dpi').textContent = dpi;
+        }
+
         function selecionarBoneco(card, nivel) {
             const p=card.parentElement; p.querySelectorAll('.option-card').forEach(c=>c.classList.remove('active')); card.classList.add('active');
             const b=document.getElementById('boneco-visual'); b.className='boneco-anim';
             if(nivel===1) b.classList.add('anim-lento-1'); if(nivel===2) b.classList.add('anim-lento-2'); if(nivel===3) b.classList.add('anim-lento-3');
         }
-        window.onload = () => { const b=document.getElementById('boneco-visual'); if(b) b.classList.add('anim-lento-1'); verificarShizuku(); };
+
+        window.onload = () => {
+            const b=document.getElementById('boneco-visual'); if(b) b.classList.add('anim-lento-1');
+            verificarShizuku();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(()=>{});
+            }
+        };
 
         let injetando = false;
         function log(msg, tag='SISTEMA', cls='') {
@@ -335,16 +394,32 @@
         }
 
         async function aplicarSensi() {
-            const ativo=document.querySelector('#tab-sensi .grid-item.active');
-            const nome=ativo?ativo.textContent:'Dini FF';
-            log('Aplicando sensi: '+nome, 'SENSI', 'scan');
+            const ativo = document.querySelector('#tab-sensi .grid-item.active');
+            if(!ativo) {
+                alert('Escolha um famoso primeiro!');
+                return;
+            }
+            const nome = ativo.textContent;
+            const x = ativo.dataset.x;
+            const y = ativo.dataset.y;
+            const dpi = ativo.dataset.dpi;
+
+            log(`Aplicando sensi exata [${nome}] X=${x} Y=${y} DPI=${dpi}`, 'SENSI', 'scan');
+
             try {
-                await fetch('http://127.0.0.1:5050/api/shizuku/exec', {
+                const res = await fetch('http://127.0.0.1:5050/api/shizuku/sensi', {
                     method:'POST', headers:{'Content-Type':'application/json'},
-                    body:JSON.stringify({ cmd:`settings put system pointer_speed 7` })
+                    body: JSON.stringify({ nome, x, y, dpi })
                 });
-                log('Sensi aplicada via Shizuku.', 'OK', 'ok');
-            } catch(e) { log('Falha ao aplicar sensi (backend offline).', 'ERR', 'err'); }
+                const j = await res.json();
+                if(j.status==='ok') {
+                    log(`Sensi de ${nome} aplicada: X=${x} Y=${y} DPI=${dpi}`, 'OK', 'ok');
+                } else {
+                    log('Falha: '+(j.msg||'erro'), 'ERRO', 'err');
+                }
+            } catch(e) {
+                log('Backend offline — não foi possível aplicar.', 'WARN', 'warn');
+            }
         }
 
         async function injetar(jogo) {
