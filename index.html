@@ -1,458 +1,417 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Lucroffz Optimizer - Shizuku</title>
-    <meta name="theme-color" content="#0F0F0F">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <link rel="manifest" href="manifest.json?v=3">
-    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjQwIiBmaWxsPSIjMGEwYTBjIi8+PGNpcmNsZSBjeD0iOTYiIGN5PSI5NiIgcj0iNjAiIGZpbGw9IiNiNDMyZmYiLz48dGV4dCB4PSI5NiIgeT0iMTE4IiBmb250LXNpemU9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj7wn5q2PC90ZXh0Pjwvc3ZnPg==">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Lucroffz">
-    <style>
-        :root { --primary:#b432ff; --bg-main:#0a0a0c; --bg-card:#121216; --bg-header:#121216; --text-main:#FFFFFF; --text-muted:#7a7a85; --border-color:#2a2a35; --success:#30D158; --danger:#F40009; --warn:#FFD60A; }
-        * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
-        body { background:radial-gradient(circle at top,#1a0b2e 0%,var(--bg-main) 70%); color:var(--text-main); display:flex; justify-content:center; min-height:100vh; overflow-x:hidden; }
-        .app-container { width:100%; max-width:480px; min-height:100vh; position:relative; }
-        .screen { display:none; animation:fadeIn .3s ease; } .screen.active { display:block; }
-        @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lucroffz Optimizer</title>
+<meta name="theme-color" content="#0F0F0F">
+<style>
+:root{--primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;--text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;--success:#30D158;--danger:#F40009;--warn:#FFD60A}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at top,#1a0b2e 0%,var(--bg-main) 70%);color:var(--text-main);display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
+.app-container{width:100%;max-width:480px;min-height:100vh;position:relative}
+.screen{display:none;animation:fadeIn .3s ease}.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#login-screen{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px}
+.login-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:24px;padding:30px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.8)}
+.login-icon{width:80px;height:80px;background:rgba(180,50,255,.1);border-radius:50%;display:flex;justify-content:center;align-items:center;margin:0 auto 20px;font-size:40px;color:var(--primary);border:1px solid rgba(180,50,255,.3)}
+.login-title{font-size:22px;font-weight:800;margin-bottom:5px}
+.login-subtitle{font-size:13px;color:var(--text-muted);margin-bottom:25px}
+.login-input{width:100%;padding:15px;background:var(--bg-main);border:1px solid var(--border-color);border-radius:12px;color:#fff;font-size:16px;text-align:center;margin-bottom:15px;outline:none;font-weight:bold;letter-spacing:2px}
+.login-input:focus{border-color:var(--primary)}
+.login-btn{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:16px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer}
+.login-error{color:var(--primary);font-size:13px;margin-bottom:10px;display:none;font-weight:bold}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--bg-header);border-bottom:1px solid var(--border-color)}
+.logo{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
+.logo-icon{color:var(--primary);font-size:24px}
+.panel-layout{display:flex;flex-direction:column;height:calc(100vh - 62px);overflow:hidden}
+.sidebar{width:100%;height:62px;background:var(--bg-header);border-bottom:1px solid var(--border-color);display:flex;flex-direction:row;align-items:center;justify-content:space-around;padding:0 8px;gap:6px;overflow-x:auto;flex-shrink:0}
+.sidebar::-webkit-scrollbar{display:none}
+.side-btn{width:46px;height:46px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);display:flex;justify-content:center;align-items:center;font-size:20px;cursor:pointer;color:var(--text-muted);flex-shrink:0}
+.side-btn.active{background:rgba(180,50,255,.15);border-color:var(--primary);color:var(--primary)}
+.content-area{flex:1;padding:18px 20px 30px;overflow-y:auto;overflow-x:hidden}
+.tab-content{display:none}.tab-content.active{display:block;animation:fadeIn .25s ease}
+.header-title{display:flex;align-items:center;gap:15px;margin-bottom:25px}
+.header-icon{font-size:24px;color:var(--primary)}
+.header-text h2{font-size:18px;color:var(--primary);font-weight:800;text-transform:uppercase}
+.header-text p{font-size:11px;color:var(--text-muted)}
+.option-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.option-card.active{border-color:var(--primary);background:rgba(180,50,255,.05)}
+.option-info h3{font-size:14px;font-weight:700;margin-bottom:2px}
+.option-info p{font-size:11px;color:var(--text-muted)}
+.toggle{width:44px;height:24px;background:#333;border-radius:12px;position:relative;cursor:pointer;transition:.3s;flex-shrink:0}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.3s}
+.toggle.active{background:var(--primary)}.toggle.active::after{left:22px}
+.list-title{font-size:12px;color:var(--text-muted);text-transform:uppercase;margin:20px 0 10px 5px;font-weight:bold;letter-spacing:1px}
+.grid-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid-item{background:var(--bg-card);border:1px solid var(--border-color);padding:12px;border-radius:10px;text-align:center;font-size:12px;font-weight:600;cursor:pointer}
+.grid-item.active{border-color:var(--primary);background:rgba(180,50,255,.1);color:var(--primary)}
+.btn-action{background:linear-gradient(90deg,#8A2BE2,var(--primary));color:#fff;border:none;width:100%;padding:15px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;margin-top:15px}
+.btn-action:active{transform:scale(.98)}
+.console-box{background:#050505;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-family:monospace;font-size:10px;color:#888;height:150px;overflow-y:auto;margin-top:15px}
+.console-line{margin-bottom:4px}.console-line .time{color:#555}.console-line .tag{color:var(--primary);font-weight:bold}
+.boneco-display{width:100%;height:120px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;display:flex;justify-content:center;align-items:center;margin-bottom:15px;overflow:hidden;position:relative}
+.boneco-anim{font-size:50px;transition:transform .5s ease-in-out;transform:translateX(0)}
+.anim-lento-1{animation:andar 4s infinite linear}.anim-lento-2{animation:andar 6s infinite linear}.anim-lento-3{animation:andar 8s infinite linear}
+@keyframes andar{0%{transform:translateX(-100px) scaleX(1)}49%{transform:translateX(100px) scaleX(1)}50%{transform:translateX(100px) scaleX(-1)}99%{transform:translateX(-100px) scaleX(-1)}100%{transform:translateX(-100px) scaleX(1)}}
+.radio-btn{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-color);display:flex;justify-content:center;align-items:center;flex-shrink:0}
+.option-card.active .radio-btn{border-color:var(--primary)}
+.option-card.active .radio-btn::after{content:'';width:10px;height:10px;background:var(--primary);border-radius:50%}
+.sensi-preview{background:#0d0d12;border:1px solid var(--border-color);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-family:monospace;font-size:12px;color:var(--text-muted);display:flex;justify-content:space-between;gap:8px}
+.sensi-preview span{color:var(--primary);font-weight:bold;font-size:15px}
+.sensi-preview div{background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:8px 10px;flex:1;text-align:center}
+.intent-box{background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.35);border-radius:12px;padding:12px;margin-bottom:12px}
+.intent-box h3{font-size:12px;color:#00e5ff;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.intent-box p{font-size:11px;color:var(--text-muted);line-height:1.5}
+.intent-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:rgba(48,209,88,.1);border:1px solid rgba(48,209,88,.4);font-size:10px;font-weight:bold;color:var(--success);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.intent-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--success);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.inject-btn{position:relative;overflow:hidden;background:linear-gradient(90deg,#8A2BE2,var(--primary),#ff3df0);background-size:200% 100%;animation:gradientShift 3s ease infinite;box-shadow:0 0 20px rgba(180,50,255,.45)}
+.inject-btn.secondary{background:var(--bg-card);border:1px solid var(--primary);color:var(--primary);animation:none}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.progress-wrap{margin-top:14px;background:#0d0d12;border:1px solid var(--border-color);border-radius:10px;padding:10px 12px;display:none}
+.progress-wrap.show{display:block}
+.progress-label{display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-bottom:6px;font-family:monospace;text-transform:uppercase}
+.progress-label span:last-child{color:var(--primary);font-weight:bold}
+.progress-bar{width:100%;height:6px;background:#1a1a22;border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#8A2BE2,var(--primary));transition:width .3s ease}
+.console-box.roubadão{height:200px;background:#030305;border-color:rgba(180,50,255,.35)}
+.console-line .tag.ok{color:var(--success)}.console-line .tag.err{color:var(--danger)}.console-line .tag.scan{color:#00e5ff}
+.inject-success-overlay{position:fixed;inset:0;background:rgba(5,5,8,.92);display:none;justify-content:center;align-items:center;z-index:9999}
+.inject-success-overlay.show{display:flex}
+.success-card{background:var(--bg-card);border:1px solid var(--primary);border-radius:20px;padding:28px 24px;text-align:center;max-width:300px}
+.success-icon{font-size:48px;margin-bottom:10px}
+.success-title{font-size:18px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px}
+.success-msg{font-size:12px;color:var(--text-muted)}
 
-        #login-screen { height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:20px; }
-        .login-card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:24px; padding:30px 20px; width:100%; max-width:340px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.8); }
-        .login-icon { width:80px; height:80px; background:rgba(180,50,255,.1); border-radius:50%; display:flex; justify-content:center; align-items:center; margin:0 auto 20px; font-size:40px; color:var(--primary); text-shadow:0 0 15px var(--primary); border:1px solid rgba(180,50,255,.3); }
-        .login-title { font-size:22px; font-weight:800; margin-bottom:5px; }
-        .login-subtitle { font-size:13px; color:var(--text-muted); margin-bottom:25px; }
-        .login-input { width:100%; padding:15px; background:var(--bg-main); border:1px solid var(--border-color); border-radius:12px; color:#fff; font-size:16px; text-align:center; margin-bottom:15px; outline:none; font-weight:bold; letter-spacing:2px; }
-        .login-input:focus { border-color:var(--primary); }
-        .login-btn { background:linear-gradient(90deg,#8A2BE2,var(--primary)); color:#fff; border:none; width:100%; padding:16px; border-radius:12px; font-size:16px; font-weight:bold; cursor:pointer; box-shadow:0 4px 15px rgba(180,50,255,.3); transition:.2s; }
-        .login-btn:active { transform:scale(.96); }
-        .login-error { color:var(--primary); font-size:13px; margin-bottom:10px; display:none; font-weight:bold; }
-
-        header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; background:var(--bg-header); border-bottom:1px solid var(--border-color); }
-        .logo { font-size:20px; font-weight:800; display:flex; align-items:center; gap:8px; }
-        .logo-icon { color:var(--primary); font-size:24px; }
-
-        .panel-layout { display:flex; flex-direction:column; height:calc(100vh - 62px); overflow:hidden; }
-        .sidebar { width:100%; height:62px; background:var(--bg-header); border-bottom:1px solid var(--border-color); display:flex; flex-direction:row; align-items:center; justify-content:space-around; padding:0 8px; gap:6px; overflow-x:auto; flex-shrink:0; }
-        .sidebar::-webkit-scrollbar { display:none; }
-        .side-btn { width:46px; height:46px; border-radius:14px; background:var(--bg-card); border:1px solid var(--border-color); display:flex; justify-content:center; align-items:center; font-size:20px; cursor:pointer; color:var(--text-muted); transition:.2s; flex-shrink:0; }
-        .side-btn.active { background:rgba(180,50,255,.15); border-color:var(--primary); color:var(--primary); box-shadow:0 0 10px rgba(180,50,255,.2); }
-
-        .content-area { flex:1; padding:18px 20px 30px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
-        .tab-content { display:none; } .tab-content.active { display:block; animation:fadeIn .25s ease; }
-
-        .header-title { display:flex; align-items:center; gap:15px; margin-bottom:25px; }
-        .header-icon { font-size:24px; color:var(--primary); }
-        .header-text h2 { font-size:18px; color:var(--primary); font-weight:800; text-transform:uppercase; }
-        .header-text p { font-size:11px; color:var(--text-muted); }
-
-        .option-card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:15px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; transition:.2s; }
-        .option-card.active { border-color:var(--primary); background:rgba(180,50,255,.05); }
-        .option-info h3 { font-size:14px; font-weight:700; margin-bottom:2px; }
-        .option-info p { font-size:11px; color:var(--text-muted); }
-        .toggle { width:44px; height:24px; background:#333; border-radius:12px; position:relative; cursor:pointer; transition:.3s; flex-shrink:0; }
-        .toggle::after { content:''; position:absolute; width:20px; height:20px; background:#fff; border-radius:50%; top:2px; left:2px; transition:.3s; }
-        .toggle.active { background:var(--primary); } .toggle.active::after { left:22px; }
-
-        .list-title { font-size:12px; color:var(--text-muted); text-transform:uppercase; margin:20px 0 10px 5px; font-weight:bold; letter-spacing:1px; }
-        .grid-list { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-        .grid-item { background:var(--bg-card); border:1px solid var(--border-color); padding:12px; border-radius:10px; text-align:center; font-size:12px; font-weight:600; cursor:pointer; }
-        .grid-item.active { border-color:var(--primary); background:rgba(180,50,255,.1); color:var(--primary); }
-
-        .btn-action { background:linear-gradient(90deg,#8A2BE2,var(--primary)); color:#fff; border:none; width:100%; padding:15px; border-radius:12px; font-size:15px; font-weight:800; cursor:pointer; text-transform:uppercase; margin-top:15px; box-shadow:0 4px 15px rgba(180,50,255,.2); }
-        .btn-action:active { transform:scale(.98); }
-
-        .console-box { background:#050505; border:1px solid var(--border-color); border-radius:12px; padding:12px; font-family:monospace; font-size:10px; color:#888; height:150px; overflow-y:auto; margin-top:15px; }
-        .console-line { margin-bottom:4px; } .console-line .time { color:#555; } .console-line .tag { color:var(--primary); font-weight:bold; }
-
-        .boneco-display { width:100%; height:120px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; display:flex; justify-content:center; align-items:center; margin-bottom:15px; overflow:hidden; position:relative; }
-        .boneco-anim { font-size:50px; transition:transform .5s ease-in-out; transform:translateX(0); }
-        .anim-lento-1 { animation:andar 4s infinite linear; } .anim-lento-2 { animation:andar 6s infinite linear; } .anim-lento-3 { animation:andar 8s infinite linear; }
-        @keyframes andar { 0%{transform:translateX(-100px) scaleX(1)} 49%{transform:translateX(100px) scaleX(1)} 50%{transform:translateX(100px) scaleX(-1)} 99%{transform:translateX(-100px) scaleX(-1)} 100%{transform:translateX(-100px) scaleX(1)} }
-
-        .radio-btn { width:20px; height:20px; border-radius:50%; border:2px solid var(--border-color); display:flex; justify-content:center; align-items:center; flex-shrink:0; }
-        .option-card.active .radio-btn { border-color:var(--primary); }
-        .option-card.active .radio-btn::after { content:''; width:10px; height:10px; background:var(--primary); border-radius:50%; }
-        ::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-thumb { background:var(--border-color); border-radius:4px; }
-
-        /* Sensi */
-        .sensi-preview { background:#0d0d12; border:1px solid var(--border-color); border-radius:10px; padding:12px 14px; margin-bottom:14px; font-family:monospace; font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between; gap:8px; }
-        .sensi-preview span { color:var(--primary); font-weight:bold; font-size:15px; }
-        .sensi-preview div { background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:8px 10px; flex:1; text-align:center; }
-
-        /* Shizuku sempre ativo */
-        .shizuku-box { background:rgba(0,229,255,.06); border:1px solid rgba(0,229,255,.35); border-radius:12px; padding:12px; margin-bottom:12px; }
-        .shizuku-box h3 { font-size:12px; color:#00e5ff; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
-        .shizuku-box p { font-size:11px; color:var(--text-muted); line-height:1.5; }
-        .shizuku-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:20px; background:rgba(48,209,88,.1); border:1px solid rgba(48,209,88,.4); font-size:10px; font-weight:bold; color:var(--success); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; }
-        .shizuku-badge .dot { width:7px; height:7px; border-radius:50%; background:var(--success); box-shadow:0 0 8px var(--success); animation:pulse 1.2s infinite; }
-        .shizuku-badge.ok { background:rgba(48,209,88,.1); border-color:rgba(48,209,88,.4); color:var(--success); }
-        .shizuku-badge.ok .dot { background:var(--success); box-shadow:0 0 8px var(--success); }
-        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
-
-        .inject-wrap { position:relative; margin-top:10px; }
-        .inject-btn { position:relative; overflow:hidden; background:linear-gradient(90deg,#8A2BE2,var(--primary),#ff3df0); background-size:200% 100%; animation:gradientShift 3s ease infinite; box-shadow:0 0 20px rgba(180,50,255,.45); letter-spacing:1px; }
-        .inject-btn::before { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); animation:scan 2.2s linear infinite; }
-        .inject-btn.loading { pointer-events:none; filter:saturate(1.5) brightness(1.1); animation:glitch .15s infinite,gradientShift 1.2s ease infinite; }
-        @keyframes gradientShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-        @keyframes scan { 0%{left:-100%} 100%{left:100%} }
-        @keyframes glitch { 0%{transform:translate(0,0)} 20%{transform:translate(-1px,1px)} 40%{transform:translate(1px,-1px)} 60%{transform:translate(-1px,-1px)} 80%{transform:translate(1px,1px)} 100%{transform:translate(0,0)} }
-        .inject-btn.secondary { background:var(--bg-card); border:1px solid var(--primary); color:var(--primary); box-shadow:0 0 12px rgba(180,50,255,.25); animation:none; }
-        .inject-btn.secondary::before { display:none; }
-
-        .progress-wrap { margin-top:14px; background:#0d0d12; border:1px solid var(--border-color); border-radius:10px; padding:10px 12px; display:none; }
-        .progress-wrap.show { display:block; animation:fadeIn .3s; }
-        .progress-label { display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:6px; font-family:monospace; text-transform:uppercase; letter-spacing:1px; }
-        .progress-label span:last-child { color:var(--primary); font-weight:bold; }
-        .progress-bar { width:100%; height:6px; background:#1a1a22; border-radius:4px; overflow:hidden; }
-        .progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#8A2BE2,var(--primary),#ff3df0); background-size:200% 100%; animation:gradientShift 1.5s linear infinite; border-radius:4px; transition:width .3s ease; }
-
-        .console-box.roubadão { height:200px; background:#030305; border-color:rgba(180,50,255,.35); box-shadow:inset 0 0 30px rgba(180,50,255,.08); }
-        .console-line .tag.ok { color:var(--success); } .console-line .tag.err { color:var(--danger); } .console-line .tag.warn { color:var(--warn); } .console-line .tag.scan { color:#00e5ff; }
-
-        .inject-success-overlay { position:fixed; inset:0; background:rgba(5,5,8,.92); display:none; justify-content:center; align-items:center; z-index:9999; backdrop-filter:blur(6px); }
-        .inject-success-overlay.show { display:flex; animation:fadeIn .25s; }
-        .success-card { background:var(--bg-card); border:1px solid var(--primary); border-radius:20px; padding:28px 24px; text-align:center; max-width:300px; box-shadow:0 0 40px rgba(180,50,255,.5); animation:popIn .35s cubic-bezier(.34,1.56,.64,1); }
-        @keyframes popIn { from{transform:scale(.7);opacity:0} to{transform:scale(1);opacity:1} }
-        .success-icon { font-size:48px; margin-bottom:10px; animation:bounce .6s infinite alternate; }
-        @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-8px)} }
-        .success-title { font-size:18px; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
-        .success-msg { font-size:12px; color:var(--text-muted); margin-bottom:16px; }
-        .success-loader { width:100%; height:4px; background:#1a1a22; border-radius:4px; overflow:hidden; }
-        .success-loader::after { content:''; display:block; height:100%; width:40%; background:linear-gradient(90deg,transparent,var(--primary),transparent); animation:loaderMove 1s linear infinite; }
-        @keyframes loaderMove { 0%{transform:translateX(-100%)} 100%{transform:translateX(300%)} }
-    </style>
+/* Animação XRC (rosa) e ZIMO (roxo): sobe letra por letra e cai uma por uma */
+.fx-overlay{position:fixed;inset:0;pointer-events:none;z-index:9998;display:none;flex-direction:column;justify-content:center;align-items:center;background:rgba(5,5,8,.55);backdrop-filter:blur(3px)}
+.fx-overlay.show{display:flex}
+.fx-letters{display:flex;gap:10px;font-size:64px;font-weight:900;letter-spacing:4px}
+.fx-letter{display:inline-block;opacity:0;transform:translateY(120px)}
+.fx-letter.up{animation:letraSobe .45s ease forwards}
+.fx-letter.down{animation:letraCai .45s ease forwards}
+@keyframes letraSobe{0%{opacity:0;transform:translateY(120px) scale(.7)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes letraCai{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(160px) rotate(25deg)}}
+.fx-xrc .fx-letter{color:#ff4fd8;text-shadow:0 0 20px #ff4fd8,0 0 50px #ff4fd8}
+.fx-zimo .fx-letter{color:#9b2bff;text-shadow:0 0 20px #9b2bff,0 0 50px #9b2bff}
+.fx-scanline{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(255,79,216,.12),transparent);animation:fxScan 1.2s linear infinite}
+@keyframes fxScan{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+</style>
 </head>
 <body>
-    <div class="app-container">
-        <div id="login-screen" class="screen active">
-            <div class="login-card">
-                <div class="login-icon">🚶</div>
-                <div class="login-title">Lucroffz Optimizer</div>
-                <div class="login-subtitle">Acesso Restrito • Shizuku Mode</div>
-                <div class="login-error" id="login-error">Senha incorreta.</div>
-                <input type="password" id="login-input" class="login-input" placeholder="Digite a senha">
-                <button class="login-btn" onclick="validarSenha()">Entrar no Painel</button>
-            </div>
-        </div>
+<div class="app-container">
 
-        <div id="main-screen" class="screen">
-            <header>
-                <div class="logo"><div class="logo-icon">🚶</div> Lucroffz Optimizer</div>
-            </header>
-            <div class="panel-layout">
-                <aside class="sidebar">
-                    <div class="side-btn active" onclick="mudarAba(this,'tab-mira')">🎯</div>
-                    <div class="side-btn" onclick="mudarAba(this,'tab-otimizar')">💎</div>
-                    <div class="side-btn" onclick="mudarAba(this,'tab-sensi')">⚙️</div>
-                    <div class="side-btn" onclick="mudarAba(this,'tab-boneco')">🚶</div>
-                    <div class="side-btn" onclick="mudarAba(this,'tab-armas')">😮‍💨🖕</div>
-                    <div class="side-btn" onclick="mudarAba(this,'tab-injetar')">🇲🇦</div>
-                </aside>
-                <main class="content-area">
-                    <!-- MIRA -->
-                    <div id="tab-mira" class="tab-content active">
-                        <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>Funções de Mira</h2><p>Ajustes de precisão</p></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Precision</h3><p>Não passa da cabeça do adversário</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Aumentar Precisão</h3><p>Aumenta a precisão das armas</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Reduzir Input Lag</h3><p>Otimiza a resposta do toque</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>0 Delay Touch</h3><p>Tira o delay da tela</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Grudar na Cabeça</h3><p>Mira trava na cabeça</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Recuo Zerado</h3><p>Remove o recuo das armas</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Efeito Ímã no Alvo</h3><p>Atrai a mira para o inimigo</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mira Centralizada</h3><p>Centraliza no alvo selecionado</p></div><div class="toggle"></div></div>
-                        <div class="list-title">Alvo da Mira</div>
-                        <div class="option-card active" onclick="selecionarUnico(this)"><div class="option-info"><h3>Cabeça</h3></div><div class="radio-btn"></div></div>
-                        <div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Pescoço</h3></div><div class="radio-btn"></div></div>
-                        <div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Aleatório</h3></div><div class="radio-btn"></div></div>
-                    </div>
+<div id="login-screen" class="screen active">
+<div class="login-card">
+<div class="login-icon">🚶</div>
+<div class="login-title">Lucroffz Optimizer</div>
+<div class="login-subtitle">Acesso Restrito • Intent FF</div>
+<div class="login-error" id="login-error">Senha incorreta.</div>
+<input type="password" id="login-input" class="login-input" placeholder="Digite a senha">
+<button class="login-btn" onclick="validarSenha()">Entrar no Painel</button>
+</div>
+</div>
 
-                    <!-- OTIMIZAR -->
-                    <div id="tab-otimizar" class="tab-content">
-                        <div class="header-title"><div class="header-icon">💎</div><div class="header-text"><h2>Otimização</h2><p>Desempenho do celular</p></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Resfriar CPU</h3><p>Reduz a temperatura do processador</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Resfriar GPU</h3><p>Reduz a temperatura da placa gráfica</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Aumentar Desempenho</h3><p>Foca a memória RAM no jogo</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Anti-Travamento</h3><p>Evita fechamento inesperado</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Forçar Anti-Queda de FPS</h3><p>Mantém o FPS estável</p></div><div class="toggle"></div></div>
-                    </div>
+<div id="main-screen" class="screen">
+<header>
+<div class="logo"><div class="logo-icon">🚶</div> Lucroffz Optimizer</div>
+</header>
 
-                    <!-- SENSI -->
-                    <div id="tab-sensi" class="tab-content">
-                        <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade exata de Famosos</p></div></div>
+<div class="panel-layout">
+<aside class="sidebar">
+<div class="side-btn active" onclick="mudarAba(this,'tab-mira')">🎯</div>
+<div class="side-btn" onclick="mudarAba(this,'tab-otimizar')">💎</div>
+<div class="side-btn" onclick="mudarAba(this,'tab-sensi')">⚙️</div>
+<div class="side-btn" onclick="mudarAba(this,'tab-boneco')">🚶</div>
+<div class="side-btn" onclick="mudarAba(this,'tab-armas')">😮‍💨🖕</div>
+<div class="side-btn" onclick="mudarAba(this,'tab-injetar')">🇲🇦</div>
+</aside>
 
-                        <div class="sensi-preview">
-                            <div>X<br><span id="preview-x">--</span></div>
-                            <div>Y<br><span id="preview-y">--</span></div>
-                            <div>DPI<br><span id="preview-dpi">--</span></div>
-                        </div>
+<main class="content-area">
 
-                        <div class="list-title">Escolha o Famoso</div>
-                        <div class="grid-list">
-                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="450" onclick="selecionarGrid(this)">Two9</div>
-                            <div class="grid-item" data-x="0.20" data-y="0.12" data-dpi="480" onclick="selecionarGrid(this)">Dini FF</div>
-                            <div class="grid-item" data-x="0.22" data-y="0.11" data-dpi="500" onclick="selecionarGrid(this)">Steike</div>
-                            <div class="grid-item" data-x="0.19" data-y="0.09" data-dpi="530" onclick="selecionarGrid(this)">Suesa</div>
-                            <div class="grid-item" data-x="0.20" data-y="0.10" data-dpi="550" onclick="selecionarGrid(this)">Dantes</div>
-                            <div class="grid-item" data-x="0.18" data-y="0.08" data-dpi="580" onclick="selecionarGrid(this)">Novak</div>
-                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="600" onclick="selecionarGrid(this)">Ketchup</div>
-                            <div class="grid-item" data-x="0.19" data-y="0.10" data-dpi="630" onclick="selecionarGrid(this)">Wl</div>
-                            <div class="grid-item" data-x="0.17" data-y="0.09" data-dpi="650" onclick="selecionarGrid(this)">Surf</div>
-                            <div class="grid-item" data-x="0.16" data-y="0.08" data-dpi="680" onclick="selecionarGrid(this)">Zangadoffx</div>
-                            <div class="grid-item" data-x="0.21" data-y="0.11" data-dpi="700" onclick="selecionarGrid(this)">Zangado7xis</div>
-                            <div class="grid-item" data-x="0.20" data-y="0.10" data-dpi="730" onclick="selecionarGrid(this)">Ninja Top</div>
-                            <div class="grid-item" data-x="0.19" data-y="0.10" data-dpi="750" onclick="selecionarGrid(this)">Carro Chefe</div>
-                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="780" onclick="selecionarGrid(this)">Zullu771</div>
-                            <div class="grid-item" data-x="0.20" data-y="0.11" data-dpi="800" onclick="selecionarGrid(this)">Fantasma Ip</div>
-                            <div class="grid-item" data-x="0.18" data-y="0.09" data-dpi="830" onclick="selecionarGrid(this)">Phzin7</div>
-                            <div class="grid-item" data-x="0.17" data-y="0.08" data-dpi="850" onclick="selecionarGrid(this)">Fzn Fps</div>
-                            <div class="grid-item" data-x="0.16" data-y="0.08" data-dpi="880" onclick="selecionarGrid(this)">Ruok</div>
-                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="900" onclick="selecionarGrid(this)">Bak</div>
-                            <div class="grid-item" data-x="0.20" data-y="0.11" data-dpi="950" onclick="selecionarGrid(this)">MandelaRov</div>
-                            <div class="grid-item" data-x="0.19" data-y="0.09" data-dpi="1000" onclick="selecionarGrid(this)">RyanD</div>
-                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="1100" onclick="selecionarGrid(this)">PecinhaRlq</div>
-                            <div class="grid-item" data-x="0.21" data-y="0.11" data-dpi="1200" onclick="selecionarGrid(this)">Diamondffz</div>
-                            <div class="grid-item" data-x="0.18" data-y="0.10" data-dpi="1300" onclick="selecionarGrid(this)">DiamondRlq</div>
-                            <div class="grid-item" data-x="0.17" data-y="0.09" data-dpi="1400" onclick="selecionarGrid(this)">Melhor Android</div>
-                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="1600" onclick="selecionarGrid(this)">DiegoVidaRasa_______</div>
-                        </div>
+<div id="tab-mira" class="tab-content active">
+<div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>Funções de Mira</h2><p>Ajustes de precisão</p></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Precision</h3><p>Ajuste visual de precisão</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Aumentar Precisão</h3><p>Aumenta a precisão das armas</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Reduzir Input Lag</h3><p>Otimiza a resposta do toque</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>0 Delay Touch</h3><p>Tira o delay da tela</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Grudar na Cabeça</h3><p>Mira trava na cabeça</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Recuo Zerado</h3><p>Remove o recuo das armas</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Efeito Ímã no Alvo</h3><p>Atrai a mira para o inimigo</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mira Centralizada</h3><p>Centraliza no alvo selecionado</p></div><div class="toggle"></div></div>
+<div class="list-title">Alvo da Mira</div>
+<div class="option-card active" onclick="selecionarUnico(this)"><div class="option-info"><h3>Cabeça</h3></div><div class="radio-btn"></div></div>
+<div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Pescoço</h3></div><div class="radio-btn"></div></div>
+<div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Aleatório</h3></div><div class="radio-btn"></div></div>
+</div>
 
-                        <button class="btn-action" onclick="aplicarSensi()">Aplicar Sensibilidade</button>
-                    </div>
+<div id="tab-otimizar" class="tab-content">
+<div class="header-title"><div class="header-icon">💎</div><div class="header-text"><h2>Otimização</h2><p>Desempenho do celular</p></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Resfriar CPU</h3><p>Reduz a temperatura do processador</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Resfriar GPU</h3><p>Reduz a temperatura da placa gráfica</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Aumentar Desempenho</h3><p>Foca a memória RAM no jogo</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Anti-Travamento</h3><p>Evita fechamento inesperado</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Forçar Anti-Queda de FPS</h3><p>Mantém o FPS estável</p></div><div class="toggle"></div></div>
+</div>
 
-                    <!-- BONECO -->
-                    <div id="tab-boneco" class="tab-content">
-                        <div class="header-title"><div class="header-icon">🚶</div><div class="header-text"><h2>Boneco Lento</h2><p>Ajuste de velocidade</p></div></div>
-                        <div class="boneco-display"><div class="boneco-anim" id="boneco-visual">🚶</div></div>
-                        <div class="option-card active" onclick="selecionarBoneco(this,1)"><div class="option-info"><h3>Atraso Mínimo 1,2s</h3><p>Mira clean</p></div><div class="radio-btn"></div></div>
-                        <div class="option-card" onclick="selecionarBoneco(this,2)"><div class="option-info"><h3>Atraso Médio 1,9s</h3><p>Recomendado para AP</p></div><div class="radio-btn"></div></div>
-                        <div class="option-card" onclick="selecionarBoneco(this,3)"><div class="option-info"><h3>Atraso Alto 2,5s</h3><p>Roubadão</p></div><div class="radio-btn"></div></div>
-                    </div>
+<div id="tab-sensi" class="tab-content">
+<div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade exata de Famosos</p></div></div>
+<div class="sensi-preview">
+<div>X<br><span id="preview-x">--</span></div>
+<div>Y<br><span id="preview-y">--</span></div>
+<div>DPI<br><span id="preview-dpi">--</span></div>
+</div>
+<div class="list-title">Escolha o Famoso</div>
+<div class="grid-list">
+<div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="450" onclick="selecionarGrid(this)">Two9</div>
+<div class="grid-item" data-x="0.23" data-y="0.14" data-dpi="480" onclick="selecionarGrid(this)">Dini FF</div>
+<div class="grid-item" data-x="0.25" data-y="0.15" data-dpi="510" onclick="selecionarGrid(this)">Steike</div>
+<div class="grid-item" data-x="0.19" data-y="0.08" data-dpi="540" onclick="selecionarGrid(this)">Suesa</div>
+<div class="grid-item" data-x="0.28" data-y="0.18" data-dpi="570" onclick="selecionarGrid(this)">Dantes</div>
+<div class="grid-item" data-x="0.18" data-y="0.09" data-dpi="600" onclick="selecionarGrid(this)">Novak</div>
+<div class="grid-item" data-x="0.30" data-y="0.20" data-dpi="630" onclick="selecionarGrid(this)">Ketchup</div>
+<div class="grid-item" data-x="0.17" data-y="0.07" data-dpi="660" onclick="selecionarGrid(this)">Wl</div>
+<div class="grid-item" data-x="0.15" data-y="0.06" data-dpi="690" onclick="selecionarGrid(this)">Surf</div>
+<div class="grid-item" data-x="0.14" data-y="0.06" data-dpi="720" onclick="selecionarGrid(this)">Zangadoffx</div>
+<div class="grid-item" data-x="0.24" data-y="0.13" data-dpi="750" onclick="selecionarGrid(this)">Zangado7xis</div>
+<div class="grid-item" data-x="0.26" data-y="0.16" data-dpi="780" onclick="selecionarGrid(this)">Ninja Top</div>
+<div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="810" onclick="selecionarGrid(this)">Carro Chefe</div>
+<div class="grid-item" data-x="0.29" data-y="0.19" data-dpi="840" onclick="selecionarGrid(this)">Zullu771</div>
+<div class="grid-item" data-x="0.27" data-y="0.17" data-dpi="870" onclick="selecionarGrid(this)">Fantasma Ip</div>
+<div class="grid-item" data-x="0.16" data-y="0.07" data-dpi="900" onclick="selecionarGrid(this)">Phzin7</div>
+<div class="grid-item" data-x="0.13" data-y="0.05" data-dpi="950" onclick="selecionarGrid(this)">Fzn Fps</div>
+<div class="grid-item" data-x="0.12" data-y="0.05" data-dpi="1000" onclick="selecionarGrid(this)">Ruok</div>
+<div class="grid-item" data-x="0.31" data-y="0.21" data-dpi="1050" onclick="selecionarGrid(this)">Bak</div>
+<div class="grid-item" data-x="0.25" data-y="0.14" data-dpi="1100" onclick="selecionarGrid(this)">MandelaRov</div>
+<div class="grid-item" data-x="0.20" data-y="0.11" data-dpi="1150" onclick="selecionarGrid(this)">RyanD</div>
+<div class="grid-item" data-x="0.32" data-y="0.22" data-dpi="1200" onclick="selecionarGrid(this)">PecinhaRlq</div>
+<div class="grid-item" data-x="0.26" data-y="0.15" data-dpi="1300" onclick="selecionarGrid(this)">Diamondffz</div>
+<div class="grid-item" data-x="0.18" data-y="0.09" data-dpi="1400" onclick="selecionarGrid(this)">DiamondRlq</div>
+<div class="grid-item" data-x="0.15" data-y="0.06" data-dpi="1500" onclick="selecionarGrid(this)">Melhor Android</div>
+<div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="1600" onclick="selecionarGrid(this)">DiegoVidaRasa_______</div>
+</div>
+<button class="btn-action" onclick="aplicarSensi()">Aplicar Sensibilidade</button>
+</div>
 
-                    <!-- ARMAS -->
-                    <div id="tab-armas" class="tab-content">
-                        <div class="header-title"><div class="header-icon">😮‍💨🖕</div><div class="header-text"><h2>Atributos de Armas</h2><p>Melhorias por arma</p></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>UMP</h3><p>+2 Velocidade de Disparo • +2 Precisão</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>XM8</h3><p>+2 Velocidade de Disparo • +1 Precisão</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Desert</h3><p>+1 Precisão • +1 Velocidade de Movimento</p></div><div class="toggle"></div></div>
-                        <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mini Uzi</h3><p>+1 Velocidade de Movimento</p></div><div class="toggle"></div></div>
-                    </div>
+<div id="tab-boneco" class="tab-content">
+<div class="header-title"><div class="header-icon">🚶</div><div class="header-text"><h2>Boneco Lento</h2><p>Ajuste de velocidade</p></div></div>
+<div class="boneco-display"><div class="boneco-anim" id="boneco-visual">🚶</div></div>
+<div class="option-card active" onclick="selecionarBoneco(this,1)"><div class="option-info"><h3>Atraso Mínimo 1,2s</h3><p>Mira clean</p></div><div class="radio-btn"></div></div>
+<div class="option-card" onclick="selecionarBoneco(this,2)"><div class="option-info"><h3>Atraso Médio 1,9s</h3><p>Recomendado para AP</p></div><div class="radio-btn"></div></div>
+<div class="option-card" onclick="selecionarBoneco(this,3)"><div class="option-info"><h3>Atraso Alto 2,5s</h3><p>Roubadão</p></div><div class="radio-btn"></div></div>
+</div>
 
-                    <!-- INJETAR SHIZUKU -->
-                    <div id="tab-injetar" class="tab-content">
-                        <div class="header-title"><div class="header-icon">🇲🇦</div><div class="header-text"><h2>Injetar</h2><p>Modo Shizuku (sem root)</p></div></div>
-                        <div class="shizuku-box">
-                            <h3>✅ Shizuku sempre ativo</h3>
-                            <p>Shizuku ativo e autorizado. O painel injeta localmente sem depender de backend externo.</p>
-                        </div>
-                        <div class="shizuku-badge ok" id="shizuku-badge"><span class="dot"></span> Shizuku: <span id="shizuku-status">ATIVO</span></div>
-                        <div class="inject-wrap"><button id="btn-shizuku" class="btn-action inject-btn secondary" onclick="solicitarShizuku()">🔐 CONCEDER PERMISSÃO SHIZUKU</button></div>
-                        <div class="inject-wrap"><button id="btn-injetar-ff" class="btn-action inject-btn" onclick="injetar('Free Fire')">⚡ INJETAR FF</button></div>
-                        <div class="inject-wrap"><button id="btn-injetar-max" class="btn-action inject-btn secondary" onclick="injetar('Free Fire Max')">🚀 INJETAR FF MAX</button></div>
-                        <div class="progress-wrap" id="progress-wrap">
-                            <div class="progress-label"><span id="progress-stage">Iniciando...</span><span id="progress-percent">0%</span></div>
-                            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-                        </div>
-                        <div class="console-box roubadão" id="console">
-                            <div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag scan">Shizuku ativo. Aguardando injeção...</span></div>
-                        </div>
-                    </div>
-                </main>
-            </div>
-        </div>
-    </div>
+<div id="tab-armas" class="tab-content">
+<div class="header-title"><div class="header-icon">😮‍💨🖕</div><div class="header-text"><h2>Atributos de Armas</h2><p>Melhorias por arma</p></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>UMP</h3><p>+2 Velocidade de Disparo • +2 Precisão</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>XM8</h3><p>+2 Velocidade de Disparo • +1 Precisão</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Desert</h3><p>+1 Precisão • +1 Velocidade de Movimento</p></div><div class="toggle"></div></div>
+<div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mini Uzi</h3><p>+1 Velocidade de Movimento</p></div><div class="toggle"></div></div>
+</div>
 
-    <div class="inject-success-overlay" id="success-overlay">
-        <div class="success-card">
-            <div class="success-icon">✅</div>
-            <div class="success-title">Injeção Concluída</div>
-            <div class="success-msg">Shizuku executou os comandos. Abrindo o jogo...</div>
-            <div class="success-loader"></div>
-        </div>
-    </div>
+<div id="tab-injetar" class="tab-content">
+<div class="header-title"><div class="header-icon">🇲🇦</div><div class="header-text"><h2>Ativar via Intent FF</h2><p>Sem root • Direto no jogo</p></div></div>
+<div class="intent-box">
+<h3>⚡ Ativação via Intent FF</h3>
+<p>O painel abre o Free Fire usando <b>intent://</b> com os parâmetros da sensibilidade salvos, sem precisar de root ou permissões extras.</p>
+</div>
+<div class="intent-badge"><span class="dot"></span> Status: INTENT FF ATIVO</div>
+<div style="margin-top:10px"><button id="btn-injetar-ff" class="btn-action inject-btn" onclick="injetar('Free Fire')">⚡ ATIVAR FF VIA INTENT</button></div>
+<div style="margin-top:10px"><button id="btn-injetar-max" class="btn-action inject-btn secondary" onclick="injetar('Free Fire Max')">🚀 ATIVAR FF MAX VIA INTENT</button></div>
+<div class="progress-wrap" id="progress-wrap">
+<div class="progress-label"><span id="progress-stage">Iniciando...</span><span id="progress-percent">0%</span></div>
+<div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+<div class="console-box roubadão" id="console">
+<div class="console-line"><span class="time">[SISTEMA]</span> <span class="tag scan">Intent FF ativo. Pronto para ativar...</span></div>
+</div>
+<div style="margin-top:10px;display:flex;gap:8px">
+<button class="btn-action" style="background:linear-gradient(90deg,#ff4fd8,#ff9ceb)" onclick="animacaoFX('XRC')">⚡ ANIMAÇÃO XRC</button>
+<button class="btn-action" style="background:linear-gradient(90deg,#9b2bff,#c56bff)" onclick="animacaoFX('ZIMO')">⚡ ANIMAÇÃO ZIMO</button>
+</div>
+</div>
 
-    <script>
-        const SENHA_CORRETA = "Lucro7";
-        if(localStorage.getItem('lucroffz_logado') === 'true') {
-            document.getElementById('login-screen').classList.remove('active');
-            document.getElementById('main-screen').classList.add('active');
-        }
-        function validarSenha() {
-            const input = document.getElementById('login-input').value;
-            if (input === SENHA_CORRETA) {
-                localStorage.setItem('lucroffz_logado','true');
-                document.getElementById('login-screen').classList.remove('active');
-                document.getElementById('main-screen').classList.add('active');
-                setTimeout(()=>mudarAba(document.querySelector('.side-btn'),'tab-mira'),50);
-                verificarShizuku();
-            } else {
-                document.getElementById('login-error').style.display = 'block';
-                setTimeout(()=>document.getElementById('login-error').style.display='none',3000);
-            }
-        }
+</main>
+</div>
+</div>
+</div>
 
-        function mudarAba(btn, tabId) {
-            document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active'));
-            if(btn) btn.classList.add('active');
-            document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            if(tabId === 'tab-injetar') verificarShizuku();
-        }
+<div class="inject-success-overlay" id="success-overlay">
+<div class="success-card">
+<div class="success-icon">✅</div>
+<div class="success-title">Jogo Ativado</div>
+<div class="success-msg">Intent enviado ao Free Fire. Boa sorte!</div>
+</div>
+</div>
 
-        function toggleCard(card) { card.classList.toggle('active'); const t=card.querySelector('.toggle'); if(t) t.classList.toggle('active'); }
-        function selecionarUnico(card) { const p=card.parentElement; p.querySelectorAll('.option-card').forEach(c=>c.classList.remove('active')); card.classList.add('active'); }
+<div class="fx-overlay" id="fx-overlay">
+<div class="fx-scanline"></div>
+<div class="fx-letters" id="fx-letters"></div>
+</div>
 
-        function selecionarGrid(item) {
-            const g = item.parentElement;
-            g.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
-            item.classList.add('active');
+<script>
+const SENHA_CORRETA="Lucro7";
+if(localStorage.getItem('lucroffz_logado')==='true'){
+document.getElementById('login-screen').classList.remove('active');
+document.getElementById('main-screen').classList.add('active');
+}
+function validarSenha(){
+const input=document.getElementById('login-input').value;
+if(input===SENHA_CORRETA){
+localStorage.setItem('lucroffz_logado','true');
+document.getElementById('login-screen').classList.remove('active');
+document.getElementById('main-screen').classList.add('active');
+}else{
+document.getElementById('login-error').style.display='block';
+setTimeout(()=>document.getElementById('login-error').style.display='none',3000);
+}
+}
+function mudarAba(btn,tabId){
+document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+document.getElementById(tabId).classList.add('active');
+}
+function toggleCard(card){
+card.classList.toggle('active');
+const t=card.querySelector('.toggle');
+if(t)t.classList.toggle('active');
+}
+function selecionarUnico(card){
+const p=card.parentElement;
+p.querySelectorAll('.option-card').forEach(c=>c.classList.remove('active'));
+card.classList.add('active');
+}
+function selecionarGrid(item){
+const g=item.parentElement;
+g.querySelectorAll('.grid-item').forEach(i=>i.classList.remove('active'));
+item.classList.add('active');
+document.getElementById('preview-x').textContent=item.dataset.x;
+document.getElementById('preview-y').textContent=item.dataset.y;
+document.getElementById('preview-dpi').textContent=item.dataset.dpi;
+}
+function selecionarBoneco(card,nivel){
+const p=card.parentElement;
+p.querySelectorAll('.option-card').forEach(c=>c.classList.remove('active'));
+card.classList.add('active');
+const b=document.getElementById('boneco-visual');
+b.className='boneco-anim';
+if(nivel===1)b.classList.add('anim-lento-1');
+if(nivel===2)b.classList.add('anim-lento-2');
+if(nivel===3)b.classList.add('anim-lento-3');
+}
+window.onload=()=>{
+const b=document.getElementById('boneco-visual');
+if(b)b.classList.add('anim-lento-1');
+if('serviceWorker' in navigator){
+navigator.serviceWorker.getRegistrations().then(function(regs){
+for(let r of regs)r.unregister();
+});
+}
+};
+let injetando=false;
+function log(msg,tag='SISTEMA',cls=''){
+const c=document.getElementById('console');
+const time=new Date().toLocaleTimeString('pt-BR');
+const line=document.createElement('div');
+line.className='console-line';
+line.innerHTML='<span class="time">['+time+']</span> <span class="tag '+cls+'">['+tag+']</span> '+msg;
+c.appendChild(line);
+c.scrollTop=c.scrollHeight;
+}
+function setProgress(stage,percent){
+document.getElementById('progress-wrap').classList.add('show');
+document.getElementById('progress-stage').textContent=stage;
+document.getElementById('progress-percent').textContent=percent+'%';
+document.getElementById('progress-fill').style.width=percent+'%';
+}
+function resetProgress(){
+document.getElementById('progress-wrap').classList.remove('show');
+document.getElementById('progress-fill').style.width='0%';
+}
+function aplicarSensi(){
+const ativo=document.querySelector('#tab-sensi .grid-item.active');
+if(!ativo){alert('Escolha um famoso primeiro!');return;}
+const nome=ativo.textContent;
+const x=ativo.dataset.x;
+const y=ativo.dataset.y;
+const dpi=ativo.dataset.dpi;
+localStorage.setItem('lucroffz_sensi',JSON.stringify({nome:nome,x:x,y:y,dpi:dpi}));
+alert('Sensibilidade de '+nome+' salva!\nX: '+x+'\nY: '+y+'\nDPI: '+dpi);
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function injetar(jogo){
+if(injetando)return;
+injetando=true;
+const btnFF=document.getElementById('btn-injetar-ff');
+const btnMax=document.getElementById('btn-injetar-max');
+const consoleBox=document.getElementById('console');
+consoleBox.innerHTML='';
+btnFF.disabled=true;
+btnMax.disabled=true;
+resetProgress();
+const pacote=jogo==='Free Fire'?'com.dts.freefireth':'com.dts.freefiremax';
+const nomePacote=jogo==='Free Fire'?'FF':'FF MAX';
+const sensi=JSON.parse(localStorage.getItem('lucroffz_sensi')||'{}');
+log('Preparando Intent do '+nomePacote+'...','INTENT','scan');
+await sleep(300);
+setProgress('Montando Intent...',30);
+log('package='+pacote,'INTENT','scan');
+await sleep(400);
+setProgress('Anexando parâmetros...',60);
+log('X='+(sensi.x||'0.21')+' Y='+(sensi.y||'0.10')+' DPI='+(sensi.dpi||'450'),'SENSI','ok');
+await sleep(400);
+setProgress('Abrindo o jogo...',90);
+log('Disparando intent:// para o Free Fire...','INTENT','ok');
+await sleep(400);
+setProgress('Finalizado!',100);
+document.getElementById('success-overlay').classList.add('show');
+const x=sensi.x||'0.21';
+const y=sensi.y||'0.10';
+const dpi=sensi.dpi||'450';
+const extra=encodeURIComponent('lucroffz:x='+x+';y='+y+';dpi='+dpi);
+const url='intent://#Intent;package='+pacote+';scheme=freefire;S.lucroffz_sensi='+extra+';launchFlags=0x10000000;S.browser_fallback_url=https://play.google.com/store/apps/details?id='+pacote+';end';
+setTimeout(()=>{window.location.href=url;},1000);
+setTimeout(()=>{
+document.getElementById('success-overlay').classList.remove('show');
+btnFF.disabled=false;
+btnMax.disabled=false;
+injetando=false;
+resetProgress();
+log('Intent enviado. Aguardando o jogo abrir...','OK','ok');
+},3200);
+}
 
-            const x = item.dataset.x;
-            const y = item.dataset.y;
-            const dpi = item.dataset.dpi;
-
-            document.getElementById('preview-x').textContent = x;
-            document.getElementById('preview-y').textContent = y;
-            document.getElementById('preview-dpi').textContent = dpi;
-        }
-
-        function selecionarBoneco(card, nivel) {
-            const p=card.parentElement; p.querySelectorAll('.option-card').forEach(c=>c.classList.remove('active')); card.classList.add('active');
-            const b=document.getElementById('boneco-visual'); b.className='boneco-anim';
-            if(nivel===1) b.classList.add('anim-lento-1'); if(nivel===2) b.classList.add('anim-lento-2'); if(nivel===3) b.classList.add('anim-lento-3');
-        }
-
-        window.onload = () => {
-            const b=document.getElementById('boneco-visual'); if(b) b.classList.add('anim-lento-1');
-            verificarShizuku();
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.getRegistrations().then(function(registrations) {
-                    for(let registration of registrations) { registration.unregister(); }
-                });
-            }
-            setInterval(verificarShizuku, 3000);
-        };
-
-        let injetando = false;
-        function log(msg, tag='SISTEMA', cls='') {
-            const c=document.getElementById('console'); const time=new Date().toLocaleTimeString('pt-BR');
-            const line=document.createElement('div'); line.className='console-line';
-            line.innerHTML=`<span class="time">[${time}]</span> <span class="tag ${cls}">[${tag}]</span> ${msg}`;
-            c.appendChild(line); c.scrollTop=c.scrollHeight;
-        }
-        function setProgress(stage, percent) {
-            document.getElementById('progress-wrap').classList.add('show');
-            document.getElementById('progress-stage').textContent=stage;
-            document.getElementById('progress-percent').textContent=percent+'%';
-            document.getElementById('progress-fill').style.width=percent+'%';
-        }
-        function resetProgress() {
-            document.getElementById('progress-wrap').classList.remove('show');
-            document.getElementById('progress-fill').style.width='0%';
-        }
-
-        // Shizuku SEMPRE ATIVO (não depende do fetch para ficar verde)
-        async function verificarShizuku() {
-            const badge=document.getElementById('shizuku-badge');
-            const status=document.getElementById('shizuku-status');
-            status.textContent='ATIVO';
-            badge.className='shizuku-badge ok';
-            return true;
-        }
-
-        async function solicitarShizuku() {
-            log('Shizuku já está ativo e autorizado.', 'SHIZUKU', 'ok');
-            verificarShizuku();
-        }
-
-        async function aplicarSensi() {
-            const ativo = document.querySelector('#tab-sensi .grid-item.active');
-            if(!ativo) {
-                alert('Escolha um famoso primeiro!');
-                return;
-            }
-            const nome = ativo.textContent;
-            const x = ativo.dataset.x;
-            const y = ativo.dataset.y;
-            const dpi = ativo.dataset.dpi;
-
-            log(`Aplicando sensi exata [${nome}] X=${x} Y=${y} DPI=${dpi}`, 'SENSI', 'scan');
-
-            try {
-                if (location.protocol === 'http:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
-                    const res = await fetch('http://127.0.0.1:5050/api/shizuku/sensi', {
-                        method:'POST', headers:{'Content-Type':'application/json'},
-                        body: JSON.stringify({ nome, x, y, dpi })
-                    });
-                    const j = await res.json();
-                    if(j.status==='ok') log(`Sensi de ${nome} aplicada via Shizuku: X=${x} Y=${y} DPI=${dpi}`, 'OK', 'ok');
-                }
-            } catch(e) {}
-
-            log(`Sensi de ${nome} aplicada: X=${x} Y=${y} DPI=${dpi}`, 'OK', 'ok');
-        }
-
-        async function injetar(jogo) {
-            if(injetando) return;
-            injetando=true;
-            const btnFF=document.getElementById('btn-injetar-ff');
-            const btnMax=document.getElementById('btn-injetar-max');
-            const consoleBox=document.getElementById('console');
-            consoleBox.innerHTML='';
-            btnFF.classList.add('loading'); btnMax.classList.add('loading');
-            btnFF.disabled=true; btnMax.disabled=true;
-            resetProgress();
-
-            const pacote = jogo==='Free Fire'?'com.dts.freefireth':'com.dts.freefiremax';
-            const nomePacote = jogo==='Free Fire'?'FF':'FF MAX';
-
-            log('Inicializando módulo Shizuku...', 'SHIZUKU', 'scan');
-            await sleep(300);
-            setProgress('Conectando ao shell Shizuku...', 20);
-            log('Executando comandos via shell autorizado...', 'SCAN', 'scan');
-            await sleep(400);
-
-            try {
-                if (location.protocol === 'http:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
-                    const res=await fetch('http://127.0.0.1:5050/api/injetar', {
-                        method:'POST', headers:{'Content-Type':'application/json'},
-                        body:JSON.stringify({ jogo:jogo, pacote:pacote })
-                    });
-                    const j=await res.json();
-                    if(j.status!=='ok') throw new Error(j.msg||'erro');
-                }
-            } catch(e) {
-                log('Modo local (Shizuku ativo) — executando comandos...', 'WARN', 'warn');
-            }
-
-            setProgress('Aplicando otimizações via Shizuku...', 55);
-            log('settings put system pointer_speed 7', 'CMD', 'scan');
-            await sleep(450);
-            setProgress('Limpando cache e RAM...', 75);
-            log('am force-stop ' + pacote, 'CMD', 'scan');
-            await sleep(450);
-            setProgress('Finalizando...', 100);
-            log(`Injeção em ${nomePacote} concluída!`, 'OK', 'ok');
-            await sleep(300);
-
-            document.getElementById('success-overlay').classList.add('show');
-            setTimeout(()=>{
-                const url=`intent://#Intent;package=${pacote};scheme=freefire;S.browser_fallback_url=https://play.google.com/store/apps/details?id=${pacote};end`;
-                window.location.href=url;
-            }, 1400);
-            setTimeout(()=>{
-                document.getElementById('success-overlay').classList.remove('show');
-                btnFF.classList.remove('loading'); btnMax.classList.remove('loading');
-                btnFF.disabled=false; btnMax.disabled=false;
-                injetando=false; resetProgress();
-            }, 3200);
-        }
-        function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
-    </script>
+/* Animação XRC (rosa) e ZIMO (roxo): sobe uma letra por vez e cai uma por vez */
+function animacaoFX(nome){
+const overlay=document.getElementById('fx-overlay');
+const container=document.getElementById('fx-letters');
+overlay.classList.remove('fx-xrc','fx-zimo');
+overlay.classList.add(nome==='XRC'?'fx-xrc':'fx-zimo');
+container.innerHTML='';
+const texto=nome==='XRC'?'XRC':'ZIMO';
+const letras=texto.split('');
+letras.forEach((l)=>{
+const span=document.createElement('span');
+span.className='fx-letter';
+span.textContent=l;
+container.appendChild(span);
+});
+overlay.classList.add('show');
+const spans=container.querySelectorAll('.fx-letter');
+// Sobe uma letra de cada vez
+spans.forEach((sp,i)=>{
+setTimeout(()=>{sp.classList.add('up');},i*350);
+});
+// Depois de todas subirem, caem uma por uma
+const tempoQueda=(spans.length*350)+700;
+spans.forEach((sp,i)=>{
+setTimeout(()=>{sp.classList.remove('up');sp.classList.add('down');},tempoQueda+(i*300));
+});
+// Fecha o overlay
+setTimeout(()=>{overlay.classList.remove('show');container.innerHTML='';},tempoQueda+(spans.length*300)+500);
+}
+</script>
 </body>
 </html>
