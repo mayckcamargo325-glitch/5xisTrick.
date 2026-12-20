@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Lucroffz Optimizer - Shizuku</title>
+    <title>Lucroffz Optimizer</title>
     <meta name="theme-color" content="#0F0F0F">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjQwIiBmaWxsPSIjMGEwYTBjIi8+PGNpcmNsZSBjeD0iOTYiIGN5PSI5NiIgcj0iNjAiIGZpbGw9IiNiNDMyZmYiLz48dGV4dCB4PSI5NiIgeT0iMTE4IiBmb250LXNpemU9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj7wn5q2PC90ZXh0Pjwvc3ZnPg==">
@@ -79,7 +79,7 @@
 
         /* Sensi fixa do famoso */
         .sensi-preview { background:#0d0d12; border:1px solid var(--border-color); border-radius:10px; padding:12px 14px; margin-bottom:14px; font-family:monospace; font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between; gap:8px; }
-        .sensi-preview span { color:var(--primary); font-weight:bold; }
+        .sensi-preview span { color:var(--primary); font-weight:bold; font-size:15px; }
         .sensi-preview div { background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:8px 10px; flex:1; text-align:center; }
 
         /* Shizuku / Injeção */
@@ -185,7 +185,7 @@
                     <div id="tab-sensi" class="tab-content">
                         <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade exata de Famosos</p></div></div>
 
-                        <div class="sensi-preview" id="sensi-preview">
+                        <div class="sensi-preview">
                             <div>X<br><span id="preview-x">--</span></div>
                             <div>Y<br><span id="preview-y">--</span></div>
                             <div>DPI<br><span id="preview-dpi">--</span></div>
@@ -193,32 +193,32 @@
 
                         <div class="list-title">Escolha o Famoso</div>
                         <div class="grid-list">
-                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="400" onclick="selecionarGrid(this)">Two9</div>
-                            <div class="grid-item" data-x="0.20" data-y="0.12" data-dpi="410" onclick="selecionarGrid(this)">Dini FF</div>
-                            <div class="grid-item" data-x="0.22" data-y="0.11" data-dpi="420" onclick="selecionarGrid(this)">Steike</div>
-                            <div class="grid-item" data-x="0.19" data-y="0.09" data-dpi="430" onclick="selecionarGrid(this)">Suesa</div>
-                            <div class="grid-item" data-x="0.20" data-y="0.10" data-dpi="405" onclick="selecionarGrid(this)">Dantes</div>
-                            <div class="grid-item" data-x="0.18" data-y="0.08" data-dpi="415" onclick="selecionarGrid(this)">Novak</div>
-                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="425" onclick="selecionarGrid(this)">Ketchup</div>
-                            <div class="grid-item" data-x="0.19" data-y="0.10" data-dpi="435" onclick="selecionarGrid(this)">Wl</div>
-                            <div class="grid-item" data-x="0.17" data-y="0.09" data-dpi="450" onclick="selecionarGrid(this)">Surf</div>
-                            <div class="grid-item" data-x="0.16" data-y="0.08" data-dpi="460" onclick="selecionarGrid(this)">Zangadoffx</div>
-                            <div class="grid-item" data-x="0.21" data-y="0.11" data-dpi="420" onclick="selecionarGrid(this)">Zangado7xis</div>
-                            <div class="grid-item" data-x="0.20" data-y="0.10" data-dpi="430" onclick="selecionarGrid(this)">Ninja Top</div>
-                            <div class="grid-item" data-x="0.19" data-y="0.10" data-dpi="410" onclick="selecionarGrid(this)">Carro Chefe</div>
-                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="400" onclick="selecionarGrid(this)">Zullu771</div>
-                            <div class="grid-item" data-x="0.20" data-y="0.11" data-dpi="415" onclick="selecionarGrid(this)">Fantasma Ip</div>
-                            <div class="grid-item" data-x="0.18" data-y="0.09" data-dpi="425" onclick="selecionarGrid(this)">Phzin7</div>
-                            <div class="grid-item" data-x="0.17" data-y="0.08" data-dpi="440" onclick="selecionarGrid(this)">Fzn Fps</div>
-                            <div class="grid-item" data-x="0.16" data-y="0.08" data-dpi="450" onclick="selecionarGrid(this)">Ruok</div>
-                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="420" onclick="selecionarGrid(this)">Bak</div>
-                            <div class="grid-item" data-x="0.20" data-y="0.11" data-dpi="410" onclick="selecionarGrid(this)">MandelaRov</div>
-                            <div class="grid-item" data-x="0.19" data-y="0.09" data-dpi="405" onclick="selecionarGrid(this)">RyanD</div>
-                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="415" onclick="selecionarGrid(this)">PecinhaRlq</div>
-                            <div class="grid-item" data-x="0.21" data-y="0.11" data-dpi="430" onclick="selecionarGrid(this)">Diamondffz</div>
-                            <div class="grid-item" data-x="0.18" data-y="0.10" data-dpi="440" onclick="selecionarGrid(this)">DiamondRlq</div>
-                            <div class="grid-item" data-x="0.17" data-y="0.09" data-dpi="450" onclick="selecionarGrid(this)">Melhor Android</div>
-                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="400" onclick="selecionarGrid(this)">DiegoVidaRasa_______</div>
+                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="450" onclick="selecionarGrid(this)">Two9</div>
+                            <div class="grid-item" data-x="0.20" data-y="0.12" data-dpi="480" onclick="selecionarGrid(this)">Dini FF</div>
+                            <div class="grid-item" data-x="0.22" data-y="0.11" data-dpi="500" onclick="selecionarGrid(this)">Steike</div>
+                            <div class="grid-item" data-x="0.19" data-y="0.09" data-dpi="530" onclick="selecionarGrid(this)">Suesa</div>
+                            <div class="grid-item" data-x="0.20" data-y="0.10" data-dpi="550" onclick="selecionarGrid(this)">Dantes</div>
+                            <div class="grid-item" data-x="0.18" data-y="0.08" data-dpi="580" onclick="selecionarGrid(this)">Novak</div>
+                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="600" onclick="selecionarGrid(this)">Ketchup</div>
+                            <div class="grid-item" data-x="0.19" data-y="0.10" data-dpi="630" onclick="selecionarGrid(this)">Wl</div>
+                            <div class="grid-item" data-x="0.17" data-y="0.09" data-dpi="650" onclick="selecionarGrid(this)">Surf</div>
+                            <div class="grid-item" data-x="0.16" data-y="0.08" data-dpi="680" onclick="selecionarGrid(this)">Zangadoffx</div>
+                            <div class="grid-item" data-x="0.21" data-y="0.11" data-dpi="700" onclick="selecionarGrid(this)">Zangado7xis</div>
+                            <div class="grid-item" data-x="0.20" data-y="0.10" data-dpi="730" onclick="selecionarGrid(this)">Ninja Top</div>
+                            <div class="grid-item" data-x="0.19" data-y="0.10" data-dpi="750" onclick="selecionarGrid(this)">Carro Chefe</div>
+                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="780" onclick="selecionarGrid(this)">Zullu771</div>
+                            <div class="grid-item" data-x="0.20" data-y="0.11" data-dpi="800" onclick="selecionarGrid(this)">Fantasma Ip</div>
+                            <div class="grid-item" data-x="0.18" data-y="0.09" data-dpi="830" onclick="selecionarGrid(this)">Phzin7</div>
+                            <div class="grid-item" data-x="0.17" data-y="0.08" data-dpi="850" onclick="selecionarGrid(this)">Fzn Fps</div>
+                            <div class="grid-item" data-x="0.16" data-y="0.08" data-dpi="880" onclick="selecionarGrid(this)">Ruok</div>
+                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="900" onclick="selecionarGrid(this)">Bak</div>
+                            <div class="grid-item" data-x="0.20" data-y="0.11" data-dpi="950" onclick="selecionarGrid(this)">MandelaRov</div>
+                            <div class="grid-item" data-x="0.19" data-y="0.09" data-dpi="1000" onclick="selecionarGrid(this)">RyanD</div>
+                            <div class="grid-item" data-x="0.22" data-y="0.12" data-dpi="1100" onclick="selecionarGrid(this)">PecinhaRlq</div>
+                            <div class="grid-item" data-x="0.21" data-y="0.11" data-dpi="1200" onclick="selecionarGrid(this)">Diamondffz</div>
+                            <div class="grid-item" data-x="0.18" data-y="0.10" data-dpi="1300" onclick="selecionarGrid(this)">DiamondRlq</div>
+                            <div class="grid-item" data-x="0.17" data-y="0.09" data-dpi="1400" onclick="selecionarGrid(this)">Melhor Android</div>
+                            <div class="grid-item" data-x="0.21" data-y="0.10" data-dpi="1600" onclick="selecionarGrid(this)">DiegoVidaRasa_______</div>
                         </div>
 
                         <button class="btn-action" onclick="aplicarSensi()">Aplicar Sensibilidade</button>
@@ -311,7 +311,6 @@
             g.querySelectorAll('.grid-item').forEach(i => i.classList.remove('active'));
             item.classList.add('active');
 
-            // Pega os valores exatos do famoso selecionado
             const x = item.dataset.x;
             const y = item.dataset.y;
             const dpi = item.dataset.dpi;
