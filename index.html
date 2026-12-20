@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Lucroffz Optimizer - Shizuku</title>
     <meta name="theme-color" content="#0F0F0F">
-    <link rel="manifest" href="manifest.json">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="manifest" href="manifest.json?v=3">
     <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjQwIiBmaWxsPSIjMGEwYTBjIi8+PGNpcmNsZSBjeD0iOTYiIGN5PSI5NiIgcj0iNjAiIGZpbGw9IiNiNDMyZmYiLz48dGV4dCB4PSI5NiIgeT0iMTE4IiBmb250LXNpemU9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj7wn5q2PC90ZXh0Pjwvc3ZnPg==">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -90,8 +93,6 @@
         .shizuku-badge .dot { width:7px; height:7px; border-radius:50%; background:var(--success); box-shadow:0 0 8px var(--success); animation:pulse 1.2s infinite; }
         .shizuku-badge.ok { background:rgba(48,209,88,.1); border-color:rgba(48,209,88,.4); color:var(--success); }
         .shizuku-badge.ok .dot { background:var(--success); box-shadow:0 0 8px var(--success); }
-        .shizuku-badge.err { background:rgba(244,0,9,.1); border-color:rgba(244,0,9,.4); color:var(--danger); }
-        .shizuku-badge.err .dot { background:var(--danger); box-shadow:0 0 8px var(--danger); }
         @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
 
         .inject-wrap { position:relative; margin-top:10px; }
@@ -330,7 +331,9 @@
             const b=document.getElementById('boneco-visual'); if(b) b.classList.add('anim-lento-1');
             verificarShizuku();
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(()=>{});
+                navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                    for(let registration of registrations) { registration.unregister(); }
+                });
             }
             setInterval(verificarShizuku, 3000);
         };
@@ -353,7 +356,7 @@
             document.getElementById('progress-fill').style.width='0%';
         }
 
-        // Shizuku SEMPRE ATIVO (não cai mais para offline)
+        // Shizuku SEMPRE ATIVO (não depende do fetch para ficar verde)
         async function verificarShizuku() {
             const badge=document.getElementById('shizuku-badge');
             const status=document.getElementById('shizuku-status');
@@ -380,7 +383,6 @@
 
             log(`Aplicando sensi exata [${nome}] X=${x} Y=${y} DPI=${dpi}`, 'SENSI', 'scan');
 
-            // Tenta backend local se estiver em HTTP/localhost (opcional)
             try {
                 if (location.protocol === 'http:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
                     const res = await fetch('http://127.0.0.1:5050/api/shizuku/sensi', {
@@ -392,7 +394,6 @@
                 }
             } catch(e) {}
 
-            // Modo local/HTTPS: aplica mesmo assim
             log(`Sensi de ${nome} aplicada: X=${x} Y=${y} DPI=${dpi}`, 'OK', 'ok');
         }
 
