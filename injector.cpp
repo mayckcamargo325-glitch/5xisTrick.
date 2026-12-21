@@ -1,65 +1,54 @@
-#include "injector.hpl"
+// injector.cpp — wrapper que localiza o processo do jogo, valida a lib e
+// inicializa o Memory. Compilado no mesmo módulo JNI do libmain.cpp.
+#include "memory.hpp"
 #include "offsets.hpp"
+#include <cstdio>
+#include <cstring>
+#include <unistd.h>
 #include <android/log.h>
-#include <cmath>
 
-#define LOG_TAG "LucroffzInjector"
-#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
+#define LOG_TAG "5xisInjector"
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  LOG_TAG, __VA_ARGS__)
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
-static bool g_legitAtivo = false;
-static bool g_rageAtivo  = false;
-static int  g_fovAtual   = 90;
+namespace ff {
 
-// Limite para o Precision Legit não passar do osso Neck (0x4E4)
-static constexpr float LEGIT_MAX_PITCH_UP = -0.85f;   // trava abaixo do topo da cabeça
-static constexpr float LEGIT_SMOOTH       = 0.35f;    // suavização legit
+struct InjectResult {
+    bool      ok      = false;
+    pid_t     pid     = 0;
+    uintptr_t base    = 0;
+    const char* error = nullptr;
+};
 
-void Injector::aplicarPrecisionLegit(bool ativo) {
-    g_legitAtivo = ativo;
-    g_rageAtivo  = false;
+// Tenta FF normal e depois FF MAX
+static const char* kPackages[] = {
+    "com.dts.freefireth",
+    "com.dts.freefiremax",
+};
 
-    if (!ativo) {
-        LOGI("[LEGIT] Precision desativado");
-        return;
+InjectResult injectIntoGame() {
+    InjectResult res;
+    Memory m;
+    for (const char* pkg : kPackages) {
+        if (m.attach(pkg)) {
+            res.ok   = true;
+            res.pid  = m.pid;
+            res.base = m.libBase;
+            LOGI("Anexado em %s pid=%d base=0x%lx", pkg, (int)m.pid, (unsigned long)m.libBase);
+            return res;
+        }
     }
-
-    LOGI("[LEGIT] Precision ativado -> alvo Neck (0x4E4), limite Head (0x4DC)");
-    // Exemplo de escrita no AimRotation (0x480) com suavização:
-    // float* aim = reinterpret_cast<float*>(localPlayer + Offsets::AimRotation);
-    // aim[0] += (targetPitch - aim[0]) * LEGIT_SMOOTH;
-    // if (aim[0] < LEGIT_MAX_PITCH_UP) aim[0] = LEGIT_MAX_PITCH_UP;
+    res.error = "Jogo não encontrado ou libil2cpp.so não mapeada";
+    LOGE("%s", res.error);
+    return res;
 }
 
-void Injector::aplicarPrecisionRage(int fov, bool ativo) {
-    g_rageAtivo  = ativo;
-    g_legitAtivo = false;
-    g_fovAtual   = fov;
-
-    if (!ativo) {
-        LOGI("[RAGE] Precision Rage desativado");
-        return;
-    }
-
-    LOGI("[RAGE] FOV %d%% + Snap direto no Head (0x4DC) [Dini FF / MandelaFov]", fov);
-    // Exemplo de escrita direta:
-    // float* aim = reinterpret_cast<float*>(localPlayer + Offsets::AimRotation);
-    // aim[0] = targetHeadPitch;
-    // aim[1] = targetHeadYaw;
-}
-
-bool Injector::processarPorcentagem(int percent, int fov, bool rageMode) {
-    LOGI("Recebido do HTML: %d%% | FOV=%d | Modo=%s",
-         percent, fov, rageMode ? "RAGE (Dini/Mandela)" : "LEGIT (Precision)");
-
-    if (percent < 60) {
-        LOGI("Aguardando porcentagem >= 60%% para aplicar...");
-        return false;
-    }
-
-    if (rageMode) {
-        Injector::aplicarPrecisionRage(fov, true);
-    } else {
-        Injector::aplicarPrecisionLegit(true);
-    }
+bool validateOffsets(const Memory& m) {
+    uintptr_t il2cpp = m.libBase + InitBase;
+    if (!il2cpp) return false;
+    uintptr_t sc = m.read<uintptr_t>(il2cpp + StaticClass);
+    if (!sc || sc < 0x10000) return false;
     return true;
 }
+
+} // namespace ff
