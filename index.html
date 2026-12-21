@@ -247,11 +247,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 <script>
 const SENHA_CORRETA="Lucro7";
 
-// Estado global de FOV/Precision
-let estadoFovPrecision = {
-  fov: 90,
-  precision: false
-};
+let estadoFovPrecision = { fov: 90, precision: false };
 
 if(localStorage.getItem('lucroffz_logado')==='true'){
   document.getElementById('login-screen').classList.remove('active');
@@ -308,7 +304,6 @@ function selecionarGrid(item){
   document.getElementById('preview-dpi').textContent=item.dataset.dpi;
   const nome = item.dataset.nome;
 
-  // Ativa FOV 90% + Precision automaticamente para Dini e MandelaFov
   if(nome === 'Dini FF' || nome === 'MandelaFov'){
     estadoFovPrecision.fov = 90;
     estadoFovPrecision.precision = true;
@@ -416,21 +411,13 @@ function aplicarSensi(){
 
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 
-// Envia a porcentagem do HTML para o C++ (via bridge ou fetch)
 async function passarPorcentagemParaCpp(percent, fov, precision){
-  const payload = {
-    percent: percent,
-    fov: fov,
-    precision: precision,
-    timestamp: Date.now()
-  };
+  const payload = { percent, fov, precision, timestamp: Date.now() };
   try {
-    // Se existir a bridge Android (C++), chama direto
     if(window.AndroidBridge && window.AndroidBridge.receberDadosDoHtml){
       window.AndroidBridge.receberDadosDoHtml(JSON.stringify(payload));
       log('Dados enviados ao C++ via AndroidBridge: ' + percent + '%', 'CPP', 'ok');
     } else {
-      // Fallback: envia para endpoint local do C++ backend
       await fetch('http://127.0.0.1:8080/update', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -462,7 +449,6 @@ async function injetar(jogo){
   log('Preparando Intent do '+nomePacote+'...','INTENT','scan');
   await sleep(300);
 
-  // Lê a porcentagem atual do HTML
   const percentualAtual = parseInt(document.getElementById('progress-percent').textContent) || 0;
   log('Porcentagem lida do HTML: ' + percentualAtual + '%', 'HTML', 'scan');
 
