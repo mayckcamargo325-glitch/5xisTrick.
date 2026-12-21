@@ -1,11 +1,10 @@
-const CACHE_NAME = 'lucroffz-v1';
+const CACHE_NAME = 'nubank-app-v2';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json'
 ];
 
-// Instalação: pré-cacheia o app shell
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
@@ -13,19 +12,16 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Ativação: limpa caches antigos
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
         keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Fetch: cache-first com fallback para network
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -41,9 +37,4 @@ self.addEventListener('fetch', (event) => {
         .catch(() => caches.match('./index.html'));
     })
   );
-});
-
-// Permite instalar como app
-self.addEventListener('message', (event) => {
-  if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
