@@ -1,13 +1,8 @@
 #pragma once
-
-class Injector {
-public:
-    // Modo Legit (Aba Mira -> Precision): não passa da cabeça
-    static void aplicarPrecisionLegit(bool ativo);
-
-    // Modo Rage (Dini FF / MandelaFov): FOV 90% + snap na cabeça
-    static void aplicarPrecisionRage(int fov, bool ativo);
-
-    // Recebe a % do HTML
-    static bool processarPorcentagem(int percent, int fov, bool rageMode);
-};
+#include <sys/types.h>
+#include <cstdint>
+namespace ff {
+  struct InjectResult { bool ok; pid_t pid; uintptr_t base; const char* error; };
+  InjectResult injectIntoGame();
+  bool validateOffsets(const class Memory& m);
+}
