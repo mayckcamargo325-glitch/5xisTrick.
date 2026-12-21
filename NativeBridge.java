@@ -10,42 +10,16 @@ public class NativeBridge {
         System.loadLibrary("5xis");
     }
 
-    // --- ciclo de vida da injeção ---
+    // --- ciclo de vida ---
     public native int     attach(String packageName);
     public native void    detach();
     public native void    start();
     public native void    stop();
     public native boolean isAttached();
 
-    // --- configuração do aimbot / mira ---
-    public native void setAim(boolean on);
-    public native void setPrecision(boolean on);
-    public native void setStickyHead(boolean on);
-    public native void setMagnet(boolean on);
-    public native void setCentralize(boolean on);
-    public native void setNoRecoil(boolean on);
-    public native void setBone(int boneIndex);
-    public native void setFov(float fovDegrees);
-    public native void setSmooth(float seconds);
-    public native void setMagnetStrength(float strength);
-
-    // --- speed legit e boneco lento ---
-    public native void setSpeed(float multiplier);       // 1.30f = Speed Legit
-    public native void setEnemySlow(float seconds);      // 1.2 / 1.9 / 2.5
-
-    // --- sensibilidade / famosos ---
-    public native void applySensitivity(String famousName);
-
-    // --- push de config completo (JSON) ---
-    public native void pushConfig(String json);
-
-    // --- versão / diagnóstico ---
-    public native String getVersion();
-
     // ============================================================
-    // Wrappers @JavascriptInterface — mesmos nomes usados no HTML
+    // @JavascriptInterface — mesmos nomes usados no index.html
     // ============================================================
-
     @JavascriptInterface
     public int jsAttach(String pkg) {
         int r = attach(pkg);
@@ -65,7 +39,6 @@ public class NativeBridge {
     @JavascriptInterface
     public boolean jsIsAttached() { return isAttached(); }
 
-    // Nomes diretos (o index.html chama window.NativeBridge.setAim(...))
     @JavascriptInterface
     public void setAim(boolean on) { nativeSetAim(on); }
 
@@ -112,8 +85,7 @@ public class NativeBridge {
     public String getVersion() { return nativeGetVersion(); }
 
     // ============================================================
-    // Implementações nativas com nomes internos (evita conflito
-    // entre método Java @JavascriptInterface e símbolo JNI)
+    // Implementações nativas com nomes internos
     // ============================================================
     private native void   nativeSetAim(boolean on);
     private native void   nativeSetPrecision(boolean on);
