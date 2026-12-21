@@ -1,4 +1,11 @@
-$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang++ \
-  -shared -fPIC -O2 -std=c++17 \
-  libmain.cpp injector.cpp -o lib5xis.so \
-  -llog -landroid
+#!/system/bin/sh
+# DLL — script de build/invoke da lib nativa
+# Compila lib5xis.so via NDK e deixa o artefato no mesmo diretório.
+
+NDK=${ANDROID_NDK:-$HOME/android-ndk}
+CLANG="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang++"
+
+$CLANG -shared -fPIC -O2 -std=c++17 \
+    libmain.cpp injector.cpp backend.cpp \
+    -o lib5xis.so \
+    -llog -landroid -ldl
