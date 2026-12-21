@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 3.18)
-project(5xisTrick LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 17)
-add_library(5xis SHARED libmain.cpp injector.cpp)
-target_link_libraries(5xis log android)
+// cpp — arquivo agregador de build. Inclui as unidades principais para
+// facilitar compilação direta com clang++ sem CMake.
+#include "libmain.cpp"
+#include "injector.cpp"
+#include "backend.cpp"
