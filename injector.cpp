@@ -47,7 +47,7 @@ InjectResult injectIntoGame() {
         }
     }
 
-    res.error = "Jogo não encontrado ou libil2cpp.so não mapeada (sem permissão de /proc/<pid>/mem)";
+    res.error = "Jogo nao encontrado ou libil2cpp.so nao mapeada";
     LOGE("%s", res.error);
     return res;
 }
