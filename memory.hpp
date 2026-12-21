@@ -32,7 +32,9 @@ public:
 
     void detach() {
         if (fd >= 0) close(fd);
-        fd = -1; pid = 0; libBase = 0;
+        fd = -1;
+        pid = 0;
+        libBase = 0;
     }
 
     template<typename T>
