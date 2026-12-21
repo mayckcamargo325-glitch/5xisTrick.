@@ -50,7 +50,6 @@ static inline uintptr_t LeftWrist      = 0x51C;
 static inline uintptr_t RightWrist     = 0x518;
 static inline uintptr_t LeftWristJoint = LeftWrist;
 
-// Transform (Unity) — posição local no Transform
 static inline uintptr_t Transform_Position = 0x38;
 
 } // namespace ff
