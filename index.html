@@ -3,209 +3,382 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0b0b12">
+<meta name="theme-color" content="#0a0b0e">
 <link rel="manifest" href="manifest.json">
-<title>Lucroffz Optimizer</title>
+<title>Lucroffz</title>
 <style>
 :root{
-  --bg:#0b0b12; --card:#12121b; --line:#22222e; --txt:#f2f2f7; --dim:#8a8a9a;
-  --purple:#a020f0; --purple2:#c13bff; --pink:#ff2fd0; --cyan:#22d3ee;
+  --bg:#0a0b0e;
+  --bg2:#101218;
+  --panel:#14161c;
+  --panel-hi:#1a1d25;
+  --panel-top:#20242e;
+  --line:#242832;
+  --line-hi:#2f3542;
+  --line-soft:#191c22;
+  --txt:#eef0f4;
+  --dim:#7e8593;
+  --accent:#8b5cf6;
+  --accent-hi:#b39cff;
+  --accent-lo:#5b34d6;
+  --pink:#f45bd0;
+  --cyan:#2dd4bf;
+  --green:#4ade80;
+  --red:#f87171;
 }
-*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-html,body{margin:0; background:var(--bg); color:var(--txt);
-  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
-body{min-height:100vh; background:radial-gradient(1200px 600px at 50% -10%, #2a0a45 0%, var(--bg) 60%);}
-#lock{display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px;}
-.lock-card{width:100%; max-width:420px; background:var(--card); border:1px solid var(--line);
-  border-radius:22px; padding:28px 22px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.6);}
-.lock-avatar{width:90px; height:90px; margin:0 auto 18px; border-radius:50%; background:#1a1025;
-  border:2px solid #3a1b5a; display:flex; align-items:center; justify-content:center; font-size:44px;}
-.lock-card h1{font-size:26px; margin:0 0 6px;}
-.lock-card p{margin:0 0 22px; color:var(--dim); font-size:14px;}
-#pass{width:100%; padding:16px; border-radius:14px; border:1px solid var(--line); background:#0e0e16;
-  color:var(--txt); font-size:16px; text-align:center; outline:none;}
-#pass:focus{border-color:var(--purple);}
-#err{color:#ff4d6d; font-size:13px; margin-top:10px; min-height:18px;}
-.btn{display:block; width:100%; border:0; border-radius:14px; padding:16px; font-weight:700; font-size:16px; cursor:pointer;}
-.btn-purple{background:linear-gradient(135deg,var(--purple),var(--pink)); color:#fff;
-  box-shadow:0 8px 24px rgba(160,32,240,.35); margin-top:14px;}
-#app{display:none; padding-bottom:40px;}
-header{display:flex; align-items:center; gap:12px; padding:18px 18px 10px; font-size:20px; font-weight:800;
-  position:sticky; top:0; background:rgba(11,11,18,.85); backdrop-filter:blur(10px); z-index:10;}
-header .emoji{font-size:24px;}
-.tabs{display:flex; gap:10px; padding:8px 14px 16px; overflow-x:auto; scrollbar-width:none;}
-.tabs::-webkit-scrollbar{display:none;}
-.tab{flex:0 0 auto; width:64px; height:56px; border-radius:16px; border:1px solid var(--line);
-  background:var(--card); color:var(--txt); font-size:24px; display:flex; align-items:center;
-  justify-content:center; cursor:pointer; transition:.15s;}
-.tab.active{border-color:var(--purple); background:#1b0f2b; box-shadow:0 0 0 2px rgba(160,32,240,.35);}
-.section{display:none; padding:0 16px;}
-.section.active{display:block;}
-.title{display:flex; align-items:center; gap:10px; margin:14px 0 4px;}
-.title .ico{font-size:28px;}
-.title h2{margin:0; color:var(--purple2); font-size:20px; letter-spacing:.5px;}
-.title small{display:block; color:var(--dim); font-weight:500; font-size:13px; margin-top:2px;}
-.row{display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card);
-  border:1px solid var(--line); border-radius:16px; padding:16px; margin-top:12px;}
-.row .info h3{margin:0; font-size:16px;}
-.row .info p{margin:4px 0 0; color:var(--dim); font-size:13px;}
-.switch{position:relative; width:52px; height:30px; flex:0 0 auto;}
-.switch input{display:none;}
-.slider{position:absolute; inset:0; background:#2a2a38; border-radius:30px; transition:.2s; cursor:pointer;}
-.slider::before{content:""; position:absolute; width:24px; height:24px; left:3px; top:3px; background:#fff;
-  border-radius:50%; transition:.2s;}
-.switch input:checked + .slider{background:var(--purple);}
-.switch input:checked + .slider::before{transform:translateX(22px);}
-.radio-list{display:flex; flex-direction:column; gap:12px; margin-top:12px;}
-.radio{display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card);
-  border:1px solid var(--line); border-radius:16px; padding:16px; cursor:pointer;}
-.radio.selected{border-color:var(--purple); background:#140d22;}
-.radio .info h3{margin:0; font-size:16px;}
-.radio .info p{margin:4px 0 0; color:var(--dim); font-size:13px;}
-.dot{width:22px; height:22px; border-radius:50%; border:2px solid #444; flex:0 0 auto; position:relative;}
-.radio.selected .dot{border-color:var(--purple);}
-.radio.selected .dot::after{content:""; position:absolute; inset:4px; border-radius:50%; background:var(--purple);}
-.grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
-.grid2 button{
-  padding:18px 10px; border-radius:14px; border:1px solid var(--line); background:var(--card);
-  color:var(--txt); font-weight:700; font-size:14px; cursor:pointer;
-  transition: border-color .15s, background .15s, box-shadow .15s;
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  background:
+    radial-gradient(1000px 520px at 50% -12%, #1e1733 0%, transparent 60%),
+    linear-gradient(rgba(255,255,255,.014) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.014) 1px, transparent 1px),
+    linear-gradient(180deg, var(--bg2) 0%, var(--bg) 100%);
+  background-size:auto, 26px 26px, 26px 26px, auto;
+  background-attachment:fixed;
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:14px;
+  -webkit-font-smoothing:antialiased;
 }
-.grid2 button.selected{
-  border-color: var(--purple) !important;
-  background: #1b0f2b !important;
-  box-shadow: 0 0 0 2px rgba(160,32,240,.45);
-  color: #fff;
-}
-.cyber-box{border:1px solid #164e63; background:rgba(8,51,68,.35); border-radius:16px; padding:16px; margin-top:12px;}
-.cyber-box h3{margin:0 0 8px; color:var(--cyan); font-size:15px;}
-.cyber-box p{margin:0; color:#a5f3fc; font-size:13px; line-height:1.5;}
-.status-pill{display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:8px 14px; border-radius:999px;
-  border:1px solid #14532d; background:rgba(20,83,45,.3); color:#4ade80; font-size:12px; font-weight:700; letter-spacing:.5px;}
-.status-pill::before{content:""; width:8px; height:8px; border-radius:50%; background:#4ade80;}
-.act-btn{width:100%; border-radius:16px; padding:18px; font-weight:800; font-size:16px; margin-top:14px; cursor:pointer;}
-.act-primary{border:0; background:linear-gradient(135deg,var(--purple),var(--pink)); color:#fff;
-  box-shadow:0 10px 30px rgba(255,47,208,.3);}
-.act-ghost{background:var(--card); color:var(--purple2); border:1px solid #3a1b5a;}
-.console{margin-top:16px; min-height:170px; background:#06060b; border:1px solid #2a1b3d; border-radius:16px;
-  padding:14px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; color:#22d3ee;
-  white-space:pre-wrap; overflow-y:auto; max-height:260px;}
-.console .sys{color:#7dd3fc;}
-.console .ok{color:#4ade80;}
-.console .err{color:#ff4d6d;}
-.boneco-card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:36px;
-  display:flex; justify-content:center; margin-top:12px;}
-.boneco-card .walker{font-size:56px; animation:walk 1.4s ease-in-out infinite alternate;}
-@keyframes walk{from{transform:translateX(-18px)} to{transform:translateX(18px)}}
+body{min-height:100vh}
 
-#fxOverlay{
-  position:fixed; inset:0; display:none; align-items:center; justify-content:center;
-  pointer-events:none; z-index:99999; background:rgba(0,0,0,0.25);
-  backdrop-filter: blur(2px);
+/* ============ LOCK ============ */
+#lock{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:22px}
+.lock-box{
+  width:100%;max-width:370px;
+  background:linear-gradient(180deg,var(--panel-top),var(--panel));
+  border:1px solid var(--line);
+  border-radius:28px;
+  padding:34px 26px 28px;
+  box-shadow:
+    0 30px 80px rgba(0,0,0,.65),
+    inset 0 1px 0 rgba(255,255,255,.05);
+  position:relative;overflow:hidden;text-align:center;
 }
-#fxOverlay.show{display:flex;}
-.fx-word{
-  display:flex; gap:8px; font-weight:900; font-size:72px; letter-spacing:6px;
-  font-family:'Segoe UI', Roboto, sans-serif; user-select:none;
+.lock-box::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(240px 130px at 50% 0%, rgba(139,92,246,.2), transparent 70%);
 }
-.fx-letter{
-  display:inline-block; opacity:0;
-  transform: translateY(-120px) scale(0.8);
-  animation: fxDrop 0.5s cubic-bezier(.2,.9,.3,1.25) forwards;
+.lock-box .ico{
+  width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,#2b2150,#181a22);
+  border:1px solid #3a2e63;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;margin:0 auto 18px;
+  box-shadow:0 10px 30px rgba(139,92,246,.25), inset 0 1px 0 rgba(255,255,255,.08);
+  position:relative;
 }
-@keyframes fxDrop{
-  0%   { opacity:0; transform: translateY(-120px) scale(.8); }
-  65%  { opacity:1; transform: translateY(10px) scale(1.08); }
-  100% { opacity:1; transform: translateY(0) scale(1); }
+.lock-box h1{font-size:19px;font-weight:800;margin:0 0 5px;letter-spacing:-.3px}
+.lock-box p{font-size:12px;color:var(--dim);margin:0 0 24px}
+#pass{
+  width:100%;padding:15px 18px;background:#07080b;
+  border:1px solid var(--line);color:var(--txt);
+  font-size:14px;border-radius:999px;outline:none;text-align:center;
+  transition:border-color .18s, box-shadow .18s;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.5);
 }
-.fx-xrc{
-  color:#ff2fd0;
-  text-shadow:0 0 12px #ff2fd0, 0 0 32px #ff2fd0, 0 0 64px rgba(255,47,208,.65);
+#pass:focus{border-color:var(--accent);box-shadow:inset 0 2px 6px rgba(0,0,0,.5), 0 0 0 4px rgba(139,92,246,.18)}
+#err{font-size:12px;color:var(--red);margin-top:10px;min-height:16px;font-weight:500}
+.btn{
+  width:100%;border:0;padding:15px;font-size:14px;font-weight:700;
+  border-radius:999px;cursor:pointer;font-family:inherit;transition:.15s;
 }
-.fx-zimo{
-  color:#a020f0;
-  text-shadow:0 0 12px #a020f0, 0 0 32px #a020f0, 0 0 64px rgba(160,32,240,.65);
+.btn-main{
+  background:linear-gradient(135deg,var(--accent-hi),var(--accent) 45%,var(--accent-lo));
+  color:#fff;margin-top:14px;
+  box-shadow:0 12px 30px rgba(139,92,246,.35), inset 0 1px 0 rgba(255,255,255,.25);
 }
+.btn-main:active{filter:brightness(.9);transform:translateY(1px)}
+
+/* ============ APP ============ */
+#app{display:none}
+.topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 18px 14px;
+  position:sticky;top:0;z-index:20;
+  background:rgba(10,11,14,.75);
+  backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid var(--line-soft);
+}
+.topbar .mark{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,#2b2150,#181a22);
+  border:1px solid #3a2e63;
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  box-shadow:0 6px 18px rgba(139,92,246,.22), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.topbar h1{font-size:15.5px;font-weight:800;margin:0;letter-spacing:-.2px}
+.topbar small{font-size:11px;color:var(--dim);margin-left:auto;font-weight:600;
+  padding:5px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+
+/* ============ TABS ============ */
+.tabs{
+  display:flex;gap:8px;padding:14px 14px 10px;
+  overflow-x:auto;scrollbar-width:none;
+  position:sticky;top:69px;z-index:19;
+  background:rgba(10,11,14,.75);
+  backdrop-filter:blur(16px) saturate(140%);
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;height:46px;min-width:56px;padding:0 17px;
+  border:1px solid transparent;border-radius:999px;
+  background:transparent;color:var(--dim);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:.18s;position:relative;
+}
+.tab:active{transform:scale(.95)}
+.tab.active{
+  background:linear-gradient(180deg,var(--panel-top),var(--panel));
+  color:var(--txt);border-color:var(--line-hi);
+  box-shadow:0 8px 22px rgba(0,0,0,.45),
+             inset 0 1px 0 rgba(255,255,255,.07),
+             0 0 0 1px rgba(139,92,246,.28);
+}
+
+/* ============ PAGES ============ */
+.page{display:none;padding:20px 18px 44px;animation:fade .2s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none}}
+
+.sect-head{
+  display:flex;align-items:center;gap:10px;
+  margin:4px 0 14px;padding-bottom:12px;
+  border-bottom:1px solid var(--line-soft);
+}
+.sect-head .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent-hi);
+  box-shadow:0 0 0 4px rgba(139,92,246,.18), 0 0 12px var(--accent);
+}
+.sect-head h2{
+  font-size:12px;text-transform:uppercase;letter-spacing:1px;
+  margin:0;font-weight:800;color:var(--txt);
+}
+.sect-head span{font-size:11px;color:var(--dim);margin-left:auto;font-weight:500}
+
+/* ============ OPTION ROWS ============ */
+.opt{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:15px 18px;margin-bottom:10px;
+  background:linear-gradient(180deg,var(--panel-top),var(--panel));
+  border:1px solid var(--line);border-radius:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 4px 14px rgba(0,0,0,.25);
+  transition:.15s;
+}
+.opt:active{transform:scale(.995)}
+.opt .txt h3{font-size:14px;font-weight:700;margin:0;letter-spacing:-.15px}
+.opt .txt p{font-size:11.5px;color:var(--dim);margin:3px 0 0;line-height:1.45}
+
+/* switch */
+.sw{position:relative;width:46px;height:26px;flex:0 0 auto}
+.sw input{display:none}
+.sw i{
+  position:absolute;inset:0;background:#20242d;border-radius:999px;
+  transition:background .2s;cursor:pointer;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.55);
+}
+.sw i::after{
+  content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;
+  background:linear-gradient(180deg,#9aa0aa,#6d737d);
+  border-radius:50%;
+  transition:transform .22s cubic-bezier(.3,1.35,.5,1), background .2s;
+  box-shadow:0 2px 5px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.sw input:checked + i{
+  background:linear-gradient(135deg,var(--accent-hi),var(--accent-lo));
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.35), 0 0 14px rgba(139,92,246,.35);
+}
+.sw input:checked + i::after{
+  transform:translateX(20px);
+  background:linear-gradient(180deg,#fff,#dcd6ff);
+}
+
+/* radio rows */
+.opt.radio{cursor:pointer}
+.opt.radio.sel{
+  border-color:rgba(139,92,246,.55);
+  background:linear-gradient(180deg,rgba(139,92,246,.16),var(--panel));
+  box-shadow:0 8px 22px rgba(139,92,246,.18), inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 1px rgba(139,92,246,.22);
+}
+.opt.radio .mark{
+  width:21px;height:21px;border:1.5px solid #454b56;border-radius:50%;
+  position:relative;flex:0 0 auto;transition:.18s;
+  background:rgba(0,0,0,.25);
+}
+.opt.radio.sel .mark{border-color:var(--accent-hi);box-shadow:0 0 10px rgba(167,139,250,.5)}
+.opt.radio.sel .mark::after{
+  content:"";position:absolute;inset:4px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, #fff, var(--accent-hi) 60%, var(--accent));
+  box-shadow:0 0 8px rgba(167,139,250,.85);
+}
+
+/* ============ FAMOSOS ============ */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+.grid button{
+  padding:14px 8px;
+  background:linear-gradient(180deg,var(--panel-top),var(--panel));
+  border:1px solid var(--line);
+  color:var(--txt);font-size:12.5px;font-weight:700;border-radius:18px;
+  cursor:pointer;text-align:center;font-family:inherit;
+  transition:.15s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 3px 10px rgba(0,0,0,.2);
+}
+.grid button:active{transform:scale(.97)}
+.grid button.sel{
+  border-color:rgba(139,92,246,.6);
+  background:linear-gradient(180deg,rgba(139,92,246,.24),var(--panel));
+  color:#fff;
+  box-shadow:0 8px 20px rgba(139,92,246,.22), inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(139,92,246,.25);
+}
+
+/* ============ INTENT ============ */
+.note{
+  background:linear-gradient(180deg,var(--panel-top),var(--panel));
+  border:1px solid var(--line);padding:16px 18px;
+  font-size:12.5px;color:var(--dim);line-height:1.65;
+  border-radius:22px;margin-bottom:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 4px 14px rgba(0,0,0,.25);
+}
+.note b{color:var(--txt);font-weight:700}
+.status{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11.5px;color:var(--green);margin:2px 0 16px;font-weight:600;
+  padding:7px 14px;border-radius:999px;
+  background:rgba(74,222,128,.08);
+  border:1px solid rgba(74,222,128,.22);
+}
+.status::before{
+  content:"";width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 10px rgba(74,222,128,.9), 0 0 0 3px rgba(74,222,128,.15);
+}
+.act{
+  width:100%;padding:16px;font-size:14px;font-weight:800;
+  border-radius:999px;cursor:pointer;margin-top:10px;
+  font-family:inherit;transition:.15s;
+}
+.act.primary{
+  background:linear-gradient(135deg,var(--accent-hi),var(--accent) 45%,var(--accent-lo));
+  color:#fff;border:0;
+  box-shadow:0 12px 30px rgba(139,92,246,.35), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.act.primary:active{filter:brightness(.9);transform:translateY(1px)}
+.act.ghost{
+  background:linear-gradient(180deg,var(--panel-top),var(--panel));
+  color:var(--txt);border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 4px 12px rgba(0,0,0,.25);
+}
+.act.ghost:active{filter:brightness(1.1)}
+
+.log{
+  margin-top:16px;background:#060709;
+  border:1px solid var(--line);border-radius:22px;
+  padding:15px 18px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11.5px;color:#8b949e;
+  min-height:155px;max-height:240px;overflow-y:auto;
+  white-space:pre-wrap;line-height:1.65;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.6);
+}
+.log b{color:var(--cyan);font-weight:600}
+.log .ok{color:var(--green)}
+.log .er{color:var(--red)}
+
+/* ============ FX XRC / ZIMO ============ */
+#fx{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  pointer-events:none;z-index:99999;
+  background:radial-gradient(700px 360px at 50% 45%, rgba(0,0,0,.5), rgba(0,0,0,.9));
+}
+#fx.on{display:flex}
+.fx-word{display:flex;gap:10px;font-weight:900;font-size:72px;letter-spacing:7px;
+  font-family:'Segoe UI',Roboto,sans-serif;user-select:none}
+.fx-letter{display:inline-block;opacity:0;transform:translateY(-120px);
+  animation:drop .5s cubic-bezier(.2,.9,.3,1.25) forwards}
+@keyframes drop{
+  0%{opacity:0;transform:translateY(-120px) scale(.85)}
+  70%{opacity:1;transform:translateY(9px) scale(1.06)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.fx-xrc{color:#ff5be0;text-shadow:0 0 2px #fff,0 0 14px rgba(244,91,208,.9),0 0 40px rgba(244,91,208,.5),0 0 90px rgba(244,91,208,.28)}
+.fx-zimo{color:#b39cff;text-shadow:0 0 2px #fff,0 0 14px rgba(139,92,246,.9),0 0 40px rgba(139,92,246,.5),0 0 90px rgba(139,92,246,.28)}
 </style>
 </head>
 <body>
 
 <div id="lock">
-  <div class="lock-card">
-    <div class="lock-avatar">🚶</div>
+  <div class="lock-box">
+    <div class="ico">🚶</div>
     <h1>Lucroffz Optimizer</h1>
-    <p>Acesso Restrito • Intent FF</p>
-    <input id="pass" type="password" placeholder="Digite a senha" autocomplete="off">
+    <p>acesso restrito • intent ff</p>
+    <input id="pass" type="password" placeholder="senha" autocomplete="off">
     <div id="err"></div>
-    <button class="btn btn-purple" id="enter">Entrar no Painel</button>
+    <button class="btn btn-main" id="enter">entrar</button>
   </div>
 </div>
 
 <div id="app">
-  <header><span class="emoji">🚶</span> Lucroffz Optimizer</header>
+  <div class="topbar">
+    <div class="mark">🚶</div>
+    <h1>Lucroffz Optimizer</h1>
+    <small>v1.0</small>
+  </div>
 
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="aim">🎯</button>
     <button class="tab" data-tab="opt">💎</button>
     <button class="tab" data-tab="sens">⚙️</button>
     <button class="tab" data-tab="boneco">🚶</button>
-    <button class="tab" data-tab="guns">🤫</button>
+    <button class="tab" data-tab="guns">🔫</button>
     <button class="tab" data-tab="intent">🇲🇦</button>
   </nav>
 
-  <section class="section active" id="tab-aim">
-    <div class="title"><span class="ico">🎯</span><div><h2>FUNÇÕES DE MIRA</h2><small>Ajustes de precisão</small></div></div>
+  <section class="page active" id="page-aim">
+    <div class="sect-head"><span class="dot"></span><h2>Funções de mira</h2><span>ajustes de precisão</span></div>
 
-    <div class="row"><div class="info"><h3>Precision</h3><p>Legit • trava no pescoço sem passar da cabeça</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="precision"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Aumentar Precisão</h3><p>Aumenta a precisão das armas</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="precisionBoost"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Reduzir Input Lag</h3><p>Otimiza a resposta do toque</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="reduceInputLag"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>0 Delay Touch</h3><p>Tira o delay da tela</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="zeroDelayTouch"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Grudar na Cabeça</h3><p>Mira trava na cabeça</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="stickyHead"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Recuo Zerado</h3><p>Remove o recuo das armas</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="noRecoil"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Efeito Ímã no Alvo</h3><p>Atrai a mira para o inimigo</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="magnet"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Mira Centralizada</h3><p>Centraliza no alvo selecionado</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="centralize"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Speed Legit</h3><p>Deixa seu boneco 1.30x mais rápido</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="speedLegit"><span class="slider"></span></label></div>
+    <div class="opt"><div class="txt"><h3>Precision</h3><p>legit • trava no pescoço sem passar da cabeça</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="precision"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Aumentar precisão</h3><p>aumenta a precisão das armas</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="precisionBoost"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Reduzir input lag</h3><p>otimiza a resposta do toque</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="reduceInputLag"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>0 delay touch</h3><p>tira o delay da tela</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="zeroDelayTouch"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Grudar na cabeça</h3><p>mira trava na cabeça</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="stickyHead"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Recuo zerado</h3><p>remove o recuo das armas</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="noRecoil"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Efeito ímã no alvo</h3><p>atrai a mira para o inimigo</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="magnet"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Mira centralizada</h3><p>centraliza no alvo selecionado</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="centralize"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Speed legit</h3><p>boneco local 1.30x mais rápido</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="speedLegit"><i></i></label></div>
 
-    <div style="margin-top:18px; color:var(--dim); font-weight:700; font-size:13px; letter-spacing:1px;">ALVO DA MIRA</div>
-    <div class="radio-list" id="boneList">
-      <div class="radio selected" data-bone="0"><div class="info"><h3>Cabeça</h3></div><span class="dot"></span></div>
-      <div class="radio" data-bone="1"><div class="info"><h3>Pescoço</h3></div><span class="dot"></span></div>
-      <div class="radio" data-bone="2"><div class="info"><h3>Peito</h3></div><span class="dot"></span></div>
-    </div>
+    <div class="sect-head" style="margin-top:26px"><span class="dot"></span><h2>Alvo da mira</h2></div>
+    <div class="opt radio sel" data-bone="0"><div class="txt"><h3>Cabeça</h3></div><span class="mark"></span></div>
+    <div class="opt radio" data-bone="1"><div class="txt"><h3>Pescoço</h3></div><span class="mark"></span></div>
+    <div class="opt radio" data-bone="2"><div class="txt"><h3>Peito</h3></div><span class="mark"></span></div>
   </section>
 
-  <section class="section" id="tab-opt">
-    <div class="title"><span class="ico">💎</span><div><h2>OTIMIZAÇÃO</h2><small>Desempenho do celular</small></div></div>
-    <div class="row"><div class="info"><h3>Resfriar CPU</h3><p>Reduz a temperatura do processador</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="coolCpu"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Resfriar GPU</h3><p>Reduz a temperatura da placa gráfica</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="coolGpu"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Aumentar Desempenho</h3><p>Foca a memória RAM no jogo</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="ramFocus"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Anti-Travamento</h3><p>Evita fechamento inesperado</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="antiCrash"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Forçar Anti-Queda de FPS</h3><p>Mantém o FPS estável</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="antiFpsDrop"><span class="slider"></span></label></div>
+  <section class="page" id="page-opt">
+    <div class="sect-head"><span class="dot"></span><h2>Otimização</h2><span>desempenho do aparelho</span></div>
+    <div class="opt"><div class="txt"><h3>Resfriar CPU</h3><p>reduz a temperatura do processador</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="coolCpu"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Resfriar GPU</h3><p>reduz a temperatura da placa gráfica</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="coolGpu"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Aumentar desempenho</h3><p>foca a memória RAM no jogo</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="ramFocus"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Anti-travamento</h3><p>evita fechamento inesperado</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="antiCrash"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Anti-queda de FPS</h3><p>mantém o FPS estável</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="antiFpsDrop"><i></i></label></div>
   </section>
 
-  <section class="section" id="tab-sens">
-    <div class="title">
-      <span class="ico">⚙️</span>
-      <div><h2>SENSIBILIDADE</h2><small>Presets de jogadores</small></div>
-    </div>
-    <div style="margin-top:18px; color:var(--dim); font-weight:700; font-size:13px; letter-spacing:1px;">
-      ESCOLHA O FAMOSO
-    </div>
-    <div class="grid2" id="famousGrid">
+  <section class="page" id="page-sens">
+    <div class="sect-head"><span class="dot"></span><h2>Sensibilidade</h2><span>presets</span></div>
+    <div class="grid" id="famousGrid">
       <button type="button" data-famous="Two9">Two9</button>
       <button type="button" data-famous="Dini FF">Dini FF</button>
       <button type="button" data-famous="Steike">Steike</button>
@@ -233,94 +406,74 @@ header .emoji{font-size:24px;}
       <button type="button" data-famous="Melhor Android">Melhor Android</button>
       <button type="button" data-famous="DiegoVidaRasa_____">DiegoVidaRasa_____</button>
     </div>
-    <button class="btn btn-purple" id="applySens" style="margin-top:18px;">
-      APLICAR SENSIBILIDADE
-    </button>
+    <button class="btn btn-main" id="applySens" style="margin-top:18px">Aplicar sensibilidade</button>
   </section>
 
-  <section class="section" id="tab-boneco">
-    <div class="title"><span class="ico">🚶</span><div><h2>BONECO LENTO</h2><small>Deixa os adversários mais lentos na sua tela</small></div></div>
-    <div class="boneco-card"><div class="walker">🚶</div></div>
-    <div class="radio-list" id="delayList">
-      <div class="radio selected" data-delay="1.2"><div class="info"><h3>Atraso Mínimo 1,2s</h3><p>Mira clean</p></div><span class="dot"></span></div>
-      <div class="radio" data-delay="1.9"><div class="info"><h3>Atraso Médio 1,9s</h3><p>Recomendado para AP</p></div><span class="dot"></span></div>
-      <div class="radio" data-delay="2.5"><div class="info"><h3>Atraso Alto 2,5s</h3><p>Roubadão</p></div><span class="dot"></span></div>
+  <section class="page" id="page-boneco">
+    <div class="sect-head"><span class="dot"></span><h2>Boneco lento</h2><span>inimigos mais lentos na sua tela</span></div>
+    <div class="opt radio sel" data-delay="1.2"><div class="txt"><h3>Atraso mínimo 1,2s</h3><p>mira clean</p></div><span class="mark"></span></div>
+    <div class="opt radio" data-delay="1.9"><div class="txt"><h3>Atraso médio 1,9s</h3><p>recomendado para AP</p></div><span class="mark"></span></div>
+    <div class="opt radio" data-delay="2.5"><div class="txt"><h3>Atraso alto 2,5s</h3><p>roubadão</p></div><span class="mark"></span></div>
+  </section>
+
+  <section class="page" id="page-guns">
+    <div class="sect-head"><span class="dot"></span><h2>Atributos de armas</h2><span>melhorias por arma</span></div>
+    <div class="opt"><div class="txt"><h3>UMP</h3><p>+2 velocidade de disparo • +2 precisão</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="gun_ump"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>XM8</h3><p>+2 velocidade de disparo • +1 precisão</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="gun_xm8"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Desert</h3><p>+1 precisão • +1 velocidade de movimento</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="gun_desert"><i></i></label></div>
+    <div class="opt"><div class="txt"><h3>Mini Uzi</h3><p>+1 velocidade de movimento</p></div>
+      <label class="sw"><input type="checkbox" data-cfg="gun_uzi"><i></i></label></div>
+  </section>
+
+  <section class="page" id="page-intent">
+    <div class="sect-head"><span class="dot"></span><h2>Ativar via Intent FF</h2><span>sem root • direto no jogo</span></div>
+    <div class="note">
+      <b>⚡ Ativação via Intent FF</b><br>
+      Abre o Free Fire via <b>intent://</b> com os parâmetros salvos de sensibilidade, FOV 90% e Precision (legit ou rage).
     </div>
-  </section>
-
-  <section class="section" id="tab-guns">
-    <div class="title"><span class="ico">🤫</span><div><h2>ATRIBUTOS DE ARMAS</h2><small>Melhorias por arma</small></div></div>
-    <div class="row"><div class="info"><h3>UMP</h3><p>+2 Velocidade de Disparo • +2 Precisão</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="gun_ump"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>XM8</h3><p>+2 Velocidade de Disparo • +1 Precisão</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="gun_xm8"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Desert</h3><p>+1 Precisão • +1 Velocidade de Movimento</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="gun_desert"><span class="slider"></span></label></div>
-    <div class="row"><div class="info"><h3>Mini Uzi</h3><p>+1 Velocidade de Movimento</p></div>
-      <label class="switch"><input type="checkbox" data-cfg="gun_uzi"><span class="slider"></span></label></div>
-  </section>
-
-  <section class="section" id="tab-intent">
-    <div class="title"><span class="ico">🇲🇦</span><div><h2>ATIVAR VIA INTENT FF</h2><small>Sem root • Direto no jogo</small></div></div>
-    <div class="cyber-box">
-      <h3>⚡ ATIVAÇÃO VIA INTENT FF</h3>
-      <p>O painel abre o Free Fire usando <b>intent://</b> com os parâmetros da sensibilidade, FOV 90% e Precision (Legit ou Rage) salvos.</p>
-    </div>
-    <div class="status-pill">STATUS: INTENT FF ATIVO</div>
-    <button class="act-btn act-primary" id="intentNormal">⚡ ATIVAR FF VIA INTENT</button>
-    <button class="act-btn act-ghost" id="intentMax">🚀 ATIVAR FF MAX VIA INTENT</button>
-    <div class="console" id="console"><div><span class="sys">[SISTEMA]</span> Intent FF ativo. Pronto para ativar...</div></div>
+    <div class="status">intent FF ativo</div>
+    <button class="act primary" id="intentNormal">⚡ Ativar FF via Intent</button>
+    <button class="act ghost" id="intentMax">🚀 Ativar FF MAX via Intent</button>
+    <div class="log" id="console"><div><b>[sistema]</b> pronto</div></div>
   </section>
 </div>
 
-<div id="fxOverlay"><div class="fx-word" id="fxWord"></div></div>
+<div id="fx"><div class="fx-word" id="fxWord"></div></div>
 
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 
-/* ============================================================
-   AUTENTICAÇÃO — key: Lucro7 (sem persistência de sessão)
-   ============================================================ */
-const KEY_PLAIN = "Lucro7";
+const KEY = "Lucro7";
 
 $("#enter").onclick = () => {
-  const val = $("#pass").value.trim();
-  const err = $("#err");
-  err.textContent = "";
-  if (!val) { err.textContent = "Digite a senha."; return; }
-  if (val === KEY_PLAIN) {
-    unlock();
+  const v = $("#pass").value.trim();
+  $("#err").textContent = "";
+  if (!v) { $("#err").textContent = "digite a senha"; return; }
+  if (v === KEY) {
+    $("#lock").style.display = "none";
+    $("#app").style.display = "block";
+    log("acesso liberado", "ok");
   } else {
-    err.textContent = "Senha incorreta.";
+    $("#err").textContent = "senha incorreta";
   }
 };
 $("#pass").addEventListener("keydown", e => { if (e.key === "Enter") $("#enter").click(); });
 
-function unlock(){
-  $("#lock").style.display = "none";
-  $("#app").style.display = "block";
-  log("Acesso liberado.", "ok");
-}
-
-/* ============================================================
-   TABS
-   ============================================================ */
 $$(".tab").forEach(t => t.onclick = () => {
   $$(".tab").forEach(x => x.classList.remove("active"));
-  $$(".section").forEach(x => x.classList.remove("active"));
+  $$(".page").forEach(x => x.classList.remove("active"));
   t.classList.add("active");
-  $("#tab-" + t.dataset.tab).classList.add("active");
+  $("#page-" + t.dataset.tab).classList.add("active");
 });
 
-/* ============================================================
-   ESTADO EM MEMÓRIA (nada vai para localStorage/sessionStorage)
-   ============================================================ */
 const cfg = {};
 
-function safeNative(fn, ...args){
-  if (!window.NativeBridge) return;
-  if (typeof window.NativeBridge[fn] !== "function") return;
+function native(fn, ...args){
+  if (!window.NativeBridge || typeof window.NativeBridge[fn] !== "function") return;
   try { window.NativeBridge[fn](...args); } catch(e){}
 }
 
@@ -330,157 +483,122 @@ function setToggle(key, val){
   cfg[key] = !!val;
 
   const map = {
-    precision:      "setPrecision",
-    stickyHead:     "setStickyHead",
-    magnet:         "setMagnet",
-    centralize:     "setCentralize",
-    noRecoil:       "setNoRecoil",
-    speedLegit:     "setSpeed",
-    aimEnabled:     "setAim",
+    precision:    "setPrecision",
+    stickyHead:   "setStickyHead",
+    magnet:       "setMagnet",
+    centralize:   "setCentralize",
+    noRecoil:     "setNoRecoil",
+    speedLegit:   "setSpeed",
+    aimEnabled:   "setAim",
   };
   const fn = map[key];
   if (fn) {
-    if (key === "speedLegit") {
-      safeNative(fn, val ? 1.30 : 1.0);
-    } else {
-      safeNative(fn, !!val);
-    }
+    if (key === "speedLegit") native(fn, val ? 1.30 : 1.0);
+    else native(fn, !!val);
   }
-  safeNative("pushConfig", JSON.stringify(cfg));
+  native("pushConfig", JSON.stringify(cfg));
 }
 
 $$("input[data-cfg]").forEach(el => {
-  const key = el.dataset.cfg;
-  el.checked = false; // sempre começa desligado
+  el.checked = false;
   el.onchange = () => {
-    setToggle(key, el.checked);
-    log(`Toggle ${key}: ${el.checked ? "ON" : "OFF"}`);
+    setToggle(el.dataset.cfg, el.checked);
+    log(`${el.dataset.cfg}: ${el.checked ? "on" : "off"}`);
   };
 });
 
-/* ============================================================
-   ALVO DA MIRA (bones) — padrão: Cabeça
-   ============================================================ */
-$$("#boneList .radio").forEach(r => {
-  r.classList.toggle("selected", parseInt(r.dataset.bone,10) === 0);
+$$("[data-bone]").forEach(r => {
   r.onclick = () => {
-    $$("#boneList .radio").forEach(x => x.classList.remove("selected"));
-    r.classList.add("selected");
+    $$("[data-bone]").forEach(x => x.classList.remove("sel"));
+    r.classList.add("sel");
     cfg.bone = parseInt(r.dataset.bone, 10);
-    safeNative("setBone", cfg.bone);
-    log(`Osso alvo: ${r.querySelector("h3").textContent}`);
+    native("setBone", cfg.bone);
+    log(`osso: ${r.querySelector("h3").textContent.toLowerCase()}`);
   };
 });
 
-/* ============================================================
-   BONECO LENTO — padrão: 1.2s
-   ============================================================ */
-$$("#delayList .radio").forEach(r => {
-  r.classList.toggle("selected", parseFloat(r.dataset.delay) === 1.2);
+$$("[data-delay]").forEach(r => {
   r.onclick = () => {
-    $$("#delayList .radio").forEach(x => x.classList.remove("selected"));
-    r.classList.add("selected");
+    $$("[data-delay]").forEach(x => x.classList.remove("sel"));
+    r.classList.add("sel");
     cfg.delay = parseFloat(r.dataset.delay);
-    safeNative("setEnemySlow", cfg.delay);
-    safeNative("setSmooth", cfg.delay);
-    log(`Boneco lento (inimigos): atraso ${cfg.delay}s`, "ok");
+    native("setEnemySlow", cfg.delay);
+    native("setSmooth", cfg.delay);
+    log(`boneco lento: ${cfg.delay}s`, "ok");
   };
 });
 
-/* ============================================================
-   ANIMAÇÃO XRC / ZIMO
-   ============================================================ */
-function playFx(text, cls, durationMs){
+function playFx(text, cls, ms){
   return new Promise(resolve => {
-    const overlay = $("#fxOverlay");
-    const wordEl  = $("#fxWord");
+    const box = $("#fx");
+    const word = $("#fxWord");
+    word.innerHTML = "";
+    box.classList.remove("on");
+    void word.offsetWidth;
 
-    wordEl.innerHTML = "";
-    overlay.classList.remove("show");
-    void wordEl.offsetWidth;
-
-    wordEl.className = "fx-word " + cls;
+    word.className = "fx-word " + cls;
     text.split("").forEach((ch, i) => {
       const s = document.createElement("span");
       s.className = "fx-letter";
       s.textContent = ch;
       s.style.animationDelay = (i * 0.12) + "s";
-      wordEl.appendChild(s);
+      word.appendChild(s);
     });
 
-    overlay.classList.add("show");
-
+    box.classList.add("on");
     setTimeout(() => {
-      overlay.classList.remove("show");
-      wordEl.innerHTML = "";
+      box.classList.remove("on");
+      word.innerHTML = "";
       resolve();
-    }, durationMs);
+    }, ms);
   });
 }
 
-/* ============================================================
-   FAMOSOS — nenhum selecionado por padrão
-   ============================================================ */
-const famousButtons = $$("#famousGrid button");
-
+const famous = $$("#famousGrid button");
 function selectFamous(name){
-  famousButtons.forEach(b => {
-    b.classList.toggle("selected", b.dataset.famous === name);
-  });
+  famous.forEach(b => b.classList.toggle("sel", b.dataset.famous === name));
   cfg.famous = name;
-  log(`Famoso selecionado: ${name}`);
+  log(`famoso: ${name}`);
 }
-
-famousButtons.forEach(b => {
-  b.classList.remove("selected");
-  b.addEventListener("click", () => selectFamous(b.dataset.famous));
-});
+famous.forEach(b => b.addEventListener("click", () => selectFamous(b.dataset.famous)));
 
 $("#applySens").onclick = async () => {
   const name = cfg.famous;
-  if (!name) { log("Selecione um famoso primeiro.", "err"); return; }
+  if (!name) { log("selecione um famoso", "er"); return; }
 
   if (name === "Dini FF") {
-    log("Dini FF: XRC rosa...", "ok");
+    log("Dini FF: XRC", "ok");
     await playFx("XRC", "fx-xrc", 1700);
     setToggle("precision", true);
     setToggle("aimEnabled", true);
-    safeNative("setFov", 90.0);
-    safeNative("applySensitivity", name);
-    log("Aim Legit + Precision + FOV 90% ativados (Dini FF)", "ok");
-  }
-  else if (name === "MandelaFov") {
-    log("MandelaFov: ZIMO roxo...", "ok");
+    native("setFov", 90.0);
+    native("applySensitivity", name);
+    log("aim legit + precision + fov 90%", "ok");
+  } else if (name === "MandelaFov") {
+    log("MandelaFov: ZIMO", "ok");
     await playFx("ZIMO", "fx-zimo", 1900);
     setToggle("aimEnabled", true);
     setToggle("precision", true);
-    safeNative("setFov", 90.0);
-    safeNative("applySensitivity", name);
-    log("Aim Legit + Precision + FOV 90% ativados (MandelaFov)", "ok");
-  }
-  else {
-    safeNative("applySensitivity", name);
-    log(`Sensibilidade aplicada: ${name}`, "ok");
+    native("setFov", 90.0);
+    native("applySensitivity", name);
+    log("aim legit + precision + fov 90%", "ok");
+  } else {
+    native("applySensitivity", name);
+    log(`sensibilidade: ${name}`, "ok");
   }
 };
 
-/* ============================================================
-   CONSOLE
-   ============================================================ */
 function log(msg, cls){
   const c = $("#console");
   if (!c) return;
-  const line = document.createElement("div");
-  line.innerHTML = `<span class="sys">[SISTEMA]</span> <span class="${cls||""}">${msg}</span>`;
-  c.appendChild(line);
+  const d = document.createElement("div");
+  d.innerHTML = `<b>[sistema]</b> <span class="${cls||""}">${msg}</span>`;
+  c.appendChild(d);
   c.scrollTop = c.scrollHeight;
 }
 
-/* ============================================================
-   INTENT FF
-   ============================================================ */
 function fireIntent(pkg, action){
-  const params = new URLSearchParams({
+  const p = new URLSearchParams({
     sens: cfg.famous || "Two9",
     fov: "90",
     precision: cfg.precision ? "legit" : "rage",
@@ -489,17 +607,14 @@ function fireIntent(pkg, action){
     delay: String(cfg.delay ?? 1.2),
     speed: cfg.speedLegit ? "1.30" : "1.0"
   }).toString();
-
-  const url = `intent://launch#Intent;scheme=freefire;package=${pkg};S.action=${action};S.data=${encodeURIComponent(params)};end`;
-  log(`Disparando intent para ${pkg}...`);
+  const url = `intent://launch#Intent;scheme=freefire;package=${pkg};S.action=${action};S.data=${encodeURIComponent(p)};end`;
+  log(`intent → ${pkg}`);
   window.location.href = url;
 }
 $("#intentNormal").onclick = () => fireIntent("com.dts.freefireth", "com.dts.freefireth.ACTION_OPTIMIZER");
-$("#intentMax").onclick    = () => fireIntent("com.dts.freefiremax", "com.dts.freefiremax.ACTION_OPTIMIZER");
+$("#intentMax").onclick = () => fireIntent("com.dts.freefiremax", "com.dts.freefiremax.ACTION_OPTIMIZER");
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
-}
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
