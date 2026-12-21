@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Lucroffz Optimizer</title>
 <meta name="theme-color" content="#0F0F0F">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{--primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;--text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;--success:#30D158;--danger:#F40009;--warn:#FFD60A}
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -130,7 +131,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 
 <div id="tab-mira" class="tab-content active">
 <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>Funções de Mira</h2><p>Ajustes de precisão</p></div></div>
-<div class="option-card" id="card-precision" onclick="togglePrecision(this)"><div class="option-info"><h3>Precision</h3><p>Ajuste visual de precisão (FOV 90%)</p></div><div class="toggle"></div></div>
+<div class="option-card" id="card-precision" onclick="togglePrecision(this)"><div class="option-info"><h3>Precision</h3><p>Modo Legit — mira não passa da cabeça</p></div><div class="toggle"></div></div>
 <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Aumentar Precisão</h3><p>Aumenta a precisão das armas</p></div><div class="toggle"></div></div>
 <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Reduzir Input Lag</h3><p>Otimiza a resposta do toque</p></div><div class="toggle"></div></div>
 <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>0 Delay Touch</h3><p>Tira o delay da tela</p></div><div class="toggle"></div></div>
@@ -246,8 +247,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 
 <script>
 const SENHA_CORRETA="Lucro7";
-
-let estadoFovPrecision = { fov: 90, precision: false };
+let estadoFovPrecision = { fov: 90, precision: false, rage: false };
 
 if(localStorage.getItem('lucroffz_logado')==='true'){
   document.getElementById('login-screen').classList.remove('active');
@@ -283,10 +283,13 @@ function togglePrecision(card){
   card.classList.toggle('active');
   const t=card.querySelector('.toggle');
   if(t)t.classList.toggle('active');
-  estadoFovPrecision.precision = card.classList.contains('active');
+
+  const ativo = card.classList.contains('active');
+  estadoFovPrecision.precision = ativo;
   estadoFovPrecision.fov = 90;
+  estadoFovPrecision.rage = false; // Aba Mira = LEGIT
   localStorage.setItem('lucroffz_fov_precision', JSON.stringify(estadoFovPrecision));
-  log('Precision ' + (estadoFovPrecision.precision ? 'ATIVADO' : 'DESATIVADO') + ' | FOV 90% fixo', 'FOV', estadoFovPrecision.precision ? 'ok' : 'scan');
+  log('Precision LEGIT ' + (ativo ? 'ATIVADO (não passa da cabeça)' : 'DESATIVADO'), 'FOV', ativo ? 'ok' : 'scan');
 }
 
 function selecionarUnico(card){
@@ -302,18 +305,21 @@ function selecionarGrid(item){
   document.getElementById('preview-x').textContent=item.dataset.x;
   document.getElementById('preview-y').textContent=item.dataset.y;
   document.getElementById('preview-dpi').textContent=item.dataset.dpi;
+
   const nome = item.dataset.nome;
 
   if(nome === 'Dini FF' || nome === 'MandelaFov'){
     estadoFovPrecision.fov = 90;
     estadoFovPrecision.precision = true;
+    estadoFovPrecision.rage = true;
     document.getElementById('card-precision').classList.add('active');
     document.getElementById('card-precision').querySelector('.toggle').classList.add('active');
     localStorage.setItem('lucroffz_fov_precision', JSON.stringify(estadoFovPrecision));
-    log('FOV 90% + Precision ativados para ' + nome, 'FOV', 'ok');
+    log('Precision RAGE ativado para ' + nome + ' (FOV 90% + Head Snap)', 'FOV', 'ok');
   }else{
     estadoFovPrecision.fov = 90;
     estadoFovPrecision.precision = false;
+    estadoFovPrecision.rage = false;
     document.getElementById('card-precision').classList.remove('active');
     document.getElementById('card-precision').querySelector('.toggle').classList.remove('active');
     localStorage.setItem('lucroffz_fov_precision', JSON.stringify(estadoFovPrecision));
@@ -401,29 +407,30 @@ function aplicarSensi(){
   localStorage.setItem('lucroffz_sensi',JSON.stringify({nome:nome,x:x,y:y,dpi:dpi}));
   if(nome==='Dini FF'){
     animacaoFX('XRC');
-    estadoFovPrecision.fov=90; estadoFovPrecision.precision=true;
+    estadoFovPrecision.fov=90; estadoFovPrecision.precision=true; estadoFovPrecision.rage=true;
   }else if(nome==='MandelaFov'){
     animacaoFX('ZIMO');
-    estadoFovPrecision.fov=90; estadoFovPrecision.precision=true;
+    estadoFovPrecision.fov=90; estadoFovPrecision.precision=true; estadoFovPrecision.rage=true;
   }
-  alert('Sensibilidade de '+nome+' salva!\nX: '+x+'\nY: '+y+'\nDPI: '+dpi+'\nFOV: 90% | Precision: ' + (estadoFovPrecision.precision?'ON':'OFF'));
+  localStorage.setItem('lucroffz_fov_precision', JSON.stringify(estadoFovPrecision));
+  alert('Sensibilidade de '+nome+' salva!\nX: '+x+'\nY: '+y+'\nDPI: '+dpi+'\nFOV: 90% | Precision: ' + (estadoFovPrecision.precision?'ON ('+(estadoFovPrecision.rage?'RAGE':'LEGIT')+')':'OFF'));
 }
 
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 
-async function passarPorcentagemParaCpp(percent, fov, precision){
-  const payload = { percent, fov, precision, timestamp: Date.now() };
+async function passarPorcentagemParaCpp(percent, fov, precision, rage){
+  const payload = { percent, fov, precision, rage, timestamp: Date.now() };
   try {
     if(window.AndroidBridge && window.AndroidBridge.receberDadosDoHtml){
       window.AndroidBridge.receberDadosDoHtml(JSON.stringify(payload));
-      log('Dados enviados ao C++ via AndroidBridge: ' + percent + '%', 'CPP', 'ok');
+      log('Dados enviados ao C++: ' + percent + '% | Rage=' + rage, 'CPP', 'ok');
     } else {
       await fetch('http://127.0.0.1:8080/update', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload)
       });
-      log('Dados enviados ao C++ via HTTP: ' + percent + '%', 'CPP', 'ok');
+      log('Dados enviados ao C++ via HTTP: ' + percent + '% | Rage=' + rage, 'CPP', 'ok');
     }
   } catch(e) {
     log('Bridge C++ não respondeu, usando Intent direto', 'CPP', 'scan');
@@ -444,7 +451,7 @@ async function injetar(jogo){
   const pacote=jogo==='Free Fire'?'com.dts.freefireth':'com.dts.freefiremax';
   const nomePacote=jogo==='Free Fire'?'FF':'FF MAX';
   const sensi=JSON.parse(localStorage.getItem('lucroffz_sensi')||'{}');
-  const fovPrecision=JSON.parse(localStorage.getItem('lucroffz_fov_precision')||'{"fov":90,"precision":false}');
+  const fovPrecision=JSON.parse(localStorage.getItem('lucroffz_fov_precision')||'{"fov":90,"precision":false,"rage":false}');
 
   log('Preparando Intent do '+nomePacote+'...','INTENT','scan');
   await sleep(300);
@@ -458,11 +465,11 @@ async function injetar(jogo){
 
   setProgress('Anexando parâmetros...',60);
   log('X='+(sensi.x||'0.21')+' Y='+(sensi.y||'0.10')+' DPI='+(sensi.dpi||'450'),'SENSI','ok');
-  log('FOV=90% Precision='+(fovPrecision.precision?'ON':'OFF'),'FOV','ok');
+  log('FOV=90% Precision='+(fovPrecision.precision?'ON ('+(fovPrecision.rage?'RAGE':'LEGIT')+')':'OFF'),'FOV','ok');
   await sleep(400);
 
   setProgress('Enviando % para C++...',75);
-  await passarPorcentagemParaCpp(75, fovPrecision.fov, fovPrecision.precision);
+  await passarPorcentagemParaCpp(75, fovPrecision.fov, fovPrecision.precision, fovPrecision.rage);
   await sleep(400);
 
   setProgress('Abrindo o jogo...',90);
@@ -475,7 +482,7 @@ async function injetar(jogo){
   const x=sensi.x||'0.21';
   const y=sensi.y||'0.10';
   const dpi=sensi.dpi||'450';
-  const extra=encodeURIComponent('lucroffz:x='+x+';y='+y+';dpi='+dpi+';fov=90;precision='+(fovPrecision.precision?1:0)+';percent='+percentualAtual);
+  const extra=encodeURIComponent('lucroffz:x='+x+';y='+y+';dpi='+dpi+';fov=90;precision='+(fovPrecision.precision?1:0)+';rage='+(fovPrecision.rage?1:0)+';percent='+percentualAtual);
   const url='intent://#Intent;package='+pacote+';scheme=freefire;S.lucroffz_sensi='+extra+';launchFlags=0x10000000;S.browser_fallback_url=https://play.google.com/store/apps/details?id='+pacote+';end';
 
   setTimeout(()=>{window.location.href=url;},1000);
