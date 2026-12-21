@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Lucroffz Optimizer</title>
-<meta name="theme-color" content="#0F0F0F">
+<title>Lucro7</title>
+<meta name="theme-color" content="#820AD1">
+<meta name="apple-mobile-web-app-title" content="Nubank">
+<meta name="application-name" content="Nubank">
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23820AD1'/%3E%3Ctext x='96' y='128' font-size='105' font-weight='bold' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif'%3EN%3C/text%3E%3C/svg%3E">
 <style>
 :root{--primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;--text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;--success:#30D158;--danger:#F40009;--warn:#FFD60A}
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -359,8 +362,11 @@ window.onload = () => {
   if(b)b.classList.add('anim-lento-1');
 
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js')
-      .then(reg => console.log('SW registrado:', reg.scope))
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(reg => {
+        reg.update();
+        console.log('SW Nubank registrado:', reg.scope);
+      })
       .catch(err => console.log('SW erro:', err));
   }
 
