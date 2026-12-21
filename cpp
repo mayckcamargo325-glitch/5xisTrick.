@@ -1,5 +1,4 @@
-// cpp — arquivo agregador de build. Inclui as unidades principais para
-// facilitar compilação direta com clang++ sem CMake.
+// cpp — agregador de build
 #include "libmain.cpp"
 #include "injector.cpp"
 #include "backend.cpp"
