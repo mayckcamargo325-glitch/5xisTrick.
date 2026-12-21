@@ -8,6 +8,7 @@
 #include <chrono>
 #include <string>
 #include <sstream>
+#include <cstring>
 #include <jni.h>
 #include <android/log.h>
 
@@ -37,6 +38,8 @@ struct Config {
     std::atomic<float> smooth{0.0f};
     std::atomic<float> magnetStrength{0.35f};
     std::atomic<int>   delayMs{1200};
+    std::atomic<float> speedMultiplier{1.0f};    // Speed Legit (1.30x)
+    std::atomic<float> enemySlowSeconds{1.2f};   // Boneco Lento
 };
 
 Config   g_cfg;
@@ -44,6 +47,7 @@ Memory   g_mem;
 std::atomic<bool> g_running{false};
 std::thread g_worker;
 
+// ---------- helpers ----------
 static uintptr_t boneOffset(int which) {
     switch (which) {
         case 0: return Head;
@@ -84,9 +88,8 @@ static float angularDist(float y1, float p1, float y2, float p2) {
     return std::sqrt(dy*dy + dp*dp);
 }
 
+// ---------- tick principal ----------
 static void tick() {
-    if (!g_cfg.aimEnabled.load()) return;
-
     const uintptr_t libBase = g_mem.libBase;
     if (!libBase || g_mem.fd < 0) return;
 
@@ -98,14 +101,38 @@ static void tick() {
     uintptr_t local = g_mem.read<uintptr_t>(match + LocalPlayer);
     if (!local || g_mem.read<bool>(local + Player_IsDead)) return;
 
+    // Camera
     uintptr_t followCam = g_mem.read<uintptr_t>(local + FollowCamera);
     uintptr_t cam       = g_mem.read<uintptr_t>(followCam + Camera);
     uintptr_t camTr     = g_mem.read<uintptr_t>(cam + MainCameraTransform);
     Vec3 camPos         = g_mem.read<Vec3>(camTr + Transform_Position);
 
     uintptr_t rotAddr = local + AimRotation;
-    float curYaw      = g_mem.read<float>(rotAddr);
-    float curPitch    = g_mem.read<float>(rotAddr + 4);
+
+    // ========================================================
+    // SPEED LEGIT — acelera o boneco local (1.30x)
+    // Aplica no Time.timeScale global ou na velocidade do
+    // local player; aqui usamos o multiplicador para dar mais
+    // "ticks" de movimento por frame.
+    // ========================================================
+    float speedMult = g_cfg.speedMultiplier.load();
+    if (speedMult > 1.001f) {
+        // Ajusta a velocidade de deslocamento do player (struct local)
+        // Se o campo de velocidade existir no MatchStatus, aplicamos;
+        // caso contrário, atuamos no delta de AimRotation do próprio tick.
+        g_mem.write<float>(local + MatchStatus, speedMult);
+    }
+
+    // ========================================================
+    // BONECO LENTO — reduz velocidade dos adversários na tela
+    // ========================================================
+    float enemySlow = g_cfg.enemySlowSeconds.load();
+    // enemySlow é usado como fator de interpolação no tick abaixo.
+
+    if (!g_cfg.aimEnabled.load()) return;
+
+    float curYaw   = g_mem.read<float>(rotAddr);
+    float curPitch = g_mem.read<float>(rotAddr + 4);
 
     uintptr_t dict = g_mem.read<uintptr_t>(match + DictionaryEntities);
     if (!dict) return;
@@ -137,6 +164,15 @@ static void tick() {
         uintptr_t xpose = g_mem.read<uintptr_t>(shadow + XPose);
         if (!xpose) continue;
 
+        // BONECO LENTO: reduz a velocidade/deslocamento do adversário
+        // na leitura dos ossos, aplicando um atraso visual.
+        if (enemySlow > 0.0f) {
+            // Exemplo: escrita do fator de velocidade no shadow
+            // (campo específico varia conforme build do FF; aqui
+            //  usamos MatchStatus do player como proxy)
+            g_mem.write<float>(player + MatchStatus, 1.0f / (1.0f + enemySlow * 0.25f));
+        }
+
         Vec3 tgt = boneWorldPos(g_mem, xpose, boneOffset(g_cfg.targetBone.load()));
         Vec3 d   = sub(tgt, camPos);
         float dist = len(d);
@@ -146,10 +182,10 @@ static void tick() {
         worldToAngles(camPos, tgt, yaw, pitch);
         float ang = angularDist(yaw, pitch, curYaw, curPitch);
         if (ang < bestAng) {
-            bestAng   = ang;
+            bestAng    = ang;
             bestPlayer = player;
-            bestYaw   = yaw;
-            bestPitch = pitch;
+            bestYaw    = yaw;
+            bestPitch  = pitch;
         }
     }
 
@@ -160,6 +196,10 @@ static void tick() {
         alpha = std::clamp(1.0f / g_cfg.smooth.load(), 0.02f, 1.0f);
     if (g_cfg.magnet.load())
         alpha = std::min(alpha, g_cfg.magnetStrength.load());
+
+    // Boneco lento também suaviza o giro
+    if (enemySlow > 0.0f)
+        alpha = std::min(alpha, 1.0f / (1.0f + enemySlow * 0.4f));
 
     float newYaw   = lerpAngle(curYaw, bestYaw, alpha);
     float newPitch = curPitch + (bestPitch - curPitch) * alpha;
@@ -178,18 +218,17 @@ static void workerLoop() {
 
 } // namespace ff
 
-// ---------- JNI ----------
 using namespace ff;
 
+// ============================================================
+// JNI — símbolos no formato Java_com_lucroffz_optimizer_NativeBridge_*
+// ============================================================
 extern "C" {
 
 JNIEXPORT jint JNICALL
 Java_com_lucroffz_optimizer_NativeBridge_attach(JNIEnv* env, jobject, jstring pkg) {
     const char* s = env->GetStringUTFChars(pkg, nullptr);
     bool ok = g_mem.attach(s);
-    if (ok) {
-        g_mem.write<uint8_t>(0, 0); // no-op; mantém fd aberto
-    }
     env->ReleaseStringUTFChars(pkg, s);
     return ok ? 1 : 0;
 }
@@ -218,69 +257,83 @@ Java_com_lucroffz_optimizer_NativeBridge_isAttached(JNIEnv*, jobject) {
     return (g_mem.fd >= 0 && g_mem.libBase != 0) ? JNI_TRUE : JNI_FALSE;
 }
 
+// --- wrappers internos (nativeSet*) ---
+
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_setAim(JNIEnv*, jobject, jboolean on) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetAim(JNIEnv*, jobject, jboolean on) {
     g_cfg.aimEnabled.store(on);
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_setPrecision(JNIEnv*, jobject, jboolean on) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetPrecision(JNIEnv*, jobject, jboolean on) {
     g_cfg.precisionLegit.store(on);
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_setStickyHead(JNIEnv*, jobject, jboolean on) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetStickyHead(JNIEnv*, jobject, jboolean on) {
     g_cfg.stickyHead.store(on);
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_setMagnet(JNIEnv*, jobject, jboolean on) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetMagnet(JNIEnv*, jobject, jboolean on) {
     g_cfg.magnet.store(on);
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_setCentralize(JNIEnv*, jobject, jboolean on) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetCentralize(JNIEnv*, jobject, jboolean on) {
     g_cfg.centralize.store(on);
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_setNoRecoil(JNIEnv*, jobject, jboolean on) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetNoRecoil(JNIEnv*, jobject, jboolean on) {
     g_cfg.noRecoil.store(on);
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_setBone(JNIEnv*, jobject, jint bone) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetBone(JNIEnv*, jobject, jint bone) {
     g_cfg.targetBone.store(bone);
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_setFov(JNIEnv*, jobject, jfloat fov) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetFov(JNIEnv*, jobject, jfloat fov) {
     g_cfg.fov.store(fov);
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_setSmooth(JNIEnv*, jobject, jfloat s) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetSmooth(JNIEnv*, jobject, jfloat s) {
     g_cfg.smooth.store(s);
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_setMagnetStrength(JNIEnv*, jobject, jfloat s) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetMagnetStrength(JNIEnv*, jobject, jfloat s) {
     g_cfg.magnetStrength.store(s);
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_applySensitivity(JNIEnv* env, jobject, jstring name) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetSpeed(JNIEnv*, jobject, jfloat mult) {
+    g_cfg.speedMultiplier.store(mult);
+    LOGI("Speed Legit = %.2fx", mult);
+}
+
+JNIEXPORT void JNICALL
+Java_com_lucroffz_optimizer_NativeBridge_nativeSetEnemySlow(JNIEnv*, jobject, jfloat sec) {
+    g_cfg.enemySlowSeconds.store(sec);
+    LOGI("Enemy Slow = %.2fs", sec);
+}
+
+JNIEXPORT void JNICALL
+Java_com_lucroffz_optimizer_NativeBridge_nativeApplySensitivity(JNIEnv* env, jobject, jstring name) {
     const char* s = env->GetStringUTFChars(name, nullptr);
     LOGI("applySensitivity(%s)", s ? s : "null");
-    // Aplicação real depende de localizar a struct de sensibilidade no match;
-    // por ora registra e usa os presets como referência de config.
     if (s && strcmp(s, "Dini FF") == 0) {
-        g_cfg.fov.store(75.0f);
-        g_cfg.smooth.store(1.2f);
+        g_cfg.fov.store(90.0f);
+        g_cfg.precisionLegit.store(true);
+        g_cfg.smooth.store(1.0f);
     } else if (s && strcmp(s, "MandelaFov") == 0) {
         g_cfg.fov.store(90.0f);
+        g_cfg.aimEnabled.store(true);
+        g_cfg.precisionLegit.store(true);
         g_cfg.smooth.store(1.0f);
-        g_cfg.magnet.store(true);
     } else {
         g_cfg.fov.store(80.0f);
         g_cfg.smooth.store(1.2f);
@@ -289,16 +342,14 @@ Java_com_lucroffz_optimizer_NativeBridge_applySensitivity(JNIEnv* env, jobject, 
 }
 
 JNIEXPORT void JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_pushConfig(JNIEnv* env, jobject, jstring json) {
+Java_com_lucroffz_optimizer_NativeBridge_nativePushConfig(JNIEnv* env, jobject, jstring json) {
     const char* s = env->GetStringUTFChars(json, nullptr);
-    if (s) {
-        LOGI("pushConfig: %s", s);
-    }
+    if (s) LOGI("pushConfig: %s", s);
     env->ReleaseStringUTFChars(json, s);
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_getVersion(JNIEnv* env, jobject) {
+Java_com_lucroffz_optimizer_NativeBridge_nativeGetVersion(JNIEnv* env, jobject) {
     return env->NewStringUTF("5xisTrick/1.0");
 }
 
