@@ -1,25 +1,17 @@
 {
-  "name": "Nubank",
-  "short_name": "Nubank",
-  "description": "Banco digital Nubank",
+  "name": "Lucroffz Optimizer",
+  "short_name": "Lucroffz",
+  "description": "Acesso Restrito • Intent FF",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
+  "background_color": "#0b0b12",
+  "theme_color": "#a020f0",
   "orientation": "portrait",
-  "background_color": "#820AD1",
-  "theme_color": "#820AD1",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23820AD1'/%3E%3Ctext x='256' y='340' font-size='280' font-weight='bold' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif'%3EN%3C/text%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23820AD1'/%3E%3Ctext x='96' y='128' font-size='105' font-weight='bold' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif'%3EN%3C/text%3E%3C/svg%3E",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%230b0b12'/%3E%3Ctext x='64' y='82' font-size='64' text-anchor='middle'%3E%F0%9F%9A%B6%3C/text%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
     }
   ]
 }
