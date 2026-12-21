@@ -65,10 +65,21 @@ header .emoji{font-size:24px;}
 .dot{width:22px; height:22px; border-radius:50%; border:2px solid #444; flex:0 0 auto; position:relative;}
 .radio.selected .dot{border-color:var(--purple);}
 .radio.selected .dot::after{content:""; position:absolute; inset:4px; border-radius:50%; background:var(--purple);}
+
+/* Grid dos famosos — seleção garantida */
 .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
-.grid2 button{padding:18px 10px; border-radius:14px; border:1px solid var(--line); background:var(--card);
-  color:var(--txt); font-weight:700; font-size:14px; cursor:pointer;}
-.grid2 button.selected{border-color:var(--purple); background:#1b0f2b;}
+.grid2 button{
+  padding:18px 10px; border-radius:14px; border:1px solid var(--line); background:var(--card);
+  color:var(--txt); font-weight:700; font-size:14px; cursor:pointer;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.grid2 button.selected{
+  border-color: var(--purple) !important;
+  background: #1b0f2b !important;
+  box-shadow: 0 0 0 2px rgba(160,32,240,.45);
+  color: #fff;
+}
+
 .cyber-box{border:1px solid #164e63; background:rgba(8,51,68,.35); border-radius:16px; padding:16px; margin-top:12px;}
 .cyber-box h3{margin:0 0 8px; color:var(--cyan); font-size:15px;}
 .cyber-box p{margin:0; color:#a5f3fc; font-size:13px; line-height:1.5;}
@@ -89,6 +100,39 @@ header .emoji{font-size:24px;}
   display:flex; justify-content:center; margin-top:12px;}
 .boneco-card .walker{font-size:56px; animation:walk 1.4s ease-in-out infinite alternate;}
 @keyframes walk{from{transform:translateX(-18px)} to{transform:translateX(18px)}}
+
+/* ============================================================
+   ANIMAÇÃO XRC (rosa) e ZIMO (roxo) — letras caindo
+   ============================================================ */
+#fxOverlay{
+  position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+  pointer-events:none; z-index:9999;
+}
+#fxOverlay.show{display:flex;}
+.fx-word{
+  display:flex; gap:6px; font-weight:900; font-size:64px; letter-spacing:4px;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  user-select:none;
+}
+.fx-letter{
+  display:inline-block;
+  opacity:0;
+  transform: translateY(-80px) scale(0.9);
+  animation: fxDrop 0.45s cubic-bezier(.2,.9,.3,1.2) forwards;
+}
+@keyframes fxDrop{
+  0%   { opacity:0; transform: translateY(-80px) scale(.9); }
+  60%  { opacity:1; transform: translateY(8px) scale(1.05); }
+  100% { opacity:1; transform: translateY(0) scale(1); }
+}
+.fx-xrc{
+  color: #ff2fd0;
+  text-shadow: 0 0 12px #ff2fd0, 0 0 32px #ff2fd0, 0 0 60px rgba(255,47,208,.6);
+}
+.fx-zimo{
+  color: #a020f0;
+  text-shadow: 0 0 12px #a020f0, 0 0 32px #a020f0, 0 0 60px rgba(160,32,240,.6);
+}
 </style>
 </head>
 <body>
@@ -159,10 +203,50 @@ header .emoji{font-size:24px;}
   </section>
 
   <section class="section" id="tab-sens">
-    <div class="title"><span class="ico">⚙️</span><div><h2>SENSIBILIDADE</h2><small>Presets de jogadores</small></div></div>
-    <div style="margin-top:18px; color:var(--dim); font-weight:700; font-size:13px; letter-spacing:1px;">ESCOLHA O FAMOSO</div>
-    <div class="grid2" id="famousGrid"></div>
-    <button class="btn btn-purple" id="applySens" style="margin-top:18px;">APLICAR SENSIBILIDADE</button>
+    <div class="title">
+      <span class="ico">⚙️</span>
+      <div>
+        <h2>SENSIBILIDADE</h2>
+        <small>Presets de jogadores</small>
+      </div>
+    </div>
+
+    <div style="margin-top:18px; color:var(--dim); font-weight:700; font-size:13px; letter-spacing:1px;">
+      ESCOLHA O FAMOSO
+    </div>
+
+    <div class="grid2" id="famousGrid">
+      <button type="button" data-famous="Two9">Two9</button>
+      <button type="button" data-famous="Dini FF">Dini FF</button>
+      <button type="button" data-famous="Steike">Steike</button>
+      <button type="button" data-famous="Suesa">Suesa</button>
+      <button type="button" data-famous="Dantes">Dantes</button>
+      <button type="button" data-famous="Novak">Novak</button>
+      <button type="button" data-famous="Ketchup">Ketchup</button>
+      <button type="button" data-famous="WI">WI</button>
+      <button type="button" data-famous="Surf">Surf</button>
+      <button type="button" data-famous="Zangadoffx">Zangadoffx</button>
+      <button type="button" data-famous="Zangado7xis">Zangado7xis</button>
+      <button type="button" data-famous="Ninja Top">Ninja Top</button>
+      <button type="button" data-famous="Carro Chefe">Carro Chefe</button>
+      <button type="button" data-famous="Zullu771">Zullu771</button>
+      <button type="button" data-famous="Fantasma Ip">Fantasma Ip</button>
+      <button type="button" data-famous="Phzin7">Phzin7</button>
+      <button type="button" data-famous="Fzn Fps">Fzn Fps</button>
+      <button type="button" data-famous="Ruok">Ruok</button>
+      <button type="button" data-famous="Bak">Bak</button>
+      <button type="button" data-famous="MandelaFov">MandelaFov</button>
+      <button type="button" data-famous="RyanD">RyanD</button>
+      <button type="button" data-famous="PecinhaRlq">PecinhaRlq</button>
+      <button type="button" data-famous="Diamondffz">Diamondffz</button>
+      <button type="button" data-famous="DiamondRlq">DiamondRlq</button>
+      <button type="button" data-famous="Melhor Android">Melhor Android</button>
+      <button type="button" data-famous="DiegoVidaRasa_____">DiegoVidaRasa_____</button>
+    </div>
+
+    <button class="btn btn-purple" id="applySens" style="margin-top:18px;">
+      APLICAR SENSIBILIDADE
+    </button>
   </section>
 
   <section class="section" id="tab-boneco">
@@ -200,30 +284,25 @@ header .emoji{font-size:24px;}
   </section>
 </div>
 
+<!-- Overlay das animações XRC / ZIMO -->
+<div id="fxOverlay"><div class="fx-word" id="fxWord"></div></div>
+
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 
+/* ============================================================
+   AUTENTICAÇÃO — key: Lucro7
+   ============================================================ */
 const KEY_PLAIN = "Lucro7";
 const SESSION_FLAG = "lucroffz_unlocked";
 
-async function sha256(str){
-  const buf = new TextEncoder().encode(str);
-  if (window.crypto && crypto.subtle) {
-    const h = await crypto.subtle.digest("SHA-256", buf);
-    return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2,"0")).join("");
-  }
-  return null;
-}
-
-$("#enter").onclick = async () => {
+$("#enter").onclick = () => {
   const val = $("#pass").value.trim();
   const err = $("#err");
   err.textContent = "";
   if (!val) { err.textContent = "Digite a senha."; return; }
-  const h = await sha256(val);
-  const ok = (h !== null) ? (val === KEY_PLAIN) : (val === KEY_PLAIN);
-  if (ok) {
+  if (val === KEY_PLAIN) {
     sessionStorage.setItem(SESSION_FLAG, "1");
     unlock();
   } else {
@@ -239,6 +318,9 @@ function unlock(){
 }
 if (sessionStorage.getItem(SESSION_FLAG) === "1") unlock();
 
+/* ============================================================
+   TABS
+   ============================================================ */
 $$(".tab").forEach(t => t.onclick = () => {
   $$(".tab").forEach(x => x.classList.remove("active"));
   $$(".section").forEach(x => x.classList.remove("active"));
@@ -246,26 +328,28 @@ $$(".tab").forEach(t => t.onclick = () => {
   $("#tab-" + t.dataset.tab).classList.add("active");
 });
 
+/* ============================================================
+   ESTADO / PERSISTÊNCIA
+   ============================================================ */
 const cfg = JSON.parse(localStorage.getItem("lucroffz_cfg") || "{}");
 function saveCfg(){ localStorage.setItem("lucroffz_cfg", JSON.stringify(cfg)); }
 
-function nativeSet(key, val){
-  if (!window.NativeBridge) return;
-  const map = {
-    precision:     "setPrecision",
-    stickyHead:    "setStickyHead",
-    magnet:        "setMagnet",
-    centralize:    "setCentralize",
-    noRecoil:      "setNoRecoil",
-  };
-  if (map[key] && typeof window.NativeBridge[map[key]] === "function") {
-    try { window.NativeBridge[map[key]](!!val); } catch(e){}
-  }
-  if (key === "aimEnabled" && window.NativeBridge.setAim) {
-    try { window.NativeBridge.setAim(!!val); } catch(e){}
-  }
-  if (window.NativeBridge.pushConfig) {
-    try { window.NativeBridge.pushConfig(JSON.stringify(cfg)); } catch(e){}
+function setToggle(key, val){
+  const el = document.querySelector(`input[data-cfg="${key}"]`);
+  if (el) el.checked = !!val;
+  cfg[key] = !!val;
+  if (window.NativeBridge) {
+    const map = {
+      precision:   "setPrecision",
+      stickyHead:  "setStickyHead",
+      magnet:      "setMagnet",
+      centralize:  "setCentralize",
+      noRecoil:    "setNoRecoil",
+    };
+    const fn = map[key];
+    if (fn && typeof window.NativeBridge[fn] === "function") {
+      try { window.NativeBridge[fn](!!val); } catch(e){}
+    }
   }
 }
 
@@ -275,11 +359,14 @@ $$("input[data-cfg]").forEach(el => {
   el.onchange = () => {
     cfg[key] = el.checked;
     saveCfg();
-    nativeSet(key, el.checked);
+    setToggle(key, el.checked);
     log(`Toggle ${key}: ${el.checked ? "ON" : "OFF"}`);
   };
 });
 
+/* ============================================================
+   ALVO DA MIRA (bones)
+   ============================================================ */
 $$("#boneList .radio").forEach(r => {
   if (cfg.bone !== undefined && parseInt(r.dataset.bone,10) === cfg.bone) {
     $$("#boneList .radio").forEach(x => x.classList.remove("selected"));
@@ -297,6 +384,9 @@ $$("#boneList .radio").forEach(r => {
   };
 });
 
+/* ============================================================
+   BONECO LENTO
+   ============================================================ */
 $$("#delayList .radio").forEach(r => {
   if (cfg.delay !== undefined && parseFloat(r.dataset.delay) === cfg.delay) {
     $$("#delayList .radio").forEach(x => x.classList.remove("selected"));
@@ -314,33 +404,112 @@ $$("#delayList .radio").forEach(r => {
   };
 });
 
-const FAMOUS = [
-  "Two9","Dini FF","Steike","Suesa","Dantes","Novak","Ketchup","WI","Surf","Zangadoffx",
-  "Zangado7xis","Ninja Top","Carro Chefe","Zullu771","Fantasma Ip","Phzin7","Fzn Fps","Ruok",
-  "Bak","MandelaFov","RyanD","PecinhaRlq","Diamondffz","DiamondRlq","Melhor Android","DiegoVidaRasa_____"
-];
-const grid = $("#famousGrid");
-FAMOUS.forEach(name => {
-  const b = document.createElement("button");
-  b.textContent = name;
-  if (cfg.famous === name) b.classList.add("selected");
-  b.onclick = () => {
-    $$("#famousGrid button").forEach(x => x.classList.remove("selected"));
-    b.classList.add("selected");
-    cfg.famous = name;
-    saveCfg();
-    log(`Famoso selecionado: ${name}`);
-  };
-  grid.appendChild(b);
+/* ============================================================
+   ANIMAÇÃO XRC / ZIMO — letras caindo
+   ============================================================ */
+function playFx(text, cls, durationMs){
+  return new Promise(resolve => {
+    const overlay = $("#fxOverlay");
+    const wordEl  = $("#fxWord");
+    wordEl.innerHTML = "";
+    wordEl.className = "fx-word " + cls;
+
+    const letters = text.split("");
+    letters.forEach((ch, i) => {
+      const s = document.createElement("span");
+      s.className = "fx-letter";
+      s.textContent = ch;
+      s.style.animationDelay = (i * 0.09) + "s";
+      wordEl.appendChild(s);
+    });
+
+    overlay.classList.add("show");
+    setTimeout(() => {
+      overlay.classList.remove("show");
+      wordEl.innerHTML = "";
+      resolve();
+    }, durationMs);
+  });
+}
+
+/* ============================================================
+   FAMOSOS (SENSIBILIDADE)
+   ============================================================ */
+const famousButtons = $$("#famousGrid button");
+
+function selectFamous(name){
+  famousButtons.forEach(b => {
+    if (b.dataset.famous === name) b.classList.add("selected");
+    else b.classList.remove("selected");
+  });
+  cfg.famous = name;
+  saveCfg();
+  log(`Famoso selecionado: ${name}`);
+}
+
+famousButtons.forEach(b => {
+  if (cfg.famous === b.dataset.famous) b.classList.add("selected");
+  b.addEventListener("click", () => selectFamous(b.dataset.famous));
 });
-$("#applySens").onclick = () => {
-  if (!cfg.famous) { log("Selecione um famoso primeiro.", "err"); return; }
-  if (window.NativeBridge && window.NativeBridge.applySensitivity) {
-    try { window.NativeBridge.applySensitivity(cfg.famous); } catch(e){}
+
+if (!cfg.famous && famousButtons.length) {
+  selectFamous(famousButtons[0].dataset.famous);
+}
+
+/* Aplicar sensibilidade com efeitos especiais */
+$("#applySens").onclick = async () => {
+  const name = cfg.famous;
+  if (!name) { log("Selecione um famoso primeiro.", "err"); return; }
+
+  if (name === "Dini FF") {
+    // XRC rosa caindo + ativa Precision (Legit) + FOV 90%
+    log("Dini FF: disparando XRC rosa...", "ok");
+    await playFx("XRC", "fx-xrc", 1600);
+
+    setToggle("precision", true);
+    saveCfg();
+    if (window.NativeBridge) {
+      if (window.NativeBridge.setFov) {
+        try { window.NativeBridge.setFov(90.0); } catch(e){}
+      }
+      if (window.NativeBridge.applySensitivity) {
+        try { window.NativeBridge.applySensitivity(name); } catch(e){}
+      }
+    }
+    log("Precision Rage ativado • FOV 90%", "ok");
   }
-  log(`Sensibilidade aplicada: ${cfg.famous}`, "ok");
+  else if (name === "MandelaFov") {
+    // ZIMO roxo caindo + ativa Aim Legit + Precision + FOV 90%
+    log("MandelaFov: disparando ZIMO roxo...", "ok");
+    await playFx("ZIMO", "fx-zimo", 1800);
+
+    setToggle("aimEnabled", true);
+    setToggle("precision", true);
+    saveCfg();
+    if (window.NativeBridge) {
+      if (window.NativeBridge.setAim) {
+        try { window.NativeBridge.setAim(true); } catch(e){}
+      }
+      if (window.NativeBridge.setFov) {
+        try { window.NativeBridge.setFov(90.0); } catch(e){}
+      }
+      if (window.NativeBridge.applySensitivity) {
+        try { window.NativeBridge.applySensitivity(name); } catch(e){}
+      }
+    }
+    log("Aim Legit + Precision + FOV 90% ativados", "ok");
+  }
+  else {
+    if (window.NativeBridge && window.NativeBridge.applySensitivity) {
+      try { window.NativeBridge.applySensitivity(name); } catch(e){}
+    }
+    log(`Sensibilidade aplicada: ${name}`, "ok");
+  }
 };
 
+/* ============================================================
+   CONSOLE
+   ============================================================ */
 function log(msg, cls){
   const c = $("#console");
   if (!c) return;
@@ -350,6 +519,9 @@ function log(msg, cls){
   c.scrollTop = c.scrollHeight;
 }
 
+/* ============================================================
+   INTENT FF
+   ============================================================ */
 function fireIntent(pkg, action){
   saveCfg();
   const params = new URLSearchParams({
