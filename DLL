@@ -1,7 +1,5 @@
 #!/system/bin/sh
-# DLL — script de build/invoke da lib nativa
-# Compila lib5xis.so via NDK e deixa o artefato no mesmo diretório.
-
+# DLL — compila lib5xis.so via NDK
 NDK=${ANDROID_NDK:-$HOME/android-ndk}
 CLANG="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang++"
 
