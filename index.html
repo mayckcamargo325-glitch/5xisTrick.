@@ -65,8 +65,6 @@ header .emoji{font-size:24px;}
 .dot{width:22px; height:22px; border-radius:50%; border:2px solid #444; flex:0 0 auto; position:relative;}
 .radio.selected .dot{border-color:var(--purple);}
 .radio.selected .dot::after{content:""; position:absolute; inset:4px; border-radius:50%; background:var(--purple);}
-
-/* Grid dos famosos — seleção garantida */
 .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
 .grid2 button{
   padding:18px 10px; border-radius:14px; border:1px solid var(--line); background:var(--card);
@@ -79,7 +77,6 @@ header .emoji{font-size:24px;}
   box-shadow: 0 0 0 2px rgba(160,32,240,.45);
   color: #fff;
 }
-
 .cyber-box{border:1px solid #164e63; background:rgba(8,51,68,.35); border-radius:16px; padding:16px; margin-top:12px;}
 .cyber-box h3{margin:0 0 8px; color:var(--cyan); font-size:15px;}
 .cyber-box p{margin:0; color:#a5f3fc; font-size:13px; line-height:1.5;}
@@ -102,36 +99,35 @@ header .emoji{font-size:24px;}
 @keyframes walk{from{transform:translateX(-18px)} to{transform:translateX(18px)}}
 
 /* ============================================================
-   ANIMAÇÃO XRC (rosa) e ZIMO (roxo) — letras caindo
+   OVERLAY DAS ANIMAÇÕES XRC (rosa) / ZIMO (roxo)
    ============================================================ */
 #fxOverlay{
   position:fixed; inset:0; display:none; align-items:center; justify-content:center;
-  pointer-events:none; z-index:9999;
+  pointer-events:none; z-index:99999; background:rgba(0,0,0,0.25);
+  backdrop-filter: blur(2px);
 }
 #fxOverlay.show{display:flex;}
 .fx-word{
-  display:flex; gap:6px; font-weight:900; font-size:64px; letter-spacing:4px;
-  font-family: 'Segoe UI', Roboto, sans-serif;
-  user-select:none;
+  display:flex; gap:8px; font-weight:900; font-size:72px; letter-spacing:6px;
+  font-family:'Segoe UI', Roboto, sans-serif; user-select:none;
 }
 .fx-letter{
-  display:inline-block;
-  opacity:0;
-  transform: translateY(-80px) scale(0.9);
-  animation: fxDrop 0.45s cubic-bezier(.2,.9,.3,1.2) forwards;
+  display:inline-block; opacity:0;
+  transform: translateY(-120px) scale(0.8);
+  animation: fxDrop 0.5s cubic-bezier(.2,.9,.3,1.25) forwards;
 }
 @keyframes fxDrop{
-  0%   { opacity:0; transform: translateY(-80px) scale(.9); }
-  60%  { opacity:1; transform: translateY(8px) scale(1.05); }
+  0%   { opacity:0; transform: translateY(-120px) scale(.8); }
+  65%  { opacity:1; transform: translateY(10px) scale(1.08); }
   100% { opacity:1; transform: translateY(0) scale(1); }
 }
 .fx-xrc{
-  color: #ff2fd0;
-  text-shadow: 0 0 12px #ff2fd0, 0 0 32px #ff2fd0, 0 0 60px rgba(255,47,208,.6);
+  color:#ff2fd0;
+  text-shadow:0 0 12px #ff2fd0, 0 0 32px #ff2fd0, 0 0 64px rgba(255,47,208,.65);
 }
 .fx-zimo{
-  color: #a020f0;
-  text-shadow: 0 0 12px #a020f0, 0 0 32px #a020f0, 0 0 60px rgba(160,32,240,.6);
+  color:#a020f0;
+  text-shadow:0 0 12px #a020f0, 0 0 32px #a020f0, 0 0 64px rgba(160,32,240,.65);
 }
 </style>
 </head>
@@ -180,6 +176,10 @@ header .emoji{font-size:24px;}
     <div class="row"><div class="info"><h3>Mira Centralizada</h3><p>Centraliza no alvo selecionado</p></div>
       <label class="switch"><input type="checkbox" data-cfg="centralize"><span class="slider"></span></label></div>
 
+    <!-- NOVO: SPEED LEGIT 1.30x -->
+    <div class="row"><div class="info"><h3>Speed Legit</h3><p>Deixa seu boneco 1.30x mais rápido</p></div>
+      <label class="switch"><input type="checkbox" data-cfg="speedLegit"><span class="slider"></span></label></div>
+
     <div style="margin-top:18px; color:var(--dim); font-weight:700; font-size:13px; letter-spacing:1px;">ALVO DA MIRA</div>
     <div class="radio-list" id="boneList">
       <div class="radio selected" data-bone="0"><div class="info"><h3>Cabeça</h3></div><span class="dot"></span></div>
@@ -205,16 +205,11 @@ header .emoji{font-size:24px;}
   <section class="section" id="tab-sens">
     <div class="title">
       <span class="ico">⚙️</span>
-      <div>
-        <h2>SENSIBILIDADE</h2>
-        <small>Presets de jogadores</small>
-      </div>
+      <div><h2>SENSIBILIDADE</h2><small>Presets de jogadores</small></div>
     </div>
-
     <div style="margin-top:18px; color:var(--dim); font-weight:700; font-size:13px; letter-spacing:1px;">
       ESCOLHA O FAMOSO
     </div>
-
     <div class="grid2" id="famousGrid">
       <button type="button" data-famous="Two9">Two9</button>
       <button type="button" data-famous="Dini FF">Dini FF</button>
@@ -243,14 +238,13 @@ header .emoji{font-size:24px;}
       <button type="button" data-famous="Melhor Android">Melhor Android</button>
       <button type="button" data-famous="DiegoVidaRasa_____">DiegoVidaRasa_____</button>
     </div>
-
     <button class="btn btn-purple" id="applySens" style="margin-top:18px;">
       APLICAR SENSIBILIDADE
     </button>
   </section>
 
   <section class="section" id="tab-boneco">
-    <div class="title"><span class="ico">🚶</span><div><h2>BONECO LENTO</h2><small>Ajuste de velocidade</small></div></div>
+    <div class="title"><span class="ico">🚶</span><div><h2>BONECO LENTO</h2><small>Deixa os adversários mais lentos na sua tela</small></div></div>
     <div class="boneco-card"><div class="walker">🚶</div></div>
     <div class="radio-list" id="delayList">
       <div class="radio selected" data-delay="1.2"><div class="info"><h3>Atraso Mínimo 1,2s</h3><p>Mira clean</p></div><span class="dot"></span></div>
@@ -284,7 +278,7 @@ header .emoji{font-size:24px;}
   </section>
 </div>
 
-<!-- Overlay das animações XRC / ZIMO -->
+<!-- Overlay das animações -->
 <div id="fxOverlay"><div class="fx-word" id="fxWord"></div></div>
 
 <script>
@@ -334,31 +328,42 @@ $$(".tab").forEach(t => t.onclick = () => {
 const cfg = JSON.parse(localStorage.getItem("lucroffz_cfg") || "{}");
 function saveCfg(){ localStorage.setItem("lucroffz_cfg", JSON.stringify(cfg)); }
 
+function safeNative(fn, ...args){
+  if (!window.NativeBridge) return;
+  if (typeof window.NativeBridge[fn] !== "function") return;
+  try { window.NativeBridge[fn](...args); } catch(e){}
+}
+
 function setToggle(key, val){
   const el = document.querySelector(`input[data-cfg="${key}"]`);
   if (el) el.checked = !!val;
   cfg[key] = !!val;
-  if (window.NativeBridge) {
-    const map = {
-      precision:   "setPrecision",
-      stickyHead:  "setStickyHead",
-      magnet:      "setMagnet",
-      centralize:  "setCentralize",
-      noRecoil:    "setNoRecoil",
-    };
-    const fn = map[key];
-    if (fn && typeof window.NativeBridge[fn] === "function") {
-      try { window.NativeBridge[fn](!!val); } catch(e){}
+
+  const map = {
+    precision:      "setPrecision",
+    stickyHead:     "setStickyHead",
+    magnet:         "setMagnet",
+    centralize:     "setCentralize",
+    noRecoil:       "setNoRecoil",
+    speedLegit:     "setSpeed",          // 1.30x
+    aimEnabled:     "setAim",
+  };
+  const fn = map[key];
+  if (fn) {
+    if (key === "speedLegit") {
+      safeNative(fn, val ? 1.30 : 1.0);
+    } else {
+      safeNative(fn, !!val);
     }
   }
+  safeNative("pushConfig", JSON.stringify(cfg));
+  saveCfg();
 }
 
 $$("input[data-cfg]").forEach(el => {
   const key = el.dataset.cfg;
   el.checked = !!cfg[key];
   el.onchange = () => {
-    cfg[key] = el.checked;
-    saveCfg();
     setToggle(key, el.checked);
     log(`Toggle ${key}: ${el.checked ? "ON" : "OFF"}`);
   };
@@ -377,15 +382,13 @@ $$("#boneList .radio").forEach(r => {
     r.classList.add("selected");
     cfg.bone = parseInt(r.dataset.bone, 10);
     saveCfg();
-    if (window.NativeBridge && window.NativeBridge.setBone) {
-      try { window.NativeBridge.setBone(cfg.bone); } catch(e){}
-    }
+    safeNative("setBone", cfg.bone);
     log(`Osso alvo: ${r.querySelector("h3").textContent}`);
   };
 });
 
 /* ============================================================
-   BONECO LENTO
+   BONECO LENTO — adversários mais lentos na sua tela
    ============================================================ */
 $$("#delayList .radio").forEach(r => {
   if (cfg.delay !== undefined && parseFloat(r.dataset.delay) === cfg.delay) {
@@ -397,33 +400,41 @@ $$("#delayList .radio").forEach(r => {
     r.classList.add("selected");
     cfg.delay = parseFloat(r.dataset.delay);
     saveCfg();
-    if (window.NativeBridge && window.NativeBridge.setSmooth) {
-      try { window.NativeBridge.setSmooth(cfg.delay); } catch(e){}
-    }
-    log(`Atraso: ${cfg.delay}s`);
+
+    // Aplica lentidão nos adversários (não em você)
+    safeNative("setEnemySlow", cfg.delay);
+    safeNative("setSmooth", cfg.delay);
+
+    log(`Boneco lento (inimigos): atraso ${cfg.delay}s`, "ok");
   };
 });
 
 /* ============================================================
-   ANIMAÇÃO XRC / ZIMO — letras caindo
+   ANIMAÇÃO XRC / ZIMO (letras caindo)
    ============================================================ */
 function playFx(text, cls, durationMs){
   return new Promise(resolve => {
     const overlay = $("#fxOverlay");
     const wordEl  = $("#fxWord");
-    wordEl.innerHTML = "";
-    wordEl.className = "fx-word " + cls;
 
-    const letters = text.split("");
-    letters.forEach((ch, i) => {
+    // Limpa qualquer animação anterior
+    wordEl.innerHTML = "";
+    overlay.classList.remove("show");
+
+    // Força reflow para reiniciar animações CSS
+    void wordEl.offsetWidth;
+
+    wordEl.className = "fx-word " + cls;
+    text.split("").forEach((ch, i) => {
       const s = document.createElement("span");
       s.className = "fx-letter";
       s.textContent = ch;
-      s.style.animationDelay = (i * 0.09) + "s";
+      s.style.animationDelay = (i * 0.12) + "s";
       wordEl.appendChild(s);
     });
 
     overlay.classList.add("show");
+
     setTimeout(() => {
       overlay.classList.remove("show");
       wordEl.innerHTML = "";
@@ -433,14 +444,13 @@ function playFx(text, cls, durationMs){
 }
 
 /* ============================================================
-   FAMOSOS (SENSIBILIDADE)
+   FAMOSOS
    ============================================================ */
 const famousButtons = $$("#famousGrid button");
 
 function selectFamous(name){
   famousButtons.forEach(b => {
-    if (b.dataset.famous === name) b.classList.add("selected");
-    else b.classList.remove("selected");
+    b.classList.toggle("selected", b.dataset.famous === name);
   });
   cfg.famous = name;
   saveCfg();
@@ -456,53 +466,33 @@ if (!cfg.famous && famousButtons.length) {
   selectFamous(famousButtons[0].dataset.famous);
 }
 
-/* Aplicar sensibilidade com efeitos especiais */
+/* Aplicar sensibilidade com efeitos */
 $("#applySens").onclick = async () => {
   const name = cfg.famous;
   if (!name) { log("Selecione um famoso primeiro.", "err"); return; }
 
   if (name === "Dini FF") {
-    // XRC rosa caindo + ativa Precision (Legit) + FOV 90%
-    log("Dini FF: disparando XRC rosa...", "ok");
-    await playFx("XRC", "fx-xrc", 1600);
+    log("Dini FF: XRC rosa...", "ok");
+    await playFx("XRC", "fx-xrc", 1700);
 
     setToggle("precision", true);
-    saveCfg();
-    if (window.NativeBridge) {
-      if (window.NativeBridge.setFov) {
-        try { window.NativeBridge.setFov(90.0); } catch(e){}
-      }
-      if (window.NativeBridge.applySensitivity) {
-        try { window.NativeBridge.applySensitivity(name); } catch(e){}
-      }
-    }
-    log("Precision Rage ativado • FOV 90%", "ok");
+    setToggle("aimEnabled", true);
+    safeNative("setFov", 90.0);
+    safeNative("applySensitivity", name);
+    log("Aim Legit + Precision + FOV 90% ativados (Dini FF)", "ok");
   }
   else if (name === "MandelaFov") {
-    // ZIMO roxo caindo + ativa Aim Legit + Precision + FOV 90%
-    log("MandelaFov: disparando ZIMO roxo...", "ok");
-    await playFx("ZIMO", "fx-zimo", 1800);
+    log("MandelaFov: ZIMO roxo...", "ok");
+    await playFx("ZIMO", "fx-zimo", 1900);
 
     setToggle("aimEnabled", true);
     setToggle("precision", true);
-    saveCfg();
-    if (window.NativeBridge) {
-      if (window.NativeBridge.setAim) {
-        try { window.NativeBridge.setAim(true); } catch(e){}
-      }
-      if (window.NativeBridge.setFov) {
-        try { window.NativeBridge.setFov(90.0); } catch(e){}
-      }
-      if (window.NativeBridge.applySensitivity) {
-        try { window.NativeBridge.applySensitivity(name); } catch(e){}
-      }
-    }
-    log("Aim Legit + Precision + FOV 90% ativados", "ok");
+    safeNative("setFov", 90.0);
+    safeNative("applySensitivity", name);
+    log("Aim Legit + Precision + FOV 90% ativados (MandelaFov)", "ok");
   }
   else {
-    if (window.NativeBridge && window.NativeBridge.applySensitivity) {
-      try { window.NativeBridge.applySensitivity(name); } catch(e){}
-    }
+    safeNative("applySensitivity", name);
     log(`Sensibilidade aplicada: ${name}`, "ok");
   }
 };
@@ -530,7 +520,8 @@ function fireIntent(pkg, action){
     precision: cfg.precision ? "legit" : "rage",
     aim: cfg.aimEnabled ? "1" : "0",
     bone: String(cfg.bone ?? 0),
-    delay: String(cfg.delay ?? 1.2)
+    delay: String(cfg.delay ?? 1.2),
+    speed: cfg.speedLegit ? "1.30" : "1.0"
   }).toString();
 
   const url = `intent://launch#Intent;scheme=freefire;package=${pkg};S.action=${action};S.data=${encodeURIComponent(params)};end`;
