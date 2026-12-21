@@ -1,28 +1,13 @@
-#ifndef INJECTOR_HPL
-#define INJECTOR_HPL
+#pragma once
 
-#include <string>
+class Injector {
+public:
+    // Modo Legit (Aba Mira -> Precision): não passa da cabeça
+    static void aplicarPrecisionLegit(bool ativo);
 
-namespace Lucroffz {
+    // Modo Rage (Dini FF / MandelaFov): FOV 90% + snap na cabeça
+    static void aplicarPrecisionRage(int fov, bool ativo);
 
-    constexpr const char* VERSAO = "1.0";
-    constexpr int PORTA_BACKEND = 5050;
-
-    struct Config {
-        std::string jogo = "Free Fire";
-        bool modo_local = true;
-        bool log_ativo = true;
-    };
-
-    inline bool jogo_valido(const std::string& jogo) {
-        return jogo == "Free Fire" || jogo == "Free Fire Max";
-    }
-
-    inline std::string pacote_do_jogo(const std::string& jogo) {
-        if (jogo == "Free Fire Max") return "com.dts.freefiremax";
-        return "com.dts.freefireth";
-    }
-
-}
-
-#endif
+    // Recebe a % do HTML
+    static bool processarPorcentagem(int percent, int fov, bool rageMode);
+};
