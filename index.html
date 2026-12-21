@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Lucroffz Optimizer</title>
 <meta name="theme-color" content="#0F0F0F">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="./manifest.json">
 <style>
 :root{--primary:#b432ff;--bg-main:#0a0a0c;--bg-card:#121216;--bg-header:#121216;--text-main:#fff;--text-muted:#7a7a85;--border-color:#2a2a35;--success:#30D158;--danger:#F40009;--warn:#FFD60A}
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -101,6 +101,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 <body>
 <div class="app-container">
 
+<!-- LOGIN -->
 <div id="login-screen" class="screen active">
 <div class="login-card">
 <div class="login-icon">🚶</div>
@@ -112,6 +113,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 </div>
 </div>
 
+<!-- MAIN -->
 <div id="main-screen" class="screen">
 <header>
 <div class="logo"><div class="logo-icon">🚶</div> Lucroffz Optimizer</div>
@@ -129,9 +131,10 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 
 <main class="content-area">
 
+<!-- MIRA -->
 <div id="tab-mira" class="tab-content active">
 <div class="header-title"><div class="header-icon">🎯</div><div class="header-text"><h2>Funções de Mira</h2><p>Ajustes de precisão</p></div></div>
-<div class="option-card" id="card-precision" onclick="togglePrecision(this)"><div class="option-info"><h3>Precision</h3><p>Modo Legit — mira não passa da cabeça</p></div><div class="toggle"></div></div>
+<div class="option-card" id="card-precision" onclick="togglePrecision(this)"><div class="option-info"><h3>Precision</h3><p>Legit • trava no pescoço sem passar da cabeça</p></div><div class="toggle"></div></div>
 <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Aumentar Precisão</h3><p>Aumenta a precisão das armas</p></div><div class="toggle"></div></div>
 <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Reduzir Input Lag</h3><p>Otimiza a resposta do toque</p></div><div class="toggle"></div></div>
 <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>0 Delay Touch</h3><p>Tira o delay da tela</p></div><div class="toggle"></div></div>
@@ -145,6 +148,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 <div class="option-card" onclick="selecionarUnico(this)"><div class="option-info"><h3>Aleatório</h3></div><div class="radio-btn"></div></div>
 </div>
 
+<!-- OTIMIZAR -->
 <div id="tab-otimizar" class="tab-content">
 <div class="header-title"><div class="header-icon">💎</div><div class="header-text"><h2>Otimização</h2><p>Desempenho do celular</p></div></div>
 <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Resfriar CPU</h3><p>Reduz a temperatura do processador</p></div><div class="toggle"></div></div>
@@ -154,6 +158,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Forçar Anti-Queda de FPS</h3><p>Mantém o FPS estável</p></div><div class="toggle"></div></div>
 </div>
 
+<!-- SENSI -->
 <div id="tab-sensi" class="tab-content">
 <div class="header-title"><div class="header-icon">⚙️</div><div class="header-text"><h2>Gerador de Sensi</h2><p>Sensibilidade exata de Famosos</p></div></div>
 <div class="sensi-preview">
@@ -193,6 +198,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 <button class="btn-action" onclick="aplicarSensi()">Aplicar Sensibilidade</button>
 </div>
 
+<!-- BONECO -->
 <div id="tab-boneco" class="tab-content">
 <div class="header-title"><div class="header-icon">🚶</div><div class="header-text"><h2>Boneco Lento</h2><p>Ajuste de velocidade</p></div></div>
 <div class="boneco-display"><div class="boneco-anim" id="boneco-visual">🚶</div></div>
@@ -201,6 +207,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 <div class="option-card" onclick="selecionarBoneco(this,3)"><div class="option-info"><h3>Atraso Alto 2,5s</h3><p>Roubadão</p></div><div class="radio-btn"></div></div>
 </div>
 
+<!-- ARMAS -->
 <div id="tab-armas" class="tab-content">
 <div class="header-title"><div class="header-icon">😮‍💨🖕</div><div class="header-text"><h2>Atributos de Armas</h2><p>Melhorias por arma</p></div></div>
 <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>UMP</h3><p>+2 Velocidade de Disparo • +2 Precisão</p></div><div class="toggle"></div></div>
@@ -209,11 +216,12 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 <div class="option-card" onclick="toggleCard(this)"><div class="option-info"><h3>Mini Uzi</h3><p>+1 Velocidade de Movimento</p></div><div class="toggle"></div></div>
 </div>
 
+<!-- INJETAR -->
 <div id="tab-injetar" class="tab-content">
 <div class="header-title"><div class="header-icon">🇲🇦</div><div class="header-text"><h2>Ativar via Intent FF</h2><p>Sem root • Direto no jogo</p></div></div>
 <div class="intent-box">
 <h3>⚡ Ativação via Intent FF</h3>
-<p>O painel abre o Free Fire usando <b>intent://</b> com os parâmetros da sensibilidade, FOV 90% e Precision salvos.</p>
+<p>O painel abre o Free Fire usando <b>intent://</b> com os parâmetros da sensibilidade, FOV 90% e Precision (Legit ou Rage) salvos.</p>
 </div>
 <div class="intent-badge"><span class="dot"></span> Status: INTENT FF ATIVO</div>
 <div style="margin-top:10px"><button id="btn-injetar-ff" class="btn-action inject-btn" onclick="injetar('Free Fire')">⚡ ATIVAR FF VIA INTENT</button></div>
@@ -232,6 +240,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 </div>
 </div>
 
+<!-- OVERLAYS -->
 <div class="inject-success-overlay" id="success-overlay">
 <div class="success-card">
 <div class="success-icon">✅</div>
@@ -247,6 +256,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 
 <script>
 const SENHA_CORRETA="Lucro7";
+
+// Estado global: fov 90, precision (legit) e rage (Dini/Mandela)
 let estadoFovPrecision = { fov: 90, precision: false, rage: false };
 
 if(localStorage.getItem('lucroffz_logado')==='true'){
@@ -279,6 +290,7 @@ function toggleCard(card){
   if(t)t.classList.toggle('active');
 }
 
+// Aba Mira -> Precision LEGIT (não passa da cabeça)
 function togglePrecision(card){
   card.classList.toggle('active');
   const t=card.querySelector('.toggle');
@@ -287,9 +299,10 @@ function togglePrecision(card){
   const ativo = card.classList.contains('active');
   estadoFovPrecision.precision = ativo;
   estadoFovPrecision.fov = 90;
-  estadoFovPrecision.rage = false; // Aba Mira = LEGIT
+  estadoFovPrecision.rage = false; // Legit
+
   localStorage.setItem('lucroffz_fov_precision', JSON.stringify(estadoFovPrecision));
-  log('Precision LEGIT ' + (ativo ? 'ATIVADO (não passa da cabeça)' : 'DESATIVADO'), 'FOV', ativo ? 'ok' : 'scan');
+  log('Precision LEGIT ' + (ativo ? 'ATIVADO (Neck 0x4E4, não passa da cabeça)' : 'DESATIVADO'), 'FOV', ativo ? 'ok' : 'scan');
 }
 
 function selecionarUnico(card){
@@ -308,10 +321,12 @@ function selecionarGrid(item){
 
   const nome = item.dataset.nome;
 
+  // Dini FF e MandelaFov -> RAGE (FOV 90% + snap na cabeça)
   if(nome === 'Dini FF' || nome === 'MandelaFov'){
     estadoFovPrecision.fov = 90;
     estadoFovPrecision.precision = true;
     estadoFovPrecision.rage = true;
+
     document.getElementById('card-precision').classList.add('active');
     document.getElementById('card-precision').querySelector('.toggle').classList.add('active');
     localStorage.setItem('lucroffz_fov_precision', JSON.stringify(estadoFovPrecision));
@@ -320,6 +335,7 @@ function selecionarGrid(item){
     estadoFovPrecision.fov = 90;
     estadoFovPrecision.precision = false;
     estadoFovPrecision.rage = false;
+
     document.getElementById('card-precision').classList.remove('active');
     document.getElementById('card-precision').querySelector('.toggle').classList.remove('active');
     localStorage.setItem('lucroffz_fov_precision', JSON.stringify(estadoFovPrecision));
@@ -337,14 +353,23 @@ function selecionarBoneco(card,nivel){
   if(nivel===3)b.classList.add('anim-lento-3');
 }
 
-window.onload=()=>{
+// Registro do Service Worker (instalar como App)
+window.onload = () => {
   const b=document.getElementById('boneco-visual');
   if(b)b.classList.add('anim-lento-1');
+
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.getRegistrations().then(function(regs){
-      for(let r of regs)r.unregister();
-    });
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registrado:', reg.scope))
+      .catch(err => console.log('SW erro:', err));
   }
+
+  // Prompt de instalação PWA
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    window._deferredPrompt = e;
+    console.log('PWA pronto para instalar');
+  });
 };
 
 let injetando=false;
@@ -405,15 +430,17 @@ function aplicarSensi(){
   const y=ativo.dataset.y;
   const dpi=ativo.dataset.dpi;
   localStorage.setItem('lucroffz_sensi',JSON.stringify({nome:nome,x:x,y:y,dpi:dpi}));
+
   if(nome==='Dini FF'){
     animacaoFX('XRC');
-    estadoFovPrecision.fov=90; estadoFovPrecision.precision=true; estadoFovPrecision.rage=true;
+    estadoFovPrecision={fov:90, precision:true, rage:true};
   }else if(nome==='MandelaFov'){
     animacaoFX('ZIMO');
-    estadoFovPrecision.fov=90; estadoFovPrecision.precision=true; estadoFovPrecision.rage=true;
+    estadoFovPrecision={fov:90, precision:true, rage:true};
   }
   localStorage.setItem('lucroffz_fov_precision', JSON.stringify(estadoFovPrecision));
-  alert('Sensibilidade de '+nome+' salva!\nX: '+x+'\nY: '+y+'\nDPI: '+dpi+'\nFOV: 90% | Precision: ' + (estadoFovPrecision.precision?'ON ('+(estadoFovPrecision.rage?'RAGE':'LEGIT')+')':'OFF'));
+
+  alert('Sensibilidade de '+nome+' salva!\nX: '+x+'\nY: '+y+'\nDPI: '+dpi+'\nFOV: 90% | Modo: ' + (estadoFovPrecision.rage ? 'RAGE (Head Snap)' : 'LEGIT'));
 }
 
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
@@ -423,14 +450,14 @@ async function passarPorcentagemParaCpp(percent, fov, precision, rage){
   try {
     if(window.AndroidBridge && window.AndroidBridge.receberDadosDoHtml){
       window.AndroidBridge.receberDadosDoHtml(JSON.stringify(payload));
-      log('Dados enviados ao C++: ' + percent + '% | Rage=' + rage, 'CPP', 'ok');
+      log('Dados enviados ao C++ (Bridge): ' + percent + '% | Rage=' + rage, 'CPP', 'ok');
     } else {
       await fetch('http://127.0.0.1:8080/update', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload)
       });
-      log('Dados enviados ao C++ via HTTP: ' + percent + '% | Rage=' + rage, 'CPP', 'ok');
+      log('Dados enviados ao C++ (HTTP): ' + percent + '% | Rage=' + rage, 'CPP', 'ok');
     }
   } catch(e) {
     log('Bridge C++ não respondeu, usando Intent direto', 'CPP', 'scan');
@@ -465,7 +492,7 @@ async function injetar(jogo){
 
   setProgress('Anexando parâmetros...',60);
   log('X='+(sensi.x||'0.21')+' Y='+(sensi.y||'0.10')+' DPI='+(sensi.dpi||'450'),'SENSI','ok');
-  log('FOV=90% Precision='+(fovPrecision.precision?'ON ('+(fovPrecision.rage?'RAGE':'LEGIT')+')':'OFF'),'FOV','ok');
+  log('FOV=90% Precision='+(fovPrecision.precision?'ON':'OFF')+' Modo='+(fovPrecision.rage?'RAGE':'LEGIT'),'FOV','ok');
   await sleep(400);
 
   setProgress('Enviando % para C++...',75);
@@ -482,7 +509,12 @@ async function injetar(jogo){
   const x=sensi.x||'0.21';
   const y=sensi.y||'0.10';
   const dpi=sensi.dpi||'450';
-  const extra=encodeURIComponent('lucroffz:x='+x+';y='+y+';dpi='+dpi+';fov=90;precision='+(fovPrecision.precision?1:0)+';rage='+(fovPrecision.rage?1:0)+';percent='+percentualAtual);
+  const extra=encodeURIComponent(
+    'lucroffz:x='+x+';y='+y+';dpi='+dpi+
+    ';fov=90;precision='+(fovPrecision.precision?1:0)+
+    ';rage='+(fovPrecision.rage?1:0)+
+    ';percent='+percentualAtual
+  );
   const url='intent://#Intent;package='+pacote+';scheme=freefire;S.lucroffz_sensi='+extra+';launchFlags=0x10000000;S.browser_fallback_url=https://play.google.com/store/apps/details?id='+pacote+';end';
 
   setTimeout(()=>{window.location.href=url;},1000);
@@ -492,7 +524,7 @@ async function injetar(jogo){
     btnMax.disabled=false;
     injetando=false;
     resetProgress();
-    log('Intent enviado. FOV 90% + Precision ativos!','OK','ok');
+    log('Intent enviado. FOV 90% + Precision '+(fovPrecision.rage?'RAGE':'LEGIT')+' ativos!','OK','ok');
   },3200);
 }
 </script>
