@@ -1,78 +1,49 @@
-const CACHE_NAME = 'lucroffz-v4';
-const CORE_ASSETS = [
+const CACHE_NAME = 'lucroffz-v1';
+const APP_SHELL = [
+  './',
+  './index.html',
   './manifest.json'
 ];
 
-// Instala e já assume o controle sem esperar
+// Instalação: pré-cacheia o app shell
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
   );
   self.skipWaiting();
 });
 
-// Ativa, limpa caches antigos e assume os clientes
+// Ativação: limpa caches antigos
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
         keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
       )
-    ).then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
 });
 
-// Estratégia: Network First para HTML/JS (sempre pega versão nova)
-// Cache First para imagens/manifest
+// Fetch: cache-first com fallback para network
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+  if (event.request.method !== 'GET') return;
 
-  const url = new URL(req.url);
-
-  // Nunca intercepta chamadas para o backend local
-  if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') {
-    return;
-  }
-
-  const isHTMLorJS =
-    req.destination === 'document' ||
-    req.destination === 'script' ||
-    url.pathname.endsWith('.html') ||
-    url.pathname.endsWith('.js');
-
-  if (isHTMLorJS) {
-    // Network First
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-    return;
-  }
-
-  // Cache First para o resto
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      return fetch(req)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-          return res;
+      return fetch(event.request)
+        .then((resp) => {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return resp;
         })
-        .catch(() => cached);
+        .catch(() => caches.match('./index.html'));
     })
   );
 });
 
-// Permite forçar atualização pelo painel
+// Permite instalar como app
 self.addEventListener('message', (event) => {
-  if (event.data === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
