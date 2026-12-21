@@ -98,9 +98,6 @@ header .emoji{font-size:24px;}
 .boneco-card .walker{font-size:56px; animation:walk 1.4s ease-in-out infinite alternate;}
 @keyframes walk{from{transform:translateX(-18px)} to{transform:translateX(18px)}}
 
-/* ============================================================
-   OVERLAY DAS ANIMAÇÕES XRC (rosa) / ZIMO (roxo)
-   ============================================================ */
 #fxOverlay{
   position:fixed; inset:0; display:none; align-items:center; justify-content:center;
   pointer-events:none; z-index:99999; background:rgba(0,0,0,0.25);
@@ -175,8 +172,6 @@ header .emoji{font-size:24px;}
       <label class="switch"><input type="checkbox" data-cfg="magnet"><span class="slider"></span></label></div>
     <div class="row"><div class="info"><h3>Mira Centralizada</h3><p>Centraliza no alvo selecionado</p></div>
       <label class="switch"><input type="checkbox" data-cfg="centralize"><span class="slider"></span></label></div>
-
-    <!-- NOVO: SPEED LEGIT 1.30x -->
     <div class="row"><div class="info"><h3>Speed Legit</h3><p>Deixa seu boneco 1.30x mais rápido</p></div>
       <label class="switch"><input type="checkbox" data-cfg="speedLegit"><span class="slider"></span></label></div>
 
@@ -278,7 +273,6 @@ header .emoji{font-size:24px;}
   </section>
 </div>
 
-<!-- Overlay das animações -->
 <div id="fxOverlay"><div class="fx-word" id="fxWord"></div></div>
 
 <script>
@@ -286,10 +280,9 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 
 /* ============================================================
-   AUTENTICAÇÃO — key: Lucro7
+   AUTENTICAÇÃO — key: Lucro7 (sem persistência de sessão)
    ============================================================ */
 const KEY_PLAIN = "Lucro7";
-const SESSION_FLAG = "lucroffz_unlocked";
 
 $("#enter").onclick = () => {
   const val = $("#pass").value.trim();
@@ -297,7 +290,6 @@ $("#enter").onclick = () => {
   err.textContent = "";
   if (!val) { err.textContent = "Digite a senha."; return; }
   if (val === KEY_PLAIN) {
-    sessionStorage.setItem(SESSION_FLAG, "1");
     unlock();
   } else {
     err.textContent = "Senha incorreta.";
@@ -310,7 +302,6 @@ function unlock(){
   $("#app").style.display = "block";
   log("Acesso liberado.", "ok");
 }
-if (sessionStorage.getItem(SESSION_FLAG) === "1") unlock();
 
 /* ============================================================
    TABS
@@ -323,10 +314,9 @@ $$(".tab").forEach(t => t.onclick = () => {
 });
 
 /* ============================================================
-   ESTADO / PERSISTÊNCIA
+   ESTADO EM MEMÓRIA (nada vai para localStorage/sessionStorage)
    ============================================================ */
-const cfg = JSON.parse(localStorage.getItem("lucroffz_cfg") || "{}");
-function saveCfg(){ localStorage.setItem("lucroffz_cfg", JSON.stringify(cfg)); }
+const cfg = {};
 
 function safeNative(fn, ...args){
   if (!window.NativeBridge) return;
@@ -345,7 +335,7 @@ function setToggle(key, val){
     magnet:         "setMagnet",
     centralize:     "setCentralize",
     noRecoil:       "setNoRecoil",
-    speedLegit:     "setSpeed",          // 1.30x
+    speedLegit:     "setSpeed",
     aimEnabled:     "setAim",
   };
   const fn = map[key];
@@ -357,12 +347,11 @@ function setToggle(key, val){
     }
   }
   safeNative("pushConfig", JSON.stringify(cfg));
-  saveCfg();
 }
 
 $$("input[data-cfg]").forEach(el => {
   const key = el.dataset.cfg;
-  el.checked = !!cfg[key];
+  el.checked = false; // sempre começa desligado
   el.onchange = () => {
     setToggle(key, el.checked);
     log(`Toggle ${key}: ${el.checked ? "ON" : "OFF"}`);
@@ -370,58 +359,44 @@ $$("input[data-cfg]").forEach(el => {
 });
 
 /* ============================================================
-   ALVO DA MIRA (bones)
+   ALVO DA MIRA (bones) — padrão: Cabeça
    ============================================================ */
 $$("#boneList .radio").forEach(r => {
-  if (cfg.bone !== undefined && parseInt(r.dataset.bone,10) === cfg.bone) {
-    $$("#boneList .radio").forEach(x => x.classList.remove("selected"));
-    r.classList.add("selected");
-  }
+  r.classList.toggle("selected", parseInt(r.dataset.bone,10) === 0);
   r.onclick = () => {
     $$("#boneList .radio").forEach(x => x.classList.remove("selected"));
     r.classList.add("selected");
     cfg.bone = parseInt(r.dataset.bone, 10);
-    saveCfg();
     safeNative("setBone", cfg.bone);
     log(`Osso alvo: ${r.querySelector("h3").textContent}`);
   };
 });
 
 /* ============================================================
-   BONECO LENTO — adversários mais lentos na sua tela
+   BONECO LENTO — padrão: 1.2s
    ============================================================ */
 $$("#delayList .radio").forEach(r => {
-  if (cfg.delay !== undefined && parseFloat(r.dataset.delay) === cfg.delay) {
-    $$("#delayList .radio").forEach(x => x.classList.remove("selected"));
-    r.classList.add("selected");
-  }
+  r.classList.toggle("selected", parseFloat(r.dataset.delay) === 1.2);
   r.onclick = () => {
     $$("#delayList .radio").forEach(x => x.classList.remove("selected"));
     r.classList.add("selected");
     cfg.delay = parseFloat(r.dataset.delay);
-    saveCfg();
-
-    // Aplica lentidão nos adversários (não em você)
     safeNative("setEnemySlow", cfg.delay);
     safeNative("setSmooth", cfg.delay);
-
     log(`Boneco lento (inimigos): atraso ${cfg.delay}s`, "ok");
   };
 });
 
 /* ============================================================
-   ANIMAÇÃO XRC / ZIMO (letras caindo)
+   ANIMAÇÃO XRC / ZIMO
    ============================================================ */
 function playFx(text, cls, durationMs){
   return new Promise(resolve => {
     const overlay = $("#fxOverlay");
     const wordEl  = $("#fxWord");
 
-    // Limpa qualquer animação anterior
     wordEl.innerHTML = "";
     overlay.classList.remove("show");
-
-    // Força reflow para reiniciar animações CSS
     void wordEl.offsetWidth;
 
     wordEl.className = "fx-word " + cls;
@@ -444,7 +419,7 @@ function playFx(text, cls, durationMs){
 }
 
 /* ============================================================
-   FAMOSOS
+   FAMOSOS — nenhum selecionado por padrão
    ============================================================ */
 const famousButtons = $$("#famousGrid button");
 
@@ -453,20 +428,14 @@ function selectFamous(name){
     b.classList.toggle("selected", b.dataset.famous === name);
   });
   cfg.famous = name;
-  saveCfg();
   log(`Famoso selecionado: ${name}`);
 }
 
 famousButtons.forEach(b => {
-  if (cfg.famous === b.dataset.famous) b.classList.add("selected");
+  b.classList.remove("selected");
   b.addEventListener("click", () => selectFamous(b.dataset.famous));
 });
 
-if (!cfg.famous && famousButtons.length) {
-  selectFamous(famousButtons[0].dataset.famous);
-}
-
-/* Aplicar sensibilidade com efeitos */
 $("#applySens").onclick = async () => {
   const name = cfg.famous;
   if (!name) { log("Selecione um famoso primeiro.", "err"); return; }
@@ -474,7 +443,6 @@ $("#applySens").onclick = async () => {
   if (name === "Dini FF") {
     log("Dini FF: XRC rosa...", "ok");
     await playFx("XRC", "fx-xrc", 1700);
-
     setToggle("precision", true);
     setToggle("aimEnabled", true);
     safeNative("setFov", 90.0);
@@ -484,7 +452,6 @@ $("#applySens").onclick = async () => {
   else if (name === "MandelaFov") {
     log("MandelaFov: ZIMO roxo...", "ok");
     await playFx("ZIMO", "fx-zimo", 1900);
-
     setToggle("aimEnabled", true);
     setToggle("precision", true);
     safeNative("setFov", 90.0);
@@ -513,7 +480,6 @@ function log(msg, cls){
    INTENT FF
    ============================================================ */
 function fireIntent(pkg, action){
-  saveCfg();
   const params = new URLSearchParams({
     sens: cfg.famous || "Two9",
     fov: "90",
