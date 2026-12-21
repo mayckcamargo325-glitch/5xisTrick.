@@ -1,11 +1,4 @@
-cmake_minimum_required(VERSION 3.18.1)
-project(lucroffz_injector)
-
-add_library(lucroffz_injector SHARED
-    ../cpp
-    ../backend.cpp
-    ../injector.cpp
-)
-
-target_include_directories(lucroffz_injector PRIVATE ..)
-target_link_libraries(lucroffz_injector log android)
+$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang++ \
+  -shared -fPIC -O2 -std=c++17 \
+  libmain.cpp injector.cpp -o lib5xis.so \
+  -llog -landroid
