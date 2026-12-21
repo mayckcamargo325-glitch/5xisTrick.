@@ -51,9 +51,7 @@ body{min-height:100vh}
   border:1px solid var(--line);
   border-radius:28px;
   padding:34px 26px 28px;
-  box-shadow:
-    0 30px 80px rgba(0,0,0,.65),
-    inset 0 1px 0 rgba(255,255,255,.05);
+  box-shadow:0 30px 80px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.05);
   position:relative;overflow:hidden;text-align:center;
 }
 .lock-box::before{
@@ -132,9 +130,7 @@ body{min-height:100vh}
 .tab.active{
   background:linear-gradient(180deg,var(--panel-top),var(--panel));
   color:var(--txt);border-color:var(--line-hi);
-  box-shadow:0 8px 22px rgba(0,0,0,.45),
-             inset 0 1px 0 rgba(255,255,255,.07),
-             0 0 0 1px rgba(139,92,246,.28);
+  box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 1px rgba(139,92,246,.28);
 }
 
 /* ============ PAGES ============ */
@@ -204,8 +200,7 @@ body{min-height:100vh}
 }
 .opt.radio .mark{
   width:21px;height:21px;border:1.5px solid #454b56;border-radius:50%;
-  position:relative;flex:0 0 auto;transition:.18s;
-  background:rgba(0,0,0,.25);
+  position:relative;flex:0 0 auto;transition:.18s;background:rgba(0,0,0,.25);
 }
 .opt.radio.sel .mark{border-color:var(--accent-hi);box-shadow:0 0 10px rgba(167,139,250,.5)}
 .opt.radio.sel .mark::after{
@@ -221,8 +216,7 @@ body{min-height:100vh}
   background:linear-gradient(180deg,var(--panel-top),var(--panel));
   border:1px solid var(--line);
   color:var(--txt);font-size:12.5px;font-weight:700;border-radius:18px;
-  cursor:pointer;text-align:center;font-family:inherit;
-  transition:.15s;
+  cursor:pointer;text-align:center;font-family:inherit;transition:.15s;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 3px 10px rgba(0,0,0,.2);
 }
 .grid button:active{transform:scale(.97)}
@@ -255,8 +249,7 @@ body{min-height:100vh}
 }
 .act{
   width:100%;padding:16px;font-size:14px;font-weight:800;
-  border-radius:999px;cursor:pointer;margin-top:10px;
-  font-family:inherit;transition:.15s;
+  border-radius:999px;cursor:pointer;margin-top:10px;font-family:inherit;transition:.15s;
 }
 .act.primary{
   background:linear-gradient(135deg,var(--accent-hi),var(--accent) 45%,var(--accent-lo));
@@ -614,7 +607,19 @@ function fireIntent(pkg, action){
 $("#intentNormal").onclick = () => fireIntent("com.dts.freefireth", "com.dts.freefireth.ACTION_OPTIMIZER");
 $("#intentMax").onclick = () => fireIntent("com.dts.freefiremax", "com.dts.freefiremax.ACTION_OPTIMIZER");
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    reg.addEventListener("updatefound", () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener("statechange", () => {
+        if (nw.state === "installed" && navigator.serviceWorker.controller) {
+          location.reload();
+        }
+      });
+    });
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>
