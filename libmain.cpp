@@ -1,11 +1,14 @@
 #include "memory.hpp"
 #include "offsets.hpp"
+#include "injector.hpl"
 #include <cmath>
 #include <algorithm>
 #include <thread>
 #include <atomic>
-#include <mutex>
 #include <chrono>
+#include <string>
+#include <sstream>
+#include <jni.h>
 #include <android/log.h>
 
 #define LOG_TAG "5xisTrick"
@@ -22,21 +25,22 @@ static inline float deg(float r) { return r * 57.2957795f; }
 
 struct Config {
     std::atomic<bool>  aimEnabled{false};
-    std::atomic<bool>  precisionLegit{false};   // "Precision — trava no pescoço"
-    std::atomic<bool>  stickyHead{false};       // "Grudar na Cabeça"
-    std::atomic<bool>  magnet{false};           // "Efeito Ímã no Alvo"
-    std::atomic<bool>  centralize{false};       // "Mira Centralizada"
-    std::atomic<bool>  noRecoil{false};         // "Recuo Zerado"
-    std::atomic<bool>  zeroDelayTouch{false};   // "0 Delay Touch"
-    std::atomic<bool>  reduceInputLag{false};   // "Reduzir Input Lag"
-    std::atomic<int>   targetBone{0};           // 0=Cabeça, 1=Pescoço, 2=Peito
+    std::atomic<bool>  precisionLegit{false};
+    std::atomic<bool>  stickyHead{false};
+    std::atomic<bool>  magnet{false};
+    std::atomic<bool>  centralize{false};
+    std::atomic<bool>  noRecoil{false};
+    std::atomic<bool>  zeroDelayTouch{false};
+    std::atomic<bool>  reduceInputLag{false};
+    std::atomic<int>   targetBone{0};
     std::atomic<float> fov{60.0f};
-    std::atomic<float> smooth{0.0f};            // 0 = rage
+    std::atomic<float> smooth{0.0f};
     std::atomic<float> magnetStrength{0.35f};
+    std::atomic<int>   delayMs{1200};
 };
 
-Config g_cfg;
-Memory g_mem;
+Config   g_cfg;
+Memory   g_mem;
 std::atomic<bool> g_running{false};
 std::thread g_worker;
 
@@ -50,8 +54,6 @@ static uintptr_t boneOffset(int which) {
 }
 
 static Vec3 boneWorldPos(const Memory& m, uintptr_t xpose, uintptr_t off) {
-    // XPose normalmente guarda ponteiros de Transform; se o valor já for Vec3,
-    // a leitura direta funciona. Tentamos Transform* + 0x38 e caímos para direto.
     uintptr_t tr = m.read<uintptr_t>(xpose + off);
     if (tr > 0x10000) {
         Vec3 p = m.read<Vec3>(tr + Transform_Position);
@@ -86,17 +88,16 @@ static void tick() {
     if (!g_cfg.aimEnabled.load()) return;
 
     const uintptr_t libBase = g_mem.libBase;
-    if (!libBase) return;
+    if (!libBase || g_mem.fd < 0) return;
 
-    uintptr_t il2cpp = libBase + InitBase;
-    uintptr_t staticClass = g_mem.read<uintptr_t>(il2cpp + StaticClass);
-    uintptr_t match       = g_mem.read<uintptr_t>(staticClass + CurrentMatch);
+    uintptr_t il2cpp     = libBase + InitBase;
+    uintptr_t staticCls  = g_mem.read<uintptr_t>(il2cpp + StaticClass);
+    uintptr_t match      = g_mem.read<uintptr_t>(staticCls + CurrentMatch);
     if (!match) return;
 
     uintptr_t local = g_mem.read<uintptr_t>(match + LocalPlayer);
     if (!local || g_mem.read<bool>(local + Player_IsDead)) return;
 
-    // Câmera
     uintptr_t followCam = g_mem.read<uintptr_t>(local + FollowCamera);
     uintptr_t cam       = g_mem.read<uintptr_t>(followCam + Camera);
     uintptr_t camTr     = g_mem.read<uintptr_t>(cam + MainCameraTransform);
@@ -145,9 +146,9 @@ static void tick() {
         worldToAngles(camPos, tgt, yaw, pitch);
         float ang = angularDist(yaw, pitch, curYaw, curPitch);
         if (ang < bestAng) {
-            bestAng = ang;
+            bestAng   = ang;
             bestPlayer = player;
-            bestYaw = yaw;
+            bestYaw   = yaw;
             bestPitch = pitch;
         }
     }
@@ -175,14 +176,21 @@ static void workerLoop() {
     }
 }
 
-// API exposta via JNI
+} // namespace ff
+
+// ---------- JNI ----------
+using namespace ff;
+
 extern "C" {
 
 JNIEXPORT jint JNICALL
-Java_com_lucroffz_optimizer_NativeBridge_attach(JNIEnv*, jobject, jstring pkg) {
-    const char* s = (*env)->GetStringUTFChars(env, pkg, nullptr);
+Java_com_lucroffz_optimizer_NativeBridge_attach(JNIEnv* env, jobject, jstring pkg) {
+    const char* s = env->GetStringUTFChars(pkg, nullptr);
     bool ok = g_mem.attach(s);
-    (*env)->ReleaseStringUTFChars(env, pkg, s);
+    if (ok) {
+        g_mem.write<uint8_t>(0, 0); // no-op; mantém fd aberto
+    }
+    env->ReleaseStringUTFChars(pkg, s);
     return ok ? 1 : 0;
 }
 
@@ -205,43 +213,93 @@ Java_com_lucroffz_optimizer_NativeBridge_stop(JNIEnv*, jobject) {
     if (g_worker.joinable()) g_worker.join();
 }
 
+JNIEXPORT jboolean JNICALL
+Java_com_lucroffz_optimizer_NativeBridge_isAttached(JNIEnv*, jobject) {
+    return (g_mem.fd >= 0 && g_mem.libBase != 0) ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT void JNICALL
 Java_com_lucroffz_optimizer_NativeBridge_setAim(JNIEnv*, jobject, jboolean on) {
     g_cfg.aimEnabled.store(on);
 }
+
 JNIEXPORT void JNICALL
 Java_com_lucroffz_optimizer_NativeBridge_setPrecision(JNIEnv*, jobject, jboolean on) {
     g_cfg.precisionLegit.store(on);
 }
+
 JNIEXPORT void JNICALL
 Java_com_lucroffz_optimizer_NativeBridge_setStickyHead(JNIEnv*, jobject, jboolean on) {
     g_cfg.stickyHead.store(on);
 }
+
 JNIEXPORT void JNICALL
 Java_com_lucroffz_optimizer_NativeBridge_setMagnet(JNIEnv*, jobject, jboolean on) {
     g_cfg.magnet.store(on);
 }
+
 JNIEXPORT void JNICALL
 Java_com_lucroffz_optimizer_NativeBridge_setCentralize(JNIEnv*, jobject, jboolean on) {
     g_cfg.centralize.store(on);
 }
+
 JNIEXPORT void JNICALL
 Java_com_lucroffz_optimizer_NativeBridge_setNoRecoil(JNIEnv*, jobject, jboolean on) {
     g_cfg.noRecoil.store(on);
 }
+
 JNIEXPORT void JNICALL
 Java_com_lucroffz_optimizer_NativeBridge_setBone(JNIEnv*, jobject, jint bone) {
     g_cfg.targetBone.store(bone);
 }
+
 JNIEXPORT void JNICALL
 Java_com_lucroffz_optimizer_NativeBridge_setFov(JNIEnv*, jobject, jfloat fov) {
     g_cfg.fov.store(fov);
 }
+
 JNIEXPORT void JNICALL
 Java_com_lucroffz_optimizer_NativeBridge_setSmooth(JNIEnv*, jobject, jfloat s) {
     g_cfg.smooth.store(s);
 }
 
-} // extern "C"
+JNIEXPORT void JNICALL
+Java_com_lucroffz_optimizer_NativeBridge_setMagnetStrength(JNIEnv*, jobject, jfloat s) {
+    g_cfg.magnetStrength.store(s);
+}
 
-} // namespace ff
+JNIEXPORT void JNICALL
+Java_com_lucroffz_optimizer_NativeBridge_applySensitivity(JNIEnv* env, jobject, jstring name) {
+    const char* s = env->GetStringUTFChars(name, nullptr);
+    LOGI("applySensitivity(%s)", s ? s : "null");
+    // Aplicação real depende de localizar a struct de sensibilidade no match;
+    // por ora registra e usa os presets como referência de config.
+    if (s && strcmp(s, "Dini FF") == 0) {
+        g_cfg.fov.store(75.0f);
+        g_cfg.smooth.store(1.2f);
+    } else if (s && strcmp(s, "MandelaFov") == 0) {
+        g_cfg.fov.store(90.0f);
+        g_cfg.smooth.store(1.0f);
+        g_cfg.magnet.store(true);
+    } else {
+        g_cfg.fov.store(80.0f);
+        g_cfg.smooth.store(1.2f);
+    }
+    env->ReleaseStringUTFChars(name, s);
+}
+
+JNIEXPORT void JNICALL
+Java_com_lucroffz_optimizer_NativeBridge_pushConfig(JNIEnv* env, jobject, jstring json) {
+    const char* s = env->GetStringUTFChars(json, nullptr);
+    if (s) {
+        LOGI("pushConfig: %s", s);
+    }
+    env->ReleaseStringUTFChars(json, s);
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_lucroffz_optimizer_NativeBridge_getVersion(JNIEnv* env, jobject) {
+    return env->NewStringUTF("5xisTrick/1.0");
+}
+
+} // extern "C"
