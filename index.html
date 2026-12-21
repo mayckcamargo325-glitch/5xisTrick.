@@ -14,28 +14,24 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{margin:0; background:var(--bg); color:var(--txt);
   font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
-body{min-height:100vh; background:
-  radial-gradient(1200px 600px at 50% -10%, #2a0a45 0%, var(--bg) 60%);}
+body{min-height:100vh; background:radial-gradient(1200px 600px at 50% -10%, #2a0a45 0%, var(--bg) 60%);}
 #lock{display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px;}
-.lock-card{width:100%; max-width:420px; background:var(--card);
-  border:1px solid var(--line); border-radius:22px; padding:28px 22px; text-align:center;
-  box-shadow:0 20px 60px rgba(0,0,0,.6);}
-.lock-avatar{width:90px; height:90px; margin:0 auto 18px; border-radius:50%;
-  background:#1a1025; border:2px solid #3a1b5a; display:flex; align-items:center;
-  justify-content:center; font-size:44px;}
+.lock-card{width:100%; max-width:420px; background:var(--card); border:1px solid var(--line);
+  border-radius:22px; padding:28px 22px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.lock-avatar{width:90px; height:90px; margin:0 auto 18px; border-radius:50%; background:#1a1025;
+  border:2px solid #3a1b5a; display:flex; align-items:center; justify-content:center; font-size:44px;}
 .lock-card h1{font-size:26px; margin:0 0 6px;}
 .lock-card p{margin:0 0 22px; color:var(--dim); font-size:14px;}
-#pass{width:100%; padding:16px; border-radius:14px; border:1px solid var(--line);
-  background:#0e0e16; color:var(--txt); font-size:16px; text-align:center; outline:none;}
+#pass{width:100%; padding:16px; border-radius:14px; border:1px solid var(--line); background:#0e0e16;
+  color:var(--txt); font-size:16px; text-align:center; outline:none;}
 #pass:focus{border-color:var(--purple);}
-.btn{display:block; width:100%; border:0; border-radius:14px; padding:16px;
-  font-weight:700; font-size:16px; cursor:pointer;}
+#err{color:#ff4d6d; font-size:13px; margin-top:10px; min-height:18px;}
+.btn{display:block; width:100%; border:0; border-radius:14px; padding:16px; font-weight:700; font-size:16px; cursor:pointer;}
 .btn-purple{background:linear-gradient(135deg,var(--purple),var(--pink)); color:#fff;
   box-shadow:0 8px 24px rgba(160,32,240,.35); margin-top:14px;}
 #app{display:none; padding-bottom:40px;}
-header{display:flex; align-items:center; gap:12px; padding:18px 18px 10px;
-  font-size:20px; font-weight:800; position:sticky; top:0; background:rgba(11,11,18,.85);
-  backdrop-filter:blur(10px); z-index:10;}
+header{display:flex; align-items:center; gap:12px; padding:18px 18px 10px; font-size:20px; font-weight:800;
+  position:sticky; top:0; background:rgba(11,11,18,.85); backdrop-filter:blur(10px); z-index:10;}
 header .emoji{font-size:24px;}
 .tabs{display:flex; gap:10px; padding:8px 14px 16px; overflow-x:auto; scrollbar-width:none;}
 .tabs::-webkit-scrollbar{display:none;}
@@ -49,22 +45,20 @@ header .emoji{font-size:24px;}
 .title .ico{font-size:28px;}
 .title h2{margin:0; color:var(--purple2); font-size:20px; letter-spacing:.5px;}
 .title small{display:block; color:var(--dim); font-weight:500; font-size:13px; margin-top:2px;}
-.row{display:flex; align-items:center; justify-content:space-between; gap:12px;
-  background:var(--card); border:1px solid var(--line); border-radius:16px;
-  padding:16px; margin-top:12px;}
+.row{display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card);
+  border:1px solid var(--line); border-radius:16px; padding:16px; margin-top:12px;}
 .row .info h3{margin:0; font-size:16px;}
 .row .info p{margin:4px 0 0; color:var(--dim); font-size:13px;}
 .switch{position:relative; width:52px; height:30px; flex:0 0 auto;}
 .switch input{display:none;}
-.slider{position:absolute; inset:0; background:#2a2a38; border-radius:30px;
-  transition:.2s; cursor:pointer;}
-.slider::before{content:""; position:absolute; width:24px; height:24px; left:3px; top:3px;
-  background:#fff; border-radius:50%; transition:.2s;}
+.slider{position:absolute; inset:0; background:#2a2a38; border-radius:30px; transition:.2s; cursor:pointer;}
+.slider::before{content:""; position:absolute; width:24px; height:24px; left:3px; top:3px; background:#fff;
+  border-radius:50%; transition:.2s;}
 .switch input:checked + .slider{background:var(--purple);}
 .switch input:checked + .slider::before{transform:translateX(22px);}
 .radio-list{display:flex; flex-direction:column; gap:12px; margin-top:12px;}
-.radio{display:flex; align-items:center; justify-content:space-between; gap:12px;
-  background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px;}
+.radio{display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card);
+  border:1px solid var(--line); border-radius:16px; padding:16px; cursor:pointer;}
 .radio.selected{border-color:var(--purple); background:#140d22;}
 .radio .info h3{margin:0; font-size:16px;}
 .radio .info p{margin:4px 0 0; color:var(--dim); font-size:13px;}
@@ -72,28 +66,27 @@ header .emoji{font-size:24px;}
 .radio.selected .dot{border-color:var(--purple);}
 .radio.selected .dot::after{content:""; position:absolute; inset:4px; border-radius:50%; background:var(--purple);}
 .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
-.grid2 button{padding:18px 10px; border-radius:14px; border:1px solid var(--line);
-  background:var(--card); color:var(--txt); font-weight:700; font-size:14px; cursor:pointer;}
+.grid2 button{padding:18px 10px; border-radius:14px; border:1px solid var(--line); background:var(--card);
+  color:var(--txt); font-weight:700; font-size:14px; cursor:pointer;}
 .grid2 button.selected{border-color:var(--purple); background:#1b0f2b;}
-.cyber-box{border:1px solid #164e63; background:rgba(8,51,68,.35); border-radius:16px;
-  padding:16px; margin-top:12px;}
+.cyber-box{border:1px solid #164e63; background:rgba(8,51,68,.35); border-radius:16px; padding:16px; margin-top:12px;}
 .cyber-box h3{margin:0 0 8px; color:var(--cyan); font-size:15px;}
 .cyber-box p{margin:0; color:#a5f3fc; font-size:13px; line-height:1.5;}
-.status-pill{display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:8px 14px;
-  border-radius:999px; border:1px solid #14532d; background:rgba(20,83,45,.3);
-  color:#4ade80; font-size:12px; font-weight:700; letter-spacing:.5px;}
+.status-pill{display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:8px 14px; border-radius:999px;
+  border:1px solid #14532d; background:rgba(20,83,45,.3); color:#4ade80; font-size:12px; font-weight:700; letter-spacing:.5px;}
 .status-pill::before{content:""; width:8px; height:8px; border-radius:50%; background:#4ade80;}
-.act-btn{width:100%; border-radius:16px; padding:18px; font-weight:800; font-size:16px;
-  margin-top:14px; cursor:pointer;}
+.act-btn{width:100%; border-radius:16px; padding:18px; font-weight:800; font-size:16px; margin-top:14px; cursor:pointer;}
 .act-primary{border:0; background:linear-gradient(135deg,var(--purple),var(--pink)); color:#fff;
   box-shadow:0 10px 30px rgba(255,47,208,.3);}
 .act-ghost{background:var(--card); color:var(--purple2); border:1px solid #3a1b5a;}
-.console{margin-top:16px; min-height:170px; background:#06060b; border:1px solid #2a1b3d;
-  border-radius:16px; padding:14px; font-family:ui-monospace,Menlo,Consolas,monospace;
-  font-size:12px; color:#22d3ee; white-space:pre-wrap;}
+.console{margin-top:16px; min-height:170px; background:#06060b; border:1px solid #2a1b3d; border-radius:16px;
+  padding:14px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; color:#22d3ee;
+  white-space:pre-wrap; overflow-y:auto; max-height:260px;}
 .console .sys{color:#7dd3fc;}
-.boneco-card{background:var(--card); border:1px solid var(--line); border-radius:16px;
-  padding:36px; display:flex; justify-content:center; margin-top:12px;}
+.console .ok{color:#4ade80;}
+.console .err{color:#ff4d6d;}
+.boneco-card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:36px;
+  display:flex; justify-content:center; margin-top:12px;}
 .boneco-card .walker{font-size:56px; animation:walk 1.4s ease-in-out infinite alternate;}
 @keyframes walk{from{transform:translateX(-18px)} to{transform:translateX(18px)}}
 </style>
@@ -106,6 +99,7 @@ header .emoji{font-size:24px;}
     <h1>Lucroffz Optimizer</h1>
     <p>Acesso Restrito • Intent FF</p>
     <input id="pass" type="password" placeholder="Digite a senha" autocomplete="off">
+    <div id="err"></div>
     <button class="btn btn-purple" id="enter">Entrar no Painel</button>
   </div>
 </div>
@@ -119,34 +113,26 @@ header .emoji{font-size:24px;}
     <button class="tab" data-tab="sens">⚙️</button>
     <button class="tab" data-tab="boneco">🚶</button>
     <button class="tab" data-tab="guns">🤫</button>
-    <button class="tab" data-tab="intent">🇻🇳</button>
+    <button class="tab" data-tab="intent">🇲🇦</button>
   </nav>
 
-  <!-- ABA 1: MIRA -->
   <section class="section active" id="tab-aim">
     <div class="title"><span class="ico">🎯</span><div><h2>FUNÇÕES DE MIRA</h2><small>Ajustes de precisão</small></div></div>
 
     <div class="row"><div class="info"><h3>Precision</h3><p>Legit • trava no pescoço sem passar da cabeça</p></div>
       <label class="switch"><input type="checkbox" data-cfg="precision"><span class="slider"></span></label></div>
-
     <div class="row"><div class="info"><h3>Aumentar Precisão</h3><p>Aumenta a precisão das armas</p></div>
       <label class="switch"><input type="checkbox" data-cfg="precisionBoost"><span class="slider"></span></label></div>
-
     <div class="row"><div class="info"><h3>Reduzir Input Lag</h3><p>Otimiza a resposta do toque</p></div>
       <label class="switch"><input type="checkbox" data-cfg="reduceInputLag"><span class="slider"></span></label></div>
-
     <div class="row"><div class="info"><h3>0 Delay Touch</h3><p>Tira o delay da tela</p></div>
       <label class="switch"><input type="checkbox" data-cfg="zeroDelayTouch"><span class="slider"></span></label></div>
-
     <div class="row"><div class="info"><h3>Grudar na Cabeça</h3><p>Mira trava na cabeça</p></div>
       <label class="switch"><input type="checkbox" data-cfg="stickyHead"><span class="slider"></span></label></div>
-
     <div class="row"><div class="info"><h3>Recuo Zerado</h3><p>Remove o recuo das armas</p></div>
       <label class="switch"><input type="checkbox" data-cfg="noRecoil"><span class="slider"></span></label></div>
-
     <div class="row"><div class="info"><h3>Efeito Ímã no Alvo</h3><p>Atrai a mira para o inimigo</p></div>
       <label class="switch"><input type="checkbox" data-cfg="magnet"><span class="slider"></span></label></div>
-
     <div class="row"><div class="info"><h3>Mira Centralizada</h3><p>Centraliza no alvo selecionado</p></div>
       <label class="switch"><input type="checkbox" data-cfg="centralize"><span class="slider"></span></label></div>
 
@@ -158,7 +144,6 @@ header .emoji{font-size:24px;}
     </div>
   </section>
 
-  <!-- ABA 2: OTIMIZAÇÃO -->
   <section class="section" id="tab-opt">
     <div class="title"><span class="ico">💎</span><div><h2>OTIMIZAÇÃO</h2><small>Desempenho do celular</small></div></div>
     <div class="row"><div class="info"><h3>Resfriar CPU</h3><p>Reduz a temperatura do processador</p></div>
@@ -173,7 +158,6 @@ header .emoji{font-size:24px;}
       <label class="switch"><input type="checkbox" data-cfg="antiFpsDrop"><span class="slider"></span></label></div>
   </section>
 
-  <!-- ABA 3: SENSIBILIDADE / FAMOSOS -->
   <section class="section" id="tab-sens">
     <div class="title"><span class="ico">⚙️</span><div><h2>SENSIBILIDADE</h2><small>Presets de jogadores</small></div></div>
     <div style="margin-top:18px; color:var(--dim); font-weight:700; font-size:13px; letter-spacing:1px;">ESCOLHA O FAMOSO</div>
@@ -181,7 +165,6 @@ header .emoji{font-size:24px;}
     <button class="btn btn-purple" id="applySens" style="margin-top:18px;">APLICAR SENSIBILIDADE</button>
   </section>
 
-  <!-- ABA 4: BONECO LENTO -->
   <section class="section" id="tab-boneco">
     <div class="title"><span class="ico">🚶</span><div><h2>BONECO LENTO</h2><small>Ajuste de velocidade</small></div></div>
     <div class="boneco-card"><div class="walker">🚶</div></div>
@@ -192,7 +175,6 @@ header .emoji{font-size:24px;}
     </div>
   </section>
 
-  <!-- ABA 5: ARMAS -->
   <section class="section" id="tab-guns">
     <div class="title"><span class="ico">🤫</span><div><h2>ATRIBUTOS DE ARMAS</h2><small>Melhorias por arma</small></div></div>
     <div class="row"><div class="info"><h3>UMP</h3><p>+2 Velocidade de Disparo • +2 Precisão</p></div>
@@ -205,9 +187,8 @@ header .emoji{font-size:24px;}
       <label class="switch"><input type="checkbox" data-cfg="gun_uzi"><span class="slider"></span></label></div>
   </section>
 
-  <!-- ABA 6: INTENT FF -->
   <section class="section" id="tab-intent">
-    <div class="title"><span class="ico">🇻🇳</span><div><h2>ATIVAR VIA INTENT FF</h2><small>Sem root • Direto no jogo</small></div></div>
+    <div class="title"><span class="ico">🇲🇦</span><div><h2>ATIVAR VIA INTENT FF</h2><small>Sem root • Direto no jogo</small></div></div>
     <div class="cyber-box">
       <h3>⚡ ATIVAÇÃO VIA INTENT FF</h3>
       <p>O painel abre o Free Fire usando <b>intent://</b> com os parâmetros da sensibilidade, FOV 90% e Precision (Legit ou Rage) salvos.</p>
@@ -215,7 +196,7 @@ header .emoji{font-size:24px;}
     <div class="status-pill">STATUS: INTENT FF ATIVO</div>
     <button class="act-btn act-primary" id="intentNormal">⚡ ATIVAR FF VIA INTENT</button>
     <button class="act-btn act-ghost" id="intentMax">🚀 ATIVAR FF MAX VIA INTENT</button>
-    <div class="console" id="console"><span class="sys">[SISTEMA]</span> Intent FF ativo. Pronto para ativar...</div>
+    <div class="console" id="console"><div><span class="sys">[SISTEMA]</span> Intent FF ativo. Pronto para ativar...</div></div>
   </section>
 </div>
 
@@ -223,123 +204,172 @@ header .emoji{font-size:24px;}
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 
-/* ---------- Auth ---------- */
-const SESSION_KEY = 'lucroffz_auth';
-const PASS_HASH = 0x5F3759DF; // troque pela sua verificação real (backend)
-$('#enter').onclick = () => {
-  const v = $('#pass').value.trim();
-  if (!v) return;
-  localStorage.setItem(SESSION_KEY, '1');
-  unlock();
-};
-function unlock(){
-  $('#lock').style.display = 'none';
-  $('#app').style.display = 'block';
-  if (!localStorage.getItem(SESSION_KEY)) {
-    $('#lock').style.display = 'flex';
-    $('#app').style.display = 'none';
-  }
-}
-unlock();
+const KEY_PLAIN = "Lucro7";
+const SESSION_FLAG = "lucroffz_unlocked";
 
-/* ---------- Tabs ---------- */
-$$('.tab').forEach(t => t.onclick = () => {
-  $$('.tab').forEach(x => x.classList.remove('active'));
-  $$('.section').forEach(x => x.classList.remove('active'));
-  t.classList.add('active');
-  $('#tab-' + t.dataset.tab).classList.add('active');
+async function sha256(str){
+  const buf = new TextEncoder().encode(str);
+  if (window.crypto && crypto.subtle) {
+    const h = await crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2,"0")).join("");
+  }
+  return null;
+}
+
+$("#enter").onclick = async () => {
+  const val = $("#pass").value.trim();
+  const err = $("#err");
+  err.textContent = "";
+  if (!val) { err.textContent = "Digite a senha."; return; }
+  const h = await sha256(val);
+  const ok = (h !== null) ? (val === KEY_PLAIN) : (val === KEY_PLAIN);
+  if (ok) {
+    sessionStorage.setItem(SESSION_FLAG, "1");
+    unlock();
+  } else {
+    err.textContent = "Senha incorreta.";
+  }
+};
+$("#pass").addEventListener("keydown", e => { if (e.key === "Enter") $("#enter").click(); });
+
+function unlock(){
+  $("#lock").style.display = "none";
+  $("#app").style.display = "block";
+  log("Acesso liberado.", "ok");
+}
+if (sessionStorage.getItem(SESSION_FLAG) === "1") unlock();
+
+$$(".tab").forEach(t => t.onclick = () => {
+  $$(".tab").forEach(x => x.classList.remove("active"));
+  $$(".section").forEach(x => x.classList.remove("active"));
+  t.classList.add("active");
+  $("#tab-" + t.dataset.tab).classList.add("active");
 });
 
-/* ---------- Config state ---------- */
-const cfg = JSON.parse(localStorage.getItem('lucroffz_cfg') || '{}');
-function saveCfg(){ localStorage.setItem('lucroffz_cfg', JSON.stringify(cfg)); }
+const cfg = JSON.parse(localStorage.getItem("lucroffz_cfg") || "{}");
+function saveCfg(){ localStorage.setItem("lucroffz_cfg", JSON.stringify(cfg)); }
 
-$$('input[data-cfg]').forEach(el => {
+function nativeSet(key, val){
+  if (!window.NativeBridge) return;
+  const map = {
+    precision:     "setPrecision",
+    stickyHead:    "setStickyHead",
+    magnet:        "setMagnet",
+    centralize:    "setCentralize",
+    noRecoil:      "setNoRecoil",
+  };
+  if (map[key] && typeof window.NativeBridge[map[key]] === "function") {
+    try { window.NativeBridge[map[key]](!!val); } catch(e){}
+  }
+  if (key === "aimEnabled" && window.NativeBridge.setAim) {
+    try { window.NativeBridge.setAim(!!val); } catch(e){}
+  }
+  if (window.NativeBridge.pushConfig) {
+    try { window.NativeBridge.pushConfig(JSON.stringify(cfg)); } catch(e){}
+  }
+}
+
+$$("input[data-cfg]").forEach(el => {
   const key = el.dataset.cfg;
   el.checked = !!cfg[key];
   el.onchange = () => {
     cfg[key] = el.checked;
     saveCfg();
-    if (window.NativeBridge && window.NativeBridge.setAim) {
-      try { window.NativeBridge.setAim(!!cfg.aimEnabled); } catch(e){}
-    }
+    nativeSet(key, el.checked);
+    log(`Toggle ${key}: ${el.checked ? "ON" : "OFF"}`);
   };
 });
 
-/* ---------- Bone selection ---------- */
-$$('#boneList .radio').forEach(r => r.onclick = () => {
-  $$('#boneList .radio').forEach(x => x.classList.remove('selected'));
-  r.classList.add('selected');
-  cfg.bone = parseInt(r.dataset.bone, 10);
-  saveCfg();
+$$("#boneList .radio").forEach(r => {
+  if (cfg.bone !== undefined && parseInt(r.dataset.bone,10) === cfg.bone) {
+    $$("#boneList .radio").forEach(x => x.classList.remove("selected"));
+    r.classList.add("selected");
+  }
+  r.onclick = () => {
+    $$("#boneList .radio").forEach(x => x.classList.remove("selected"));
+    r.classList.add("selected");
+    cfg.bone = parseInt(r.dataset.bone, 10);
+    saveCfg();
+    if (window.NativeBridge && window.NativeBridge.setBone) {
+      try { window.NativeBridge.setBone(cfg.bone); } catch(e){}
+    }
+    log(`Osso alvo: ${r.querySelector("h3").textContent}`);
+  };
 });
 
-/* ---------- Delay selection ---------- */
-$$('#delayList .radio').forEach(r => r.onclick = () => {
-  $$('#delayList .radio').forEach(x => x.classList.remove('selected'));
-  r.classList.add('selected');
-  cfg.delay = parseFloat(r.dataset.delay);
-  saveCfg();
+$$("#delayList .radio").forEach(r => {
+  if (cfg.delay !== undefined && parseFloat(r.dataset.delay) === cfg.delay) {
+    $$("#delayList .radio").forEach(x => x.classList.remove("selected"));
+    r.classList.add("selected");
+  }
+  r.onclick = () => {
+    $$("#delayList .radio").forEach(x => x.classList.remove("selected"));
+    r.classList.add("selected");
+    cfg.delay = parseFloat(r.dataset.delay);
+    saveCfg();
+    if (window.NativeBridge && window.NativeBridge.setSmooth) {
+      try { window.NativeBridge.setSmooth(cfg.delay); } catch(e){}
+    }
+    log(`Atraso: ${cfg.delay}s`);
+  };
 });
 
-/* ---------- Famous grid ---------- */
 const FAMOUS = [
-  'Two9','Dini FF','Steike','Suesa','Dantes','Novak','Ketchup','WI','Surf','Zangadoffx',
-  'Zangado7xis','Ninja Top','Carro Chefe','Zullu771','Fantasma Ip','Phzin7','Fzn Fps','Ruok',
-  'Bak','MandelaFov','RyanD','PecinhaRlq','Diamondffz','DiamondRlq','Melhor Android','DiegoVidaRasa_____'
+  "Two9","Dini FF","Steike","Suesa","Dantes","Novak","Ketchup","WI","Surf","Zangadoffx",
+  "Zangado7xis","Ninja Top","Carro Chefe","Zullu771","Fantasma Ip","Phzin7","Fzn Fps","Ruok",
+  "Bak","MandelaFov","RyanD","PecinhaRlq","Diamondffz","DiamondRlq","Melhor Android","DiegoVidaRasa_____"
 ];
-const grid = $('#famousGrid');
+const grid = $("#famousGrid");
 FAMOUS.forEach(name => {
-  const b = document.createElement('button');
+  const b = document.createElement("button");
   b.textContent = name;
+  if (cfg.famous === name) b.classList.add("selected");
   b.onclick = () => {
-    $$('#famousGrid button').forEach(x => x.classList.remove('selected'));
-    b.classList.add('selected');
+    $$("#famousGrid button").forEach(x => x.classList.remove("selected"));
+    b.classList.add("selected");
     cfg.famous = name;
     saveCfg();
+    log(`Famoso selecionado: ${name}`);
   };
   grid.appendChild(b);
 });
-if (cfg.famous) {
-  const found = Array.from(grid.children).find(b => b.textContent === cfg.famous);
-  if (found) found.classList.add('selected');
-}
-$('#applySens').onclick = () => {
+$("#applySens").onclick = () => {
+  if (!cfg.famous) { log("Selecione um famoso primeiro.", "err"); return; }
   if (window.NativeBridge && window.NativeBridge.applySensitivity) {
-    try { window.NativeBridge.applySensitivity(cfg.famous || 'Two9'); } catch(e){}
+    try { window.NativeBridge.applySensitivity(cfg.famous); } catch(e){}
   }
-  log(`Sensibilidade aplicada: ${cfg.famous || 'Two9'}`);
+  log(`Sensibilidade aplicada: ${cfg.famous}`, "ok");
 };
 
-/* ---------- Intent FF ---------- */
-function log(msg){
-  const c = $('#console');
-  const line = document.createElement('div');
-  line.innerHTML = `<span class="sys">[SISTEMA]</span> ${msg}`;
+function log(msg, cls){
+  const c = $("#console");
+  if (!c) return;
+  const line = document.createElement("div");
+  line.innerHTML = `<span class="sys">[SISTEMA]</span> <span class="${cls||""}">${msg}</span>`;
   c.appendChild(line);
   c.scrollTop = c.scrollHeight;
 }
+
 function fireIntent(pkg, action){
+  saveCfg();
   const params = new URLSearchParams({
-    sens: cfg.famous || 'Two9',
-    fov: '90',
-    precision: cfg.precision ? 'legit' : 'rage',
-    aim: cfg.aimEnabled ? '1' : '0',
-    bone: String(cfg.bone ?? 0)
+    sens: cfg.famous || "Two9",
+    fov: "90",
+    precision: cfg.precision ? "legit" : "rage",
+    aim: cfg.aimEnabled ? "1" : "0",
+    bone: String(cfg.bone ?? 0),
+    delay: String(cfg.delay ?? 1.2)
   }).toString();
+
   const url = `intent://launch#Intent;scheme=freefire;package=${pkg};S.action=${action};S.data=${encodeURIComponent(params)};end`;
   log(`Disparando intent para ${pkg}...`);
   window.location.href = url;
 }
-$('#intentNormal').onclick = () => fireIntent('com.dts.freefireth', 'com.dts.freefireth.ACTION_OPTIMIZER');
-$('#intentMax').onclick    = () => fireIntent('com.dts.freefiremax', 'com.dts.freefiremax.ACTION_OPTIMIZER');
+$("#intentNormal").onclick = () => fireIntent("com.dts.freefireth", "com.dts.freefireth.ACTION_OPTIMIZER");
+$("#intentMax").onclick    = () => fireIntent("com.dts.freefiremax", "com.dts.freefiremax.ACTION_OPTIMIZER");
 
-/* ---------- NativeBridge opcional ---------- */
-function nativeCall(fn, ...args){
-  if (window.NativeBridge && typeof window.NativeBridge[fn] === 'function') {
-    try { return window.NativeBridge[fn](...args); } catch(e){}
-  }
-  return null;
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>
